@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_ui_application">
+    <sys_ui_application action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <hint/>
+        <name>Risk &amp; Analytics</name>
+        <order/>
+        <roles>x_snc_smart_urba_0.risk_analytics_user</roles>
+        <sys_class_name>sys_ui_application</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 14:37:54</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e177ee84ed8193107f440fd56a4c9837</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Risk &amp; Analytics</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_application_e177ee84ed8193107f440fd56a4c9837</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 14:37:54</sys_updated_on>
+    </sys_ui_application>
+</record_update>

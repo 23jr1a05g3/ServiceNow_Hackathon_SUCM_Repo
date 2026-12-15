@@ -3,92 +3,92 @@
         <sys_ui_list_element action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
             <element>asset_name</element>
-            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">686ad63111bc13107f448c1c65499515</list_id>
+            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">2ddb30b8e0c913107f44e21164101079</list_id>
             <max_value>false</max_value>
             <min_value>false</min_value>
             <position>0</position>
             <sum>false</sum>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:54:25</sys_created_on>
-            <sys_id>246ad63111bc13107f448c1c6549952f</sys_id>
+            <sys_created_on>2026-12-06 14:43:07</sys_created_on>
+            <sys_id>29db30b8e0c913107f44e2116410107a</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:54:25</sys_updated_on>
+            <sys_updated_on>2026-12-06 14:43:07</sys_updated_on>
         </sys_ui_list_element>
         <sys_ui_list_element action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
             <element>asset_status</element>
-            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">686ad63111bc13107f448c1c65499515</list_id>
+            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">2ddb30b8e0c913107f44e21164101079</list_id>
             <max_value>false</max_value>
             <min_value>false</min_value>
             <position>1</position>
             <sum>false</sum>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:54:25</sys_created_on>
-            <sys_id>a86ad63111bc13107f448c1c6549952f</sys_id>
+            <sys_created_on>2026-12-06 14:43:07</sys_created_on>
+            <sys_id>addb30b8e0c913107f44e2116410107a</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:54:25</sys_updated_on>
+            <sys_updated_on>2026-12-06 14:43:07</sys_updated_on>
         </sys_ui_list_element>
         <sys_ui_list_element action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
             <element>asset_type</element>
-            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">686ad63111bc13107f448c1c65499515</list_id>
+            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">2ddb30b8e0c913107f44e21164101079</list_id>
             <max_value>false</max_value>
             <min_value>false</min_value>
             <position>2</position>
             <sum>false</sum>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:54:25</sys_created_on>
-            <sys_id>206ad63111bc13107f448c1c65499530</sys_id>
+            <sys_created_on>2026-12-06 14:43:07</sys_created_on>
+            <sys_id>25db30b8e0c913107f44e2116410107b</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:54:25</sys_updated_on>
+            <sys_updated_on>2026-12-06 14:43:07</sys_updated_on>
         </sys_ui_list_element>
         <sys_ui_list_element action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
             <element>department</element>
-            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">686ad63111bc13107f448c1c65499515</list_id>
+            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">2ddb30b8e0c913107f44e21164101079</list_id>
             <max_value>false</max_value>
             <min_value>false</min_value>
             <position>3</position>
             <sum>false</sum>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:54:25</sys_created_on>
-            <sys_id>a46ad63111bc13107f448c1c65499530</sys_id>
+            <sys_created_on>2026-12-06 14:43:07</sys_created_on>
+            <sys_id>a9db30b8e0c913107f44e2116410107b</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:54:25</sys_updated_on>
+            <sys_updated_on>2026-12-06 14:43:07</sys_updated_on>
         </sys_ui_list_element>
         <sys_ui_list_element action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
             <element>installation_date</element>
-            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">686ad63111bc13107f448c1c65499515</list_id>
+            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">2ddb30b8e0c913107f44e21164101079</list_id>
             <max_value>false</max_value>
             <min_value>false</min_value>
             <position>4</position>
             <sum>false</sum>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:54:25</sys_created_on>
-            <sys_id>2c6ad63111bc13107f448c1c65499530</sys_id>
+            <sys_created_on>2026-12-06 14:43:07</sys_created_on>
+            <sys_id>21db30b8e0c913107f44e2116410107c</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:54:25</sys_updated_on>
+            <sys_updated_on>2026-12-06 14:43:07</sys_updated_on>
         </sys_ui_list_element>
         <sys_ui_list_element action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
             <element>location</element>
-            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">686ad63111bc13107f448c1c65499515</list_id>
+            <list_id display_value="x_snc_smart_urba_0_city_asset" element="NULL" name="x_snc_smart_urba_0_city_asset" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">2ddb30b8e0c913107f44e21164101079</list_id>
             <max_value>false</max_value>
             <min_value>false</min_value>
             <position>5</position>
             <sum>false</sum>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:54:25</sys_created_on>
-            <sys_id>a06ad63111bc13107f448c1c65499531</sys_id>
+            <sys_created_on>2026-12-06 14:43:07</sys_created_on>
+            <sys_id>b5db30b8e0c913107f44e2116410107c</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:54:25</sys_updated_on>
+            <sys_updated_on>2026-12-06 14:43:07</sys_updated_on>
         </sys_ui_list_element>
         <sys_ui_list action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
@@ -102,10 +102,10 @@
             <sum>false</sum>
             <sys_class_name>sys_ui_list</sys_class_name>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:54:25</sys_created_on>
+            <sys_created_on>2026-12-06 14:43:07</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>686ad63111bc13107f448c1c65499515</sys_id>
+            <sys_id>2ddb30b8e0c913107f44e21164101079</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_name>x_snc_smart_urba_0_city_asset</sys_name>
             <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
@@ -113,7 +113,7 @@
             <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
             <sys_update_name>sys_ui_list_x_snc_smart_urba_0_city_asset_null</sys_update_name>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:54:25</sys_updated_on>
+            <sys_updated_on>2026-12-06 14:43:07</sys_updated_on>
             <sys_user/>
             <view display_value="Default view" name="NULL">Default view</view>
             <view_name/>

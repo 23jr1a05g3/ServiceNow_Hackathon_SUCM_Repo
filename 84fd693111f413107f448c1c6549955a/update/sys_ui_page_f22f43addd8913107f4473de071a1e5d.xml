@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_Citizen Management.do</endpoint>
+        <html><![CDATA[
+<!-- <?xml version="1.0" encoding="utf-8" ?> -->
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+
+<g:evaluate var="jvar_total">
+    var gr = new GlideRecord('x_snc_smart_urba_0_citizen');
+    gr.query();
+    gr.getRowCount();
+</g:evaluate>
+<g:evaluate var="jvar_citizen_rows">
+    var rows = '';
+
+    var gr = new GlideRecord('x_snc_smart_urba_0_citizen');
+    gr.orderByDesc('sys_created_on');
+    gr.query();
+
+    while (gr.next()) {
+
+        var name = gr.getValue('citizen_name') || '—';
+        var email = gr.getValue('emai0') || '—';
+        var phone = gr.getValue('phone') || '—';
+        var ward = gr.getValue('ward_number') || '—';
+        var city = gr.getValue('city') || '—';
+        var address = gr.getValue('address') || '—';
+
+        rows += '<tr>';
+rows += '<td>' + GlideStringUtil.escapeHTML(name) + '</td>';
+rows += '<td>' + GlideStringUtil.escapeHTML(email) + '</td>';
+rows += '<td>' + GlideStringUtil.escapeHTML(phone) + '</td>';
+rows += '<td>' + GlideStringUtil.escapeHTML(ward) + '</td>';
+rows += '<td>' + GlideStringUtil.escapeHTML(city) + '</td>';
+rows += '<td>' + GlideStringUtil.escapeHTML(address) + '</td>';
+rows += '</tr>';
+    }
+
+    rows;
+</g:evaluate>
+
+
+
+<g:evaluate var="jvar_active">
+    var count = 0;
+    var gr = new GlideRecord('x_snc_smart_urba_0_citizen');
+    gr.query();
+    while (gr.next()) {
+        var userId = gr.getValue('user');
+        if (userId) {
+            var usr = new GlideRecord('sys_user');
+            if (usr.get(userId) &amp;&amp; usr.getValue('active') == 'true')
+                count++;
+        }
+    }
+    count;
+</g:evaluate>
+
+<g:evaluate var="jvar_new">
+    var count = 0;
+    var cutoff = gs.daysAgoStart(30);
+    var gr = new GlideRecord('x_snc_smart_urba_0_citizen');
+    gr.addQuery('sys_created_on', '>=', cutoff);
+    gr.query();
+    count = gr.getRowCount();
+    count;
+</g:evaluate>
+
+<g:evaluate var="jvar_inactive">
+    var total = new GlideRecord('x_snc_smart_urba_0_citizen');
+    total.query();
+    var allCount = total.getRowCount();
+
+    var activeCount = 0;
+    var gr = new GlideRecord('x_snc_smart_urba_0_citizen');
+    gr.query();
+    while (gr.next()) {
+        var userId = gr.getValue('user');
+        if (userId) {
+            var usr = new GlideRecord('sys_user');
+            if (usr.get(userId) &amp;&amp; usr.getValue('active') == 'true')
+                activeCount++;
+        }
+    }
+    allCount - activeCount;
+    allCount - activeCount;
+</g:evaluate>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #f3f7fb;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #193653;
+}
+
+.header {
+    padding: 28px 32px;
+    border-radius: 15px;
+    color: white;
+    background: linear-gradient(110deg,#2055a5,#187eaa,#16a99c);
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+}
+
+.header p {
+    margin: 0;
+    opacity: .9;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 13px;
+    padding: 23px;
+    box-shadow: 0 3px 14px rgba(20,50,80,.07);
+    border: 1px solid #e7edf5;
+}
+
+.card h3 {
+    margin: 0 0 17px;
+    font-size: 14px;
+    color: #64788d;
+    font-weight: 600;
+}
+
+.number {
+    font-size: 32px;
+    font-weight: 700;
+    color: #2055a5;
+}
+
+.card:nth-child(2) .number { color: #159b75; }
+.card:nth-child(3) .number { color: #d18a28; }
+.card:nth-child(4) .number { color: #168eaa; }
+
+@media(max-width:900px) {
+    .cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:520px) {
+    .cards { grid-template-columns: 1fr; }
+}
+
+/* Registered Citizen Details */
+.citizen-section {
+    background: #ffffff;
+    padding: 26px;
+    margin-top: 28px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(25, 55, 90, 0.08);
+    border: 1px solid #e5edf5;
+}
+
+.citizen-section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #173c60;
+    margin: 0 0 20px;
+    padding-left: 13px;
+    border-left: 5px solid #159b91;
+}
+
+.citizen-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e3ebf3;
+}
+
+.citizen-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    color: #344b60;
+}
+
+.citizen-table thead {
+    background: linear-gradient(110deg, #2055a5, #187eaa, #16a99c);
+    color: #ffffff;
+}
+
+.citizen-table th {
+    padding: 16px 18px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.citizen-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf1f5;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.citizen-table tbody tr:nth-child(even) {
+    background: #f5f9fd;
+}
+
+.citizen-table tbody tr:nth-child(odd) {
+    background: #ffffff;
+}
+
+.citizen-table tbody tr:hover {
+    background: #e8f5f7;
+    transition: background 0.2s ease;
+}
+
+.citizen-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.citizen-table td:first-child {
+    color: #174b78;
+    font-weight: 700;
+}
+
+.citizen-table td:nth-child(2) {
+    color: #187eaa;
+}
+
+.citizen-table td:nth-child(3) {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.citizen-table td:nth-child(4) {
+    font-weight: 600;
+    color: #16877f;
+}
+
+</style>
+
+<div class="header">
+    <h1>SUCM Citizen Management</h1>
+    <p>Monitor registered citizens and registration activity</p>
+</div>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Total Registered Citizens</h3>
+        <div class="number">${jvar_total}</div>
+    </div>
+
+    <div class="card">
+        <h3>Active Citizens</h3>
+        <div class="number">${jvar_active}</div>
+    </div>
+
+    <div class="card">
+        <h3>Inactive Citizens</h3>
+        <div class="number">${jvar_inactive}</div>
+    </div>
+
+    <div class="card">
+        <h3>New Registrations (30 Days)</h3>
+        <div class="number">${jvar_new}</div>
+    </div>
+
+</div>
+
+
+<div class="citizen-section">
+
+    <h2>Registered Citizen Details</h2>
+
+    <div class="citizen-table-wrapper">
+
+        <table class="citizen-table">
+
+            <thead>
+                <tr>
+                    <th>Citizen Name</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Ward</th>
+                    <th>City</th>
+                    <th>Address</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <g:no_escape>${jvar_citizen_rows}</g:no_escape>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+</j:jelly>
+]]></html>
+        <name>Citizen Management</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 09:22:52</sys_created_on>
+        <sys_id>f22f43addd8913107f4473de071a1e5d</sys_id>
+        <sys_mod_count>20</sys_mod_count>
+        <sys_name>Citizen Management</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_f22f43addd8913107f4473de071a1e5d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 11:37:49</sys_updated_on>
+    </sys_ui_page>
+</record_update>

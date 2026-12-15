@@ -1,0 +1,713 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="DELETE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_ My Complaints.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<html>
+<head>
+<title>SUCM - My Complaints</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f6fa;
+    color: #24364b;
+}
+
+.header {
+    background: #102b46;
+    color: white;
+    padding: 22px 35px;
+}
+
+.header h2 {
+    margin: 0;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    margin-bottom: 22px;
+}
+
+h3 {
+    margin-top: 0;
+    color: #173b5e;
+}
+
+.search-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+input {
+    flex: 1;
+    min-width: 220px;
+    padding: 13px;
+    border: 1px solid #cbd5df;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 6px;
+    background: #087e8b;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #066570;
+}
+
+.back-btn {
+    background: #64748b;
+    margin-bottom: 20px;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 6px;
+    background: #fff1f0;
+    color: #a12622;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+th {
+    background: #edf3f8;
+    color: #173b5e;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 15px;
+    background: #e8f2ff;
+    color: #1555a0;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 15px;
+    }
+
+    .header {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>SUCM | My Complaints</h2>
+    <p>View and monitor your submitted complaints</p>
+</div>
+
+<div class="container">
+
+    <button class="back-btn" type="button"
+            onclick="goBack()">
+        ← Back
+    </button>
+
+    <div class="card">
+        <h3>Find Your Complaints</h3>
+        <p>Enter the mobile number registered with your citizen account.</p>
+
+        <div class="search-row">
+            <input type="text"
+                   id="citizenPhone"
+                   placeholder="Enter registered mobile number"
+                   maxlength="15"/>
+
+            <button type="button" onclick="loadComplaints()">
+                View My Complaints
+            </button>
+        </div>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <div class="card" id="complaintsCard" style="display:none;">
+        <h3 id="citizenHeading">Your Complaints</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Complaint Number</th>
+                        <th>Issue Type</th>
+                        <th>Department</th>
+                        <th>Location</th>
+                        <th>Priority</th>
+                        <th>Reported Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="complaintsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+function showMessage(text) {
+    var box = document.getElementById("message");
+    box.style.display = "block";
+    box.textContent = text;
+}
+
+function hideMessage() {
+    document.getElementById("message").style.display = "none";
+}
+
+function goBack() {
+    window.history.back();
+}
+
+function addCell(row, value) {
+    var cell = document.createElement("td");
+    cell.textContent = value || "-";
+    row.appendChild(cell);
+}
+
+function loadComplaints() {
+
+    var phone = document.getElementById("citizenPhone").value.trim();
+
+    hideMessage();
+
+    if (!phone) {
+        showMessage("Please enter your registered mobile number.");
+        return;
+    }
+
+    var button = document.querySelector(".search-row button");
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    var ga = new GlideAjax(
+        "x_snc_smart_urba_0.SUCMCitizenComplaintAjax"
+    );
+
+    ga.addParam("sysparm_name", "getMyComplaints");
+    ga.addParam("sysparm_phone", phone);
+
+    ga.getXMLAnswer(function(answer) {
+
+        button.disabled = false;
+        button.textContent = "View My Complaints";
+
+        if (!answer) {
+            showMessage("No response received from the server.");
+            return;
+        }
+
+        try {
+            var result = JSON.parse(answer);
+
+            if (!result.success) {
+                document.getElementById("complaintsCard").style.display = "none";
+                showMessage(result.message || "Unable to find your complaints.");
+                return;
+            }
+
+            displayComplaints(result);
+
+        } catch (e) {
+            showMessage("Unable to process the server response.");
+        }
+    });
+}
+
+function displayComplaints(data) {
+
+    var body = document.getElementById("complaintsBody");
+    body.innerHTML = "";
+
+    document.getElementById("complaintsCard").style.display = "block";
+
+    document.getElementById("citizenHeading").textContent =
+        "Complaints for " + (data.citizen_name || "Citizen");
+
+    var complaints = data.complaints || [];
+
+    if (complaints.length === 0) {
+        var row = document.createElement("tr");
+        var cell = document.createElement("td");
+
+        cell.colSpan = 7;
+        cell.className = "empty";
+        cell.textContent = "You have not submitted any complaints yet.";
+
+        row.appendChild(cell);
+        body.appendChild(row);
+        return;
+    }
+
+    for (var i = 0; i != complaints.length; i++) {
+
+        var item = complaints[i];
+        var row = document.createElement("tr");
+
+        addCell(row, item.complaint_number);
+        addCell(row, item.issue_type);
+        addCell(row, item.department);
+        addCell(row, item.location);
+        addCell(row, item.priority);
+        addCell(row, item.reported_date);
+
+        var statusCell = document.createElement("td");
+        var badge = document.createElement("span");
+
+        badge.className = "status";
+        badge.textContent = item.status || "Unknown";
+
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+
+        body.appendChild(row);
+    }
+}
+
+</script>
+
+</body>
+</html>
+</j:jelly>
+]]></html>
+        <name> My Complaints</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-29 16:54:47</sys_created_on>
+        <sys_id>23a6d566d5f853107f440e1a96e6239f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name> My Complaints</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_23a6d566d5f853107f440e1a96e6239f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-29 16:54:47</sys_updated_on>
+    </sys_ui_page>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_ui_page_23a6d566d5f853107f440e1a96e6239f</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ui_page"&gt;&lt;sys_ui_page action="INSERT_OR_UPDATE"&gt;&lt;category&gt;general&lt;/category&gt;&lt;client_script/&gt;&lt;description/&gt;&lt;direct&gt;false&lt;/direct&gt;&lt;endpoint&gt;x_snc_smart_urba_0_ My Complaints.do&lt;/endpoint&gt;&lt;html&gt;&lt;![CDATA[
+&lt;j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide"&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;title&gt;SUCM - My Complaints&lt;/title&gt;
+
+&lt;style&gt;
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f6fa;
+    color: #24364b;
+}
+
+.header {
+    background: #102b46;
+    color: white;
+    padding: 22px 35px;
+}
+
+.header h2 {
+    margin: 0;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    margin-bottom: 22px;
+}
+
+h3 {
+    margin-top: 0;
+    color: #173b5e;
+}
+
+.search-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+input {
+    flex: 1;
+    min-width: 220px;
+    padding: 13px;
+    border: 1px solid #cbd5df;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 6px;
+    background: #087e8b;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #066570;
+}
+
+.back-btn {
+    background: #64748b;
+    margin-bottom: 20px;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 6px;
+    background: #fff1f0;
+    color: #a12622;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+th {
+    background: #edf3f8;
+    color: #173b5e;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 15px;
+    background: #e8f2ff;
+    color: #1555a0;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 15px;
+    }
+
+    .header {
+        padding: 20px;
+    }
+}
+&lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;div class="header"&gt;
+    &lt;h2&gt;SUCM | My Complaints&lt;/h2&gt;
+    &lt;p&gt;View and monitor your submitted complaints&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div class="container"&gt;
+
+    &lt;button class="back-btn" type="button"
+            onclick="goBack()"&gt;
+        ← Back
+    &lt;/button&gt;
+
+    &lt;div class="card"&gt;
+        &lt;h3&gt;Find Your Complaints&lt;/h3&gt;
+        &lt;p&gt;Enter the mobile number registered with your citizen account.&lt;/p&gt;
+
+        &lt;div class="search-row"&gt;
+            &lt;input type="text"
+                   id="citizenPhone"
+                   placeholder="Enter registered mobile number"
+                   maxlength="15"/&gt;
+
+            &lt;button type="button" onclick="loadComplaints()"&gt;
+                View My Complaints
+            &lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;div id="message" class="message"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class="card" id="complaintsCard" style="display:none;"&gt;
+        &lt;h3 id="citizenHeading"&gt;Your Complaints&lt;/h3&gt;
+
+        &lt;div class="table-wrap"&gt;
+            &lt;table&gt;
+                &lt;thead&gt;
+                    &lt;tr&gt;
+                        &lt;th&gt;Complaint Number&lt;/th&gt;
+                        &lt;th&gt;Issue Type&lt;/th&gt;
+                        &lt;th&gt;Department&lt;/th&gt;
+                        &lt;th&gt;Location&lt;/th&gt;
+                        &lt;th&gt;Priority&lt;/th&gt;
+                        &lt;th&gt;Reported Date&lt;/th&gt;
+                        &lt;th&gt;Status&lt;/th&gt;
+                    &lt;/tr&gt;
+                &lt;/thead&gt;
+
+                &lt;tbody id="complaintsBody"&gt;&lt;/tbody&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+
+function showMessage(text) {
+    var box = document.getElementById("message");
+    box.style.display = "block";
+    box.textContent = text;
+}
+
+function hideMessage() {
+    document.getElementById("message").style.display = "none";
+}
+
+function goBack() {
+    window.history.back();
+}
+
+function addCell(row, value) {
+    var cell = document.createElement("td");
+    cell.textContent = value || "-";
+    row.appendChild(cell);
+}
+
+function loadComplaints() {
+
+    var phone = document.getElementById("citizenPhone").value.trim();
+
+    hideMessage();
+
+    if (!phone) {
+        showMessage("Please enter your registered mobile number.");
+        return;
+    }
+
+    var button = document.querySelector(".search-row button");
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    var ga = new GlideAjax(
+        "x_snc_smart_urba_0.SUCMCitizenComplaintAjax"
+    );
+
+    ga.addParam("sysparm_name", "getMyComplaints");
+    ga.addParam("sysparm_phone", phone);
+
+    ga.getXMLAnswer(function(answer) {
+
+        button.disabled = false;
+        button.textContent = "View My Complaints";
+
+        if (!answer) {
+            showMessage("No response received from the server.");
+            return;
+        }
+
+        try {
+            var result = JSON.parse(answer);
+
+            if (!result.success) {
+                document.getElementById("complaintsCard").style.display = "none";
+                showMessage(result.message || "Unable to find your complaints.");
+                return;
+            }
+
+            displayComplaints(result);
+
+        } catch (e) {
+            showMessage("Unable to process the server response.");
+        }
+    });
+}
+
+function displayComplaints(data) {
+
+    var body = document.getElementById("complaintsBody");
+    body.innerHTML = "";
+
+    document.getElementById("complaintsCard").style.display = "block";
+
+    document.getElementById("citizenHeading").textContent =
+        "Complaints for " + (data.citizen_name || "Citizen");
+
+    var complaints = data.complaints || [];
+
+    if (complaints.length === 0) {
+        var row = document.createElement("tr");
+        var cell = document.createElement("td");
+
+        cell.colSpan = 7;
+        cell.className = "empty";
+        cell.textContent = "You have not submitted any complaints yet.";
+
+        row.appendChild(cell);
+        body.appendChild(row);
+        return;
+    }
+
+    for (var i = 0; i != complaints.length; i++) {
+
+        var item = complaints[i];
+        var row = document.createElement("tr");
+
+        addCell(row, item.complaint_number);
+        addCell(row, item.issue_type);
+        addCell(row, item.department);
+        addCell(row, item.location);
+        addCell(row, item.priority);
+        addCell(row, item.reported_date);
+
+        var statusCell = document.createElement("td");
+        var badge = document.createElement("span");
+
+        badge.className = "status";
+        badge.textContent = item.status || "Unknown";
+
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+
+        body.appendChild(row);
+    }
+}
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;/j:jelly&gt;
+]]&gt;&lt;/html&gt;&lt;name&gt; My Complaints&lt;/name&gt;&lt;processing_script/&gt;&lt;sys_class_name&gt;sys_ui_page&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 16:54:47&lt;/sys_created_on&gt;&lt;sys_id&gt;23a6d566d5f853107f440e1a96e6239f&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt; My Complaints&lt;/sys_name&gt;&lt;sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Smart Urban Corporation Management"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ui_page_23a6d566d5f853107f440e1a96e6239f&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 16:54:47&lt;/sys_updated_on&gt;&lt;/sys_ui_page&gt;&lt;/record_update&gt;</payload>
+        <payload_hash>-227153028</payload_hash>
+        <record_name> My Complaints</record_name>
+        <reverted_from/>
+        <source>dcfd693111f413107f448c1c6549955e</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-29 16:54:48</sys_created_on>
+        <sys_id>52d611a6d5f853107f440e1a96e62356</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2283b0d2a0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-29 16:54:48</sys_updated_on>
+        <type>UI Page</type>
+        <update_guid>52d611a6faf8531081905cf7a44bcc55</update_guid>
+        <update_guid_history>52d611a6faf8531081905cf7a44bcc55:-227153028</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 08:23:23</sys_created_on>
+        <sys_db_object display_value="" name="sys_ui_page">sys_ui_page</sys_db_object>
+        <sys_id>17e1185e1f1e4b4a83deeab46f26cfa1</sys_id>
+        <sys_metadata>23a6d566d5f853107f440e1a96e6239f</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name> My Complaints</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_ui_page_23a6d566d5f853107f440e1a96e6239f</sys_update_name>
+        <sys_update_version display_value="sys_ui_page_23a6d566d5f853107f440e1a96e6239f">52d611a6d5f853107f440e1a96e62356</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:23:23</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

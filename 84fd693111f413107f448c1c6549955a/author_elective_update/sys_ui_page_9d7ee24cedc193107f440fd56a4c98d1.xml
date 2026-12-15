@@ -1,0 +1,1419 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="DELETE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_Citizen Management.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<g:evaluate var="jvar_citizen_list" object="true">
+    var citizenList = [];
+
+    var gr = new GlideRecord("x_snc_smart_urba_0_citizen");
+    gr.query();
+
+    while (gr.next()) {
+
+        citizenList.push({
+            id: gr.getUniqueValue(),
+            name: gr.getDisplayValue("citizen_name"),
+            email: gr.getDisplayValue("emai0"),
+            phone: gr.getDisplayValue("phone"),
+            address: gr.getDisplayValue("address"),
+            city: gr.getDisplayValue("city"),
+            ward: gr.getDisplayValue("ward_number"),
+            created: gr.getDisplayValue("sys_created_on")
+        });
+    }
+
+    citizenList;
+</g:evaluate>
+<g:evaluate var="jvar_data" object="true">
+    var data = {
+        total: 0,
+        active: 0,
+        activeAvailable: false,
+        recent: 0,
+        complaints: 0,
+        citizens: []
+    };
+
+    var citizenTable = "x_snc_smart_urba_0_citizen";
+    var complaintTable = "x_snc_smart_urba_0_complaint";
+
+    // Retrieve citizen records
+    var citizenGR = new GlideRecord(citizenTable);
+    citizenGR.orderByDesc("sys_created_on");
+    citizenGR.query();
+
+    data.total = citizenGR.getRowCount();
+
+    var sevenDaysAgo = gs.daysAgoStart(7);
+
+    while (citizenGR.next()) {
+
+        var citizenId = citizenGR.getUniqueValue();
+
+        var name = citizenGR.getValue("citizen_name") || "";
+        var email = citizenGR.getValue("emai0") || "";
+        var phone = citizenGR.getValue("phone") || "";
+        var address = citizenGR.getValue("address") || "";
+        var city = citizenGR.getValue("city") || "";
+        var ward = citizenGR.getValue("ward_number") || "";
+        var created = citizenGR.getDisplayValue("sys_created_on") || "";
+
+        // Count active citizens only if active field exists
+        if (citizenGR.isValidField("active")) {
+            data.activeAvailable = true;
+
+            if (citizenGR.getValue("active") == "1") {
+                data.active++;
+            }
+        }
+
+        // Count registrations created in the last 7 days
+        if (citizenGR.getValue("sys_created_on") >= sevenDaysAgo) {
+            data.recent++;
+        }
+
+        // Count complaints reported by this citizen
+        var complaintGR = new GlideRecord(complaintTable);
+        complaintGR.addQuery("citizen", citizenId);
+        complaintGR.query();
+
+        var complaintCount = complaintGR.getRowCount();
+        data.complaints += complaintCount;
+
+        data.citizens.push({
+            id: citizenId,
+            name: name,
+            email: email,
+            phone: phone,
+            address: address,
+            city: city,
+            ward: ward,
+            created: created,
+            complaintCount: complaintCount
+        });
+    }
+
+    data;
+</g:evaluate>
+
+<html>
+<head>
+<title>SUCM - Citizen Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #edf2f8;
+    font-family: Arial, sans-serif;
+    color: #18324b;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 26px;
+    color: #102b46;
+}
+
+.page-header p {
+    color: #718096;
+    margin: 7px 0 0;
+    font-size: 13px;
+}
+
+.header-tag {
+    background: #dff5f2;
+    color: #087e78;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.kpi-card {
+    background: white;
+    padding: 21px;
+    border-radius: 12px;
+    border: 1px solid #e3eaf2;
+    box-shadow: 0 3px 12px rgba(20, 45, 70, .04);
+}
+
+.kpi-card .kpi-label {
+    font-size: 13px;
+    color: #718096;
+    margin-bottom: 12px;
+}
+
+.kpi-card .kpi-value {
+    font-size: 29px;
+    font-weight: bold;
+    color: #102b46;
+}
+
+.kpi-card .kpi-note {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #8998a9;
+}
+
+.kpi-icon {
+    float: right;
+    font-size: 21px;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e3eaf2;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(20, 45, 70, .04);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-header h2 {
+    margin: 0;
+    font-size: 19px;
+    color: #102b46;
+}
+
+.panel-header p {
+    color: #8795a5;
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 220px;
+    padding: 11px 13px;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    font-size: 13px;
+    outline: none;
+}
+
+.search-box:focus {
+    border-color: #078c96;
+}
+
+.filter-select {
+    padding: 10px 12px;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    background: white;
+    color: #34495e;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+th {
+    background: #f3f7fb;
+    color: #64788c;
+    text-align: left;
+    padding: 13px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf1f5;
+    font-size: 12px;
+    color: #354b60;
+    vertical-align: middle;
+}
+
+tbody tr:hover {
+    background: #f8fbfd;
+}
+
+.citizen-name {
+    font-weight: bold;
+    color: #163c59;
+}
+
+.citizen-id {
+    font-size: 10px;
+    color: #8b9aab;
+    margin-top: 4px;
+}
+
+.count-badge {
+    background: #e8f2fb;
+    color: #28638e;
+    border-radius: 12px;
+    padding: 5px 9px;
+    font-weight: bold;
+}
+
+.action-link {
+    display: inline-block;
+    text-decoration: none;
+    color: #087f89;
+    font-weight: bold;
+    margin-right: 9px;
+    white-space: nowrap;
+}
+
+.action-link:hover {
+    text-decoration: underline;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px;
+    color: #8493a3;
+}
+
+.table-footer {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #8291a1;
+}
+
+@media(max-width: 900px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 520px) {
+    body {
+        padding: 13px;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .kpi-card {
+        padding: 14px;
+    }
+
+    .kpi-card .kpi-value {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-header">
+    <div>
+        <h1>Citizen Management</h1>
+        <p>Manage registered citizens and monitor their civic complaint history.</p>
+    </div>
+    <div class="header-tag">CITIZEN ADMINISTRATION</div>
+</div>
+
+<!-- KPI CARDS -->
+
+<div class="kpi-grid">
+
+    <div class="kpi-card">
+        <div class="kpi-icon">]]>👥<![CDATA[</div>
+        <div class="kpi-label">Total Registered Citizens</div>
+        <div class="kpi-value">${jvar_data.total}</div>
+        <div class="kpi-note">All registered citizen records</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon">✓</div>
+        <div class="kpi-label">Active Citizens</div>
+        <div class="kpi-value">
+            <j:choose>
+                <j:when test="${jvar_data.activeAvailable}">
+                    ${jvar_data.active}
+                </j:when>
+                <j:otherwise>
+                    N/A
+                </j:otherwise>
+            </j:choose>
+        </div>
+        <div class="kpi-note">Based on Citizen active field, if available</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon">]]>🆕<![CDATA[</div>
+        <div class="kpi-label">New Registrations</div>
+        <div class="kpi-value">${jvar_data.recent}</div>
+        <div class="kpi-note">Registrations in the last 7 days</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon">]]>📋<![CDATA[</div>
+        <div class="kpi-label">Total Complaints Reported</div>
+        <div class="kpi-value">${jvar_data.complaints}</div>
+        <div class="kpi-note">Complaints linked to registered citizens</div>
+    </div>
+
+</div>
+
+<!-- CITIZEN REGISTRY -->
+
+<div class="panel">
+
+    <div class="panel-header">
+        <div>
+            <h2>Registered Citizens</h2>
+            <p>Citizen directory and complaint history</p>
+        </div>
+    </div>
+
+    <div class="toolbar">
+
+        <input type="text"
+               id="citizenSearch"
+               class="search-box"
+               placeholder="Search by citizen name, ID, phone, email or ward..."
+               onkeyup="filterCitizens()"/>
+
+        <select id="wardFilter"
+                class="filter-select"
+                onchange="filterCitizens()">
+            <option value="">All Wards</option>
+           
+		   <tbody>
+
+    <j:forEach items="${jvar_citizen_list}" var="c">
+
+        <tr class="citizen-row"
+            data-name="${c.name}"
+            data-id="${c.id}"
+            data-email="${c.email}"
+            data-phone="${c.phone}"
+            data-ward="${c.ward}">
+
+            <td>
+                <div class="citizen-name">${c.name}</div>
+                <div class="citizen-id">${c.id}</div>
+            </td>
+
+            <td>${c.email}</td>
+            <td>${c.phone}</td>
+            <td>${c.address}</td>
+            <td>${c.city}</td>
+            <td>${c.ward}</td>
+
+            <td>${c.created}</td>
+
+            <td>
+                <a class="action-link"
+                   href="/x_snc_smart_urba_0_citizen.do?sys_id=${c.id}"
+                   target="_blank">Profile</a>
+            </td>
+
+        </tr>
+
+    </j:forEach>
+
+</tbody>
+<!-- 
+    <j:while test="${jvar_citizen_list.next()}">
+
+        <tr class="citizen-row"
+            data-name="${jvar_citizen_list.getValue('citizen_name')}"
+            data-id="${jvar_citizen_list.getUniqueValue()}"
+            data-email="${jvar_citizen_list.getValue('emai0')}"
+            data-phone="${jvar_citizen_list.getValue('phone')}"
+            data-ward="${jvar_citizen_list.getValue('ward_number')}">
+
+            <td>
+                <div class="citizen-name">
+                    ${jvar_citizen_list.getValue('citizen_name')}
+                </div>
+                <div class="citizen-id">
+                    ${jvar_citizen_list.getUniqueValue()}
+                </div>
+            </td>
+
+            <td>${jvar_citizen_list.getValue('emai0')}</td>
+
+            <td>${jvar_citizen_list.getValue('phone')}</td>
+
+            <td>${jvar_citizen_list.getValue('address')}</td>
+
+            <td>${jvar_citizen_list.getValue('city')}</td>
+
+            <td>${jvar_citizen_list.getValue('ward_number')}</td>
+
+            <td>
+                <span class="count-badge">
+                    <g:evaluate var="jvar_complaint_count">
+                        var count = new GlideAggregate(
+                            "x_snc_smart_urba_0_complaint"
+                        );
+                        count.addQuery(
+                            "citizen",
+                            jvar_citizen_list.getUniqueValue()
+                        );
+                        count.addAggregate("COUNT");
+                        count.query();
+
+                        var total = 0;
+                        if (count.next()) {
+                            total = count.getAggregate("COUNT");
+                        }
+                        total;
+                    </g:evaluate>
+                    ${jvar_complaint_count}
+                </span>
+            </td>
+
+            <td>
+                ${jvar_citizen_list.getDisplayValue('sys_created_on')}
+            </td>
+
+            <td>
+                <a class="action-link"
+                   href="/x_snc_smart_urba_0_citizen.do?sys_id=${jvar_citizen_list.getUniqueValue()}"
+                   target="_blank">
+                    Profile
+                </a>
+
+                <a class="action-link"
+                   href="/x_snc_smart_urba_0_complaint_list.do?sysparm_query=citizen=${jvar_citizen_list.getUniqueValue()}"
+                   target="_blank">
+                    Complaints
+                </a>
+            </td>
+
+        </tr>
+
+    </j:while>
+
+</tbody> -->
+        </select>
+
+    </div>
+
+    <div class="table-wrap">
+
+        <table id="citizenTable">
+
+            <thead>
+                <tr>
+                    <th>Citizen</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>City</th>
+                    <th>Ward</th>
+                    <th>Complaints</th>
+                    <th>Registered On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <j:forEach items="${jvar_data.citizens}" var="c">
+
+                    <tr class="citizen-row"
+                        data-name="${c.name}"
+                        data-id="${c.id}"
+                        data-email="${c.email}"
+                        data-phone="${c.phone}"
+                        data-ward="${c.ward}">
+
+                        <td>
+                            <div class="citizen-name">${c.name}</div>
+                            <div class="citizen-id">${c.id}</div>
+                        </td>
+
+                        <td>${c.email}</td>
+
+                        <td>${c.phone}</td>
+
+                        <td>${c.address}</td>
+
+                        <td>${c.city}</td>
+
+                        <td>${c.ward}</td>
+
+                        <td>
+                            <span class="count-badge">
+                                ${c.complaintCount}
+                            </span>
+                        </td>
+
+                        <td>${c.created}</td>
+
+                        <td>
+                            <a class="action-link"
+                               href="/x_snc_smart_urba_0_citizen.do?sys_id=${c.id}"
+                               target="_blank">
+                                Profile
+                            </a>
+
+                            <a class="action-link"
+                               href="/x_snc_smart_urba_0_complaint_list.do?sysparm_query=citizen=${c.id}"
+                               target="_blank">
+                                Complaints
+                            </a>
+                        </td>
+
+                    </tr>
+
+                </j:forEach>
+
+            </tbody>
+
+        </table>
+
+        <div id="emptyMessage" class="empty-state" style="display:none;">
+            No matching citizen records found.
+        </div>
+
+    </div>
+
+    <div class="table-footer" id="recordCount"></div>
+
+</div>
+
+<script>
+
+function filterCitizens() {
+
+    var search = document.getElementById("citizenSearch")
+        .value.toLowerCase();
+
+    var ward = document.getElementById("wardFilter")
+        .value.toLowerCase();
+
+    var rows = document.querySelectorAll(".citizen-row");
+
+    var visible = 0;
+
+    rows.forEach(function(row) {
+
+        var name = (row.getAttribute("data-name") || "").toLowerCase();
+        var id = (row.getAttribute("data-id") || "").toLowerCase();
+        var email = (row.getAttribute("data-email") || "").toLowerCase();
+        var phone = (row.getAttribute("data-phone") || "").toLowerCase();
+        var rowWard = (row.getAttribute("data-ward") || "").toLowerCase();
+
+        var matchesSearch =
+            name.indexOf(search) !== -1 ||
+            id.indexOf(search) !== -1 ||
+            email.indexOf(search) !== -1 ||
+            phone.indexOf(search) !== -1 ||
+            rowWard.indexOf(search) !== -1;
+
+        var matchesWard =
+            !ward || rowWard === ward;
+
+        if (matchesSearch &amp;&amp; matchesWard) {
+            row.style.display = "";
+            visible++;
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+    document.getElementById("emptyMessage").style.display =
+        visible === 0 ? "block" : "none";
+
+    document.getElementById("recordCount").innerHTML =
+        "Showing " + visible + " citizen records";
+
+}
+
+document.addEventListener("DOMContentLoaded", filterCitizens);
+
+</script>
+
+</body>
+</html>
+
+</j:jelly>
+]]></html>
+        <name>Citizen Management</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 15:10:19</sys_created_on>
+        <sys_id>9d7ee24cedc193107f440fd56a4c98d1</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>Citizen Management</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_9d7ee24cedc193107f440fd56a4c98d1</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 15:59:41</sys_updated_on>
+    </sys_ui_page>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_ui_page_9d7ee24cedc193107f440fd56a4c98d1</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ui_page"&gt;&lt;sys_ui_page action="INSERT_OR_UPDATE"&gt;&lt;category&gt;general&lt;/category&gt;&lt;client_script/&gt;&lt;description/&gt;&lt;direct&gt;false&lt;/direct&gt;&lt;endpoint&gt;x_snc_smart_urba_0_Citizen Management.do&lt;/endpoint&gt;&lt;html&gt;&lt;![CDATA[
+&lt;j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide"&gt;
+&lt;g:evaluate var="jvar_citizen_list" object="true"&gt;
+    var citizenList = [];
+
+    var gr = new GlideRecord("x_snc_smart_urba_0_citizen");
+    gr.query();
+
+    while (gr.next()) {
+
+        citizenList.push({
+            id: gr.getUniqueValue(),
+            name: gr.getDisplayValue("citizen_name"),
+            email: gr.getDisplayValue("emai0"),
+            phone: gr.getDisplayValue("phone"),
+            address: gr.getDisplayValue("address"),
+            city: gr.getDisplayValue("city"),
+            ward: gr.getDisplayValue("ward_number"),
+            created: gr.getDisplayValue("sys_created_on")
+        });
+    }
+
+    citizenList;
+&lt;/g:evaluate&gt;
+&lt;g:evaluate var="jvar_data" object="true"&gt;
+    var data = {
+        total: 0,
+        active: 0,
+        activeAvailable: false,
+        recent: 0,
+        complaints: 0,
+        citizens: []
+    };
+
+    var citizenTable = "x_snc_smart_urba_0_citizen";
+    var complaintTable = "x_snc_smart_urba_0_complaint";
+
+    // Retrieve citizen records
+    var citizenGR = new GlideRecord(citizenTable);
+    citizenGR.orderByDesc("sys_created_on");
+    citizenGR.query();
+
+    data.total = citizenGR.getRowCount();
+
+    var sevenDaysAgo = gs.daysAgoStart(7);
+
+    while (citizenGR.next()) {
+
+        var citizenId = citizenGR.getUniqueValue();
+
+        var name = citizenGR.getValue("citizen_name") || "";
+        var email = citizenGR.getValue("emai0") || "";
+        var phone = citizenGR.getValue("phone") || "";
+        var address = citizenGR.getValue("address") || "";
+        var city = citizenGR.getValue("city") || "";
+        var ward = citizenGR.getValue("ward_number") || "";
+        var created = citizenGR.getDisplayValue("sys_created_on") || "";
+
+        // Count active citizens only if active field exists
+        if (citizenGR.isValidField("active")) {
+            data.activeAvailable = true;
+
+            if (citizenGR.getValue("active") == "1") {
+                data.active++;
+            }
+        }
+
+        // Count registrations created in the last 7 days
+        if (citizenGR.getValue("sys_created_on") &gt;= sevenDaysAgo) {
+            data.recent++;
+        }
+
+        // Count complaints reported by this citizen
+        var complaintGR = new GlideRecord(complaintTable);
+        complaintGR.addQuery("citizen", citizenId);
+        complaintGR.query();
+
+        var complaintCount = complaintGR.getRowCount();
+        data.complaints += complaintCount;
+
+        data.citizens.push({
+            id: citizenId,
+            name: name,
+            email: email,
+            phone: phone,
+            address: address,
+            city: city,
+            ward: ward,
+            created: created,
+            complaintCount: complaintCount
+        });
+    }
+
+    data;
+&lt;/g:evaluate&gt;
+
+&lt;html&gt;
+&lt;head&gt;
+&lt;title&gt;SUCM - Citizen Management&lt;/title&gt;
+
+&lt;style&gt;
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #edf2f8;
+    font-family: Arial, sans-serif;
+    color: #18324b;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 26px;
+    color: #102b46;
+}
+
+.page-header p {
+    color: #718096;
+    margin: 7px 0 0;
+    font-size: 13px;
+}
+
+.header-tag {
+    background: #dff5f2;
+    color: #087e78;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.kpi-card {
+    background: white;
+    padding: 21px;
+    border-radius: 12px;
+    border: 1px solid #e3eaf2;
+    box-shadow: 0 3px 12px rgba(20, 45, 70, .04);
+}
+
+.kpi-card .kpi-label {
+    font-size: 13px;
+    color: #718096;
+    margin-bottom: 12px;
+}
+
+.kpi-card .kpi-value {
+    font-size: 29px;
+    font-weight: bold;
+    color: #102b46;
+}
+
+.kpi-card .kpi-note {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #8998a9;
+}
+
+.kpi-icon {
+    float: right;
+    font-size: 21px;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e3eaf2;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(20, 45, 70, .04);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-header h2 {
+    margin: 0;
+    font-size: 19px;
+    color: #102b46;
+}
+
+.panel-header p {
+    color: #8795a5;
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 220px;
+    padding: 11px 13px;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    font-size: 13px;
+    outline: none;
+}
+
+.search-box:focus {
+    border-color: #078c96;
+}
+
+.filter-select {
+    padding: 10px 12px;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    background: white;
+    color: #34495e;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+th {
+    background: #f3f7fb;
+    color: #64788c;
+    text-align: left;
+    padding: 13px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf1f5;
+    font-size: 12px;
+    color: #354b60;
+    vertical-align: middle;
+}
+
+tbody tr:hover {
+    background: #f8fbfd;
+}
+
+.citizen-name {
+    font-weight: bold;
+    color: #163c59;
+}
+
+.citizen-id {
+    font-size: 10px;
+    color: #8b9aab;
+    margin-top: 4px;
+}
+
+.count-badge {
+    background: #e8f2fb;
+    color: #28638e;
+    border-radius: 12px;
+    padding: 5px 9px;
+    font-weight: bold;
+}
+
+.action-link {
+    display: inline-block;
+    text-decoration: none;
+    color: #087f89;
+    font-weight: bold;
+    margin-right: 9px;
+    white-space: nowrap;
+}
+
+.action-link:hover {
+    text-decoration: underline;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px;
+    color: #8493a3;
+}
+
+.table-footer {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #8291a1;
+}
+
+@media(max-width: 900px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 520px) {
+    body {
+        padding: 13px;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .kpi-card {
+        padding: 14px;
+    }
+
+    .kpi-card .kpi-value {
+        font-size: 23px;
+    }
+}
+&lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;div class="page-header"&gt;
+    &lt;div&gt;
+        &lt;h1&gt;Citizen Management&lt;/h1&gt;
+        &lt;p&gt;Manage registered citizens and monitor their civic complaint history.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="header-tag"&gt;CITIZEN ADMINISTRATION&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- KPI CARDS --&gt;
+
+&lt;div class="kpi-grid"&gt;
+
+    &lt;div class="kpi-card"&gt;
+        &lt;div class="kpi-icon"&gt;]]&gt;👥&lt;![CDATA[&lt;/div&gt;
+        &lt;div class="kpi-label"&gt;Total Registered Citizens&lt;/div&gt;
+        &lt;div class="kpi-value"&gt;${jvar_data.total}&lt;/div&gt;
+        &lt;div class="kpi-note"&gt;All registered citizen records&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class="kpi-card"&gt;
+        &lt;div class="kpi-icon"&gt;✓&lt;/div&gt;
+        &lt;div class="kpi-label"&gt;Active Citizens&lt;/div&gt;
+        &lt;div class="kpi-value"&gt;
+            &lt;j:choose&gt;
+                &lt;j:when test="${jvar_data.activeAvailable}"&gt;
+                    ${jvar_data.active}
+                &lt;/j:when&gt;
+                &lt;j:otherwise&gt;
+                    N/A
+                &lt;/j:otherwise&gt;
+            &lt;/j:choose&gt;
+        &lt;/div&gt;
+        &lt;div class="kpi-note"&gt;Based on Citizen active field, if available&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class="kpi-card"&gt;
+        &lt;div class="kpi-icon"&gt;]]&gt;🆕&lt;![CDATA[&lt;/div&gt;
+        &lt;div class="kpi-label"&gt;New Registrations&lt;/div&gt;
+        &lt;div class="kpi-value"&gt;${jvar_data.recent}&lt;/div&gt;
+        &lt;div class="kpi-note"&gt;Registrations in the last 7 days&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class="kpi-card"&gt;
+        &lt;div class="kpi-icon"&gt;]]&gt;📋&lt;![CDATA[&lt;/div&gt;
+        &lt;div class="kpi-label"&gt;Total Complaints Reported&lt;/div&gt;
+        &lt;div class="kpi-value"&gt;${jvar_data.complaints}&lt;/div&gt;
+        &lt;div class="kpi-note"&gt;Complaints linked to registered citizens&lt;/div&gt;
+    &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;!-- CITIZEN REGISTRY --&gt;
+
+&lt;div class="panel"&gt;
+
+    &lt;div class="panel-header"&gt;
+        &lt;div&gt;
+            &lt;h2&gt;Registered Citizens&lt;/h2&gt;
+            &lt;p&gt;Citizen directory and complaint history&lt;/p&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class="toolbar"&gt;
+
+        &lt;input type="text"
+               id="citizenSearch"
+               class="search-box"
+               placeholder="Search by citizen name, ID, phone, email or ward..."
+               onkeyup="filterCitizens()"/&gt;
+
+        &lt;select id="wardFilter"
+                class="filter-select"
+                onchange="filterCitizens()"&gt;
+            &lt;option value=""&gt;All Wards&lt;/option&gt;
+           
+		   &lt;tbody&gt;
+
+    &lt;j:forEach items="${jvar_citizen_list}" var="c"&gt;
+
+        &lt;tr class="citizen-row"
+            data-name="${c.name}"
+            data-id="${c.id}"
+            data-email="${c.email}"
+            data-phone="${c.phone}"
+            data-ward="${c.ward}"&gt;
+
+            &lt;td&gt;
+                &lt;div class="citizen-name"&gt;${c.name}&lt;/div&gt;
+                &lt;div class="citizen-id"&gt;${c.id}&lt;/div&gt;
+            &lt;/td&gt;
+
+            &lt;td&gt;${c.email}&lt;/td&gt;
+            &lt;td&gt;${c.phone}&lt;/td&gt;
+            &lt;td&gt;${c.address}&lt;/td&gt;
+            &lt;td&gt;${c.city}&lt;/td&gt;
+            &lt;td&gt;${c.ward}&lt;/td&gt;
+
+            &lt;td&gt;${c.created}&lt;/td&gt;
+
+            &lt;td&gt;
+                &lt;a class="action-link"
+                   href="/x_snc_smart_urba_0_citizen.do?sys_id=${c.id}"
+                   target="_blank"&gt;Profile&lt;/a&gt;
+            &lt;/td&gt;
+
+        &lt;/tr&gt;
+
+    &lt;/j:forEach&gt;
+
+&lt;/tbody&gt;
+&lt;!-- 
+    &lt;j:while test="${jvar_citizen_list.next()}"&gt;
+
+        &lt;tr class="citizen-row"
+            data-name="${jvar_citizen_list.getValue('citizen_name')}"
+            data-id="${jvar_citizen_list.getUniqueValue()}"
+            data-email="${jvar_citizen_list.getValue('emai0')}"
+            data-phone="${jvar_citizen_list.getValue('phone')}"
+            data-ward="${jvar_citizen_list.getValue('ward_number')}"&gt;
+
+            &lt;td&gt;
+                &lt;div class="citizen-name"&gt;
+                    ${jvar_citizen_list.getValue('citizen_name')}
+                &lt;/div&gt;
+                &lt;div class="citizen-id"&gt;
+                    ${jvar_citizen_list.getUniqueValue()}
+                &lt;/div&gt;
+            &lt;/td&gt;
+
+            &lt;td&gt;${jvar_citizen_list.getValue('emai0')}&lt;/td&gt;
+
+            &lt;td&gt;${jvar_citizen_list.getValue('phone')}&lt;/td&gt;
+
+            &lt;td&gt;${jvar_citizen_list.getValue('address')}&lt;/td&gt;
+
+            &lt;td&gt;${jvar_citizen_list.getValue('city')}&lt;/td&gt;
+
+            &lt;td&gt;${jvar_citizen_list.getValue('ward_number')}&lt;/td&gt;
+
+            &lt;td&gt;
+                &lt;span class="count-badge"&gt;
+                    &lt;g:evaluate var="jvar_complaint_count"&gt;
+                        var count = new GlideAggregate(
+                            "x_snc_smart_urba_0_complaint"
+                        );
+                        count.addQuery(
+                            "citizen",
+                            jvar_citizen_list.getUniqueValue()
+                        );
+                        count.addAggregate("COUNT");
+                        count.query();
+
+                        var total = 0;
+                        if (count.next()) {
+                            total = count.getAggregate("COUNT");
+                        }
+                        total;
+                    &lt;/g:evaluate&gt;
+                    ${jvar_complaint_count}
+                &lt;/span&gt;
+            &lt;/td&gt;
+
+            &lt;td&gt;
+                ${jvar_citizen_list.getDisplayValue('sys_created_on')}
+            &lt;/td&gt;
+
+            &lt;td&gt;
+                &lt;a class="action-link"
+                   href="/x_snc_smart_urba_0_citizen.do?sys_id=${jvar_citizen_list.getUniqueValue()}"
+                   target="_blank"&gt;
+                    Profile
+                &lt;/a&gt;
+
+                &lt;a class="action-link"
+                   href="/x_snc_smart_urba_0_complaint_list.do?sysparm_query=citizen=${jvar_citizen_list.getUniqueValue()}"
+                   target="_blank"&gt;
+                    Complaints
+                &lt;/a&gt;
+            &lt;/td&gt;
+
+        &lt;/tr&gt;
+
+    &lt;/j:while&gt;
+
+&lt;/tbody&gt; --&gt;
+        &lt;/select&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="table-wrap"&gt;
+
+        &lt;table id="citizenTable"&gt;
+
+            &lt;thead&gt;
+                &lt;tr&gt;
+                    &lt;th&gt;Citizen&lt;/th&gt;
+                    &lt;th&gt;Email&lt;/th&gt;
+                    &lt;th&gt;Phone&lt;/th&gt;
+                    &lt;th&gt;Address&lt;/th&gt;
+                    &lt;th&gt;City&lt;/th&gt;
+                    &lt;th&gt;Ward&lt;/th&gt;
+                    &lt;th&gt;Complaints&lt;/th&gt;
+                    &lt;th&gt;Registered On&lt;/th&gt;
+                    &lt;th&gt;Actions&lt;/th&gt;
+                &lt;/tr&gt;
+            &lt;/thead&gt;
+
+            &lt;tbody&gt;
+
+                &lt;j:forEach items="${jvar_data.citizens}" var="c"&gt;
+
+                    &lt;tr class="citizen-row"
+                        data-name="${c.name}"
+                        data-id="${c.id}"
+                        data-email="${c.email}"
+                        data-phone="${c.phone}"
+                        data-ward="${c.ward}"&gt;
+
+                        &lt;td&gt;
+                            &lt;div class="citizen-name"&gt;${c.name}&lt;/div&gt;
+                            &lt;div class="citizen-id"&gt;${c.id}&lt;/div&gt;
+                        &lt;/td&gt;
+
+                        &lt;td&gt;${c.email}&lt;/td&gt;
+
+                        &lt;td&gt;${c.phone}&lt;/td&gt;
+
+                        &lt;td&gt;${c.address}&lt;/td&gt;
+
+                        &lt;td&gt;${c.city}&lt;/td&gt;
+
+                        &lt;td&gt;${c.ward}&lt;/td&gt;
+
+                        &lt;td&gt;
+                            &lt;span class="count-badge"&gt;
+                                ${c.complaintCount}
+                            &lt;/span&gt;
+                        &lt;/td&gt;
+
+                        &lt;td&gt;${c.created}&lt;/td&gt;
+
+                        &lt;td&gt;
+                            &lt;a class="action-link"
+                               href="/x_snc_smart_urba_0_citizen.do?sys_id=${c.id}"
+                               target="_blank"&gt;
+                                Profile
+                            &lt;/a&gt;
+
+                            &lt;a class="action-link"
+                               href="/x_snc_smart_urba_0_complaint_list.do?sysparm_query=citizen=${c.id}"
+                               target="_blank"&gt;
+                                Complaints
+                            &lt;/a&gt;
+                        &lt;/td&gt;
+
+                    &lt;/tr&gt;
+
+                &lt;/j:forEach&gt;
+
+            &lt;/tbody&gt;
+
+        &lt;/table&gt;
+
+        &lt;div id="emptyMessage" class="empty-state" style="display:none;"&gt;
+            No matching citizen records found.
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class="table-footer" id="recordCount"&gt;&lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+
+function filterCitizens() {
+
+    var search = document.getElementById("citizenSearch")
+        .value.toLowerCase();
+
+    var ward = document.getElementById("wardFilter")
+        .value.toLowerCase();
+
+    var rows = document.querySelectorAll(".citizen-row");
+
+    var visible = 0;
+
+    rows.forEach(function(row) {
+
+        var name = (row.getAttribute("data-name") || "").toLowerCase();
+        var id = (row.getAttribute("data-id") || "").toLowerCase();
+        var email = (row.getAttribute("data-email") || "").toLowerCase();
+        var phone = (row.getAttribute("data-phone") || "").toLowerCase();
+        var rowWard = (row.getAttribute("data-ward") || "").toLowerCase();
+
+        var matchesSearch =
+            name.indexOf(search) !== -1 ||
+            id.indexOf(search) !== -1 ||
+            email.indexOf(search) !== -1 ||
+            phone.indexOf(search) !== -1 ||
+            rowWard.indexOf(search) !== -1;
+
+        var matchesWard =
+            !ward || rowWard === ward;
+
+        if (matchesSearch &amp;amp;&amp;amp; matchesWard) {
+            row.style.display = "";
+            visible++;
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+    document.getElementById("emptyMessage").style.display =
+        visible === 0 ? "block" : "none";
+
+    document.getElementById("recordCount").innerHTML =
+        "Showing " + visible + " citizen records";
+
+}
+
+document.addEventListener("DOMContentLoaded", filterCitizens);
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+
+&lt;/j:jelly&gt;
+]]&gt;&lt;/html&gt;&lt;name&gt;Citizen Management&lt;/name&gt;&lt;processing_script/&gt;&lt;sys_class_name&gt;sys_ui_page&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-04 15:10:19&lt;/sys_created_on&gt;&lt;sys_id&gt;9d7ee24cedc193107f440fd56a4c98d1&lt;/sys_id&gt;&lt;sys_mod_count&gt;2&lt;/sys_mod_count&gt;&lt;sys_name&gt;Citizen Management&lt;/sys_name&gt;&lt;sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Smart Urban Corporation Management"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ui_page_9d7ee24cedc193107f440fd56a4c98d1&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-04 15:59:41&lt;/sys_updated_on&gt;&lt;/sys_ui_page&gt;&lt;/record_update&gt;</payload>
+        <payload_hash>207985399</payload_hash>
+        <record_name>Citizen Management</record_name>
+        <reverted_from/>
+        <source>9c61eb6b64f013107f44ffe30ec0e80a</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 15:59:41</sys_created_on>
+        <sys_id>f72a3ac8ed8593107f440fd56a4c98b1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a241c8642d0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 15:59:41</sys_updated_on>
+        <type>UI Page</type>
+        <update_guid>f72a3ac8ef859310f940659b13f94cb0</update_guid>
+        <update_guid_history>f72a3ac8ef859310f940659b13f94cb0:207985399,2f983a809b85931002b039fb7fbc97e5:-834853633,7ceeee8c59c193104898b054b1d20d46:-608114317</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 07:46:25</sys_created_on>
+        <sys_db_object display_value="" name="sys_ui_page">sys_ui_page</sys_db_object>
+        <sys_id>0030067515b54ada80066afadb30c409</sys_id>
+        <sys_metadata>9d7ee24cedc193107f440fd56a4c98d1</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Citizen Management</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_ui_page_9d7ee24cedc193107f440fd56a4c98d1</sys_update_name>
+        <sys_update_version display_value="sys_ui_page_9d7ee24cedc193107f440fd56a4c98d1">f72a3ac8ed8593107f440fd56a4c98b1</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 07:46:25</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

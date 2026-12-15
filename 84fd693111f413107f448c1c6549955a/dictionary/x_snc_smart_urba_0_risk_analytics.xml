@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="31162640ed8193107f440fd56a4c9865" label="Risk &amp; Analytics" max_length="40" name="x_snc_smart_urba_0_risk_analytics" type="collection">
+        <element label="Resolution Notes" max_length="40" name="resolution_notes" type="string"/>
+        <element choice="1" label="Status" max_length="40" name="status" type="choice">
+            <choice/>
+        </element>
+        <element label="Risk Title" max_length="40" name="risk_title" type="string"/>
+        <element label="Detected Date" max_length="40" name="detected_date" type="glide_date_time"/>
+        <element label="Risk ID" max_length="40" name="risk_id" type="string"/>
+        <element label="Ward Number" max_length="40" name="ward_number" type="string"/>
+        <element label="Related Work Order" max_length="32" name="related_work_order" reference="x_snc_smart_urba_0_work_order" type="reference"/>
+        <element label="Affected Infrastructure" max_length="32" name="affected_infrastructure" reference="x_snc_smart_urba_0_infrastructure_asset" type="reference"/>
+        <element label="Description" max_length="40" name="description" type="string"/>
+        <element choice="1" label="Risk Type" max_length="40" name="risk_type" type="choice">
+            <choice/>
+        </element>
+        <index name="index">
+            <element name="affected_infrastructure"/>
+        </index>
+        <index name="index2">
+            <element name="related_work_order"/>
+        </index>
+    </element>
+</database>

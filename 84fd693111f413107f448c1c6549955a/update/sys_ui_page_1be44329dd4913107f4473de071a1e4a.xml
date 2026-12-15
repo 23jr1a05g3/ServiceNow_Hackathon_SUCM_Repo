@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script><![CDATA[// function searchComplaints() {
+//     var mobile = document.getElementById("mobile").value.trim();
+//     var message = document.getElementById("message");
+
+//     message.innerHTML = "Searching...";
+
+//     if (!/^[0-9]{10}$/.test(mobile)) {
+//         message.innerHTML = "Enter a valid 10-digit mobile number.";
+//         return;
+//     }
+
+//     var ga = new GlideAjax("x_snc_smart_urba_0.SUCMCitizenComplaintAjax");
+//     ga.addParam("sysparm_name", "getMyComplaints");
+//     ga.addParam("sysparm_phone", mobile);
+
+//     ga.getXMLAnswer(function(answer) {
+
+//     console.log("RAW RESPONSE:", answer);
+
+//     if (!answer) {
+//         message.innerHTML = "Empty response from ServiceNow.";
+//         return;
+//     }
+
+//     var result;
+
+//     // Step 1: Parse JSON only
+//     try {
+//         result = JSON.parse(answer);
+//     } catch (e) {
+//         message.innerHTML = "Invalid JSON received from server.";
+//         console.error("JSON parsing error:", e);
+//         console.error("Response:", answer);
+//         return;
+//     }
+
+//     console.log("PARSED RESULT:", result);
+
+//     if (!result.success) {
+//         message.innerHTML = result.message || "Unable to retrieve complaints.";
+//         return;
+//     }
+
+//     if (!result.complaints || result.complaints.length === 0) {
+//         message.innerHTML = "No complaints found.";
+//         return;
+//     }
+
+//     // Step 2: Display complaints separately
+//     try {
+//         message.innerHTML =
+//             result.complaints.length + " complaints retrieved successfully.";
+
+//         displayComplaints(result);
+
+//     } catch (e) {
+//         message.innerHTML = "Complaints retrieved, but display failed.";
+//         console.error("DISPLAY ERROR:", e);
+//     }
+
+// });
+// }]]></client_script>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_My Complaints.do</endpoint>
+        <html><![CDATA[<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<g:evaluate var="jvar_result_json" jelly="true">
+
+var result = { success: false, citizen_name: "", message: "", complaints: [], debug: {} };
+var phone = (RP.getParameterValue("sysparm_phone") || "").replace(/\D/g, "");
+
+if (phone.length != 10) {
+    result.message = "Enter a valid 10-digit mobile number.";
+} else {
+    var citizen = new GlideRecord("x_snc_smart_urba_0_citizen");
+    var variants = phone + ",91" + phone + ",+91" + phone;
+    var fields = ["phone", "mobile_number", "mobile", "phone_number", "contact_number"];
+    var found = [];
+    var cond = null;
+
+    fields.forEach(function (f) {
+        if (citizen.isValidField(f)) {
+            found.push(f);
+            if (!cond) {
+                cond = citizen.addQuery(f, "IN", variants);
+            } else {
+                cond.addOrCondition(f, "IN", variants);
+            }
+        }
+    });
+
+    if (!cond) {
+        citizen.addQuery("sys_id", "none");   // no phone column found: return nothing
+    }
+    citizen.query();
+    result.debug.phoneFieldsFound = found;
+
+    if (citizen.next()) {
+        result.citizen_name = citizen.getValue("citizen_name") || "";
+
+        var complaint = new GlideRecord("x_snc_smart_urba_0_complaint");
+        complaint.addQuery("citizen", citizen.getUniqueValue());
+        complaint.orderByDesc("reported_date");
+        complaint.query();
+        result.debug.complaintCount = complaint.getRowCount();
+
+        while (complaint.next()) {
+            result.complaints.push({
+                complaint_number: complaint.getValue("complaint_number") || "",
+                issue_type: complaint.getDisplayValue("issue_type") || "",
+                department: complaint.getDisplayValue("department") || "",
+                description: complaint.getValue("description") || "",
+                location: complaint.getValue("location") || "",
+                ward_number: complaint.getValue("ward_number") || "",
+                priority: complaint.getDisplayValue("priority") || "",
+                status: complaint.getDisplayValue("status") || "",
+                reported_date: complaint.getDisplayValue("reported_date") || "",
+                assigned_worker: complaint.getDisplayValue("assigned_worker") || "",
+                resolution_notes: complaint.getValue("resolution_notes") || ""
+            });
+        }
+        result.success = true;
+        result.message = "Complaints retrieved successfully.";
+    } else {
+        result.message = "Citizen profile not found. Check the registered mobile number.";
+    }
+}
+
+new global.JSON().encode(result);
+
+</g:evaluate>
+<html>
+<head>
+<title>SUCM - My Complaints</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 30px; font-family: Arial, sans-serif; background: #eef3f8; color: #203047; }
+.container { max-width: 1200px; margin: auto; }
+.header { background: linear-gradient(135deg, #102b46, #176078); color: #fff; padding: 28px; border-radius: 12px; margin-bottom: 22px; }
+.header h1 { margin: 0 0 8px; font-size: 27px; }
+.header p { margin: 0; color: #d5e5ef; }
+.card { background: #fff; padding: 25px; border-radius: 12px; margin-bottom: 22px; box-shadow: 0 3px 14px rgba(20,45,70,.07); }
+.card h3 { margin-top: 0; color: #173b58; }
+.search { display: flex; gap: 12px; flex-wrap: wrap; }
+input { flex: 1; min-width: 220px; padding: 13px; border: 1px solid #cbd6e2; border-radius: 7px; font-size: 15px; outline: none; }
+input:focus { border-color: #087e8b; box-shadow: 0 0 0 3px rgba(8,126,139,.1); }
+button { background: #087e8b; color: #fff; border: 0; border-radius: 7px; padding: 13px 22px; cursor: pointer; font-weight: bold; font-size: 14px; }
+button:hover { background: #066671; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+#message { margin-top: 15px; font-size: 14px; line-height: 1.5; }
+.error { color: #b42318; }
+.success { color: #187344; }
+.stats { display: none; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 22px; }
+.stat { background: #fff; padding: 22px; border-radius: 10px; border-left: 4px solid #087e8b; box-shadow: 0 3px 14px rgba(20,45,70,.05); }
+.stat h3 { margin: 0 0 10px; font-size: 13px; color: #718096; }
+.stat strong { font-size: 27px; color: #173b58; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 850px; }
+th { background: #edf4f8; color: #25465f; text-align: left; padding: 13px; font-size: 13px; }
+td { padding: 13px; border-bottom: 1px solid #e8edf2; font-size: 13px; }
+tr:hover td { background: #f8fbfd; }
+.status { color: #245a91; background: #e8f2ff; padding: 5px 9px; border-radius: 15px; white-space: nowrap; }
+.view-btn { padding: 8px 14px; font-size: 12px; }
+#results, #details { display: none; }
+.details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.detail { background: #f5f8fb; padding: 14px; border-radius: 7px; overflow-wrap: anywhere; }
+.detail label { display: block; color: #718096; font-size: 12px; margin-bottom: 7px; }
+.detail p { margin: 0; font-size: 14px; line-height: 1.5; }
+@media (max-width: 650px) {
+    body { padding: 15px; }
+    .stats, .details-grid { grid-template-columns: 1fr; }
+    .search { flex-direction: column; }
+    input, .search button { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Retrieve My Complaints</h1>
+        <p>Enter your registered mobile number to view and track your submitted civic complaints.</p>
+    </div>
+
+    <div id="serverData" style="display:none;" data-json="${HTML:jvar_result_json}"></div>
+
+    <div class="card">
+        <h3>Search Your Complaints</h3>
+        <form method="get" id="searchForm" onsubmit="return validateSearch();">
+            <div class="search">
+                <input type="tel" id="mobile" name="sysparm_phone" maxlength="10"
+                       placeholder="Enter registered mobile number" autocomplete="off"
+                       value="${HTML:RP.getParameterValue('sysparm_phone')}"/>
+                <button type="submit" id="searchBtn">Search</button>
+            </div>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <div class="stats" id="stats">
+        <div class="stat"><h3>Total Complaints</h3><strong id="total">0</strong></div>
+        <div class="stat"><h3>Open Complaints</h3><strong id="open">0</strong></div>
+        <div class="stat"><h3>Resolved Complaints</h3><strong id="resolved">0</strong></div>
+    </div>
+
+    <div class="card" id="results">
+        <h3>Your Complaint Records</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Complaint Number</th><th>Issue</th><th>Department</th><th>Location</th>
+                        <th>Ward</th><th>Priority</th><th>Status</th><th>Date</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="complaintRows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="details">
+        <h3>Complaint Details</h3>
+        <div class="details-grid" id="detailRows"></div>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+
+var serverResult = null;
+try {
+    var raw = document.getElementById("serverData").getAttribute("data-json");
+    if (raw) { serverResult = JSON.parse(raw); }
+} catch (e) {
+    console.error("JSON PARSE ERROR:", e);
+}
+
+function $(id) { return document.getElementById(id); }
+
+function validateSearch() {
+    var mobile = $("mobile").value.trim();
+    if (!/^[0-9]{10}$/.test(mobile)) {
+        $("message").className = "error";
+        $("message").textContent = "Enter a valid 10-digit mobile number.";
+        return false;
+    }
+    $("searchBtn").disabled = true;
+    $("searchBtn").textContent = "Searching...";
+    return true;
+}
+
+// document.addEventListener("DOMContentLoaded", function () {
+//     var msg = $("message");
+
+//     if (!serverResult) {
+//         msg.className = "error";
+//         msg.textContent = "Unable to read complaint data from server.";
+//         return;
+//     }
+//     if (!serverResult.success) {
+//         msg.className = "error";
+//         msg.textContent = (serverResult.message || "Unable to retrieve complaints.") +
+//             (serverResult.debug ? "  [debug: " + JSON.stringify(serverResult.debug) + "]" : "");
+//         return;
+//     }
+//     try {
+//         displayComplaints(serverResult.complaints || []);
+//         msg.className = "success";
+//         msg.textContent = "Welcome " + (serverResult.citizen_name || "Citizen") +
+//             "! Retrieved " + serverResult.complaints.length + " complaint(s).";
+//         if (serverResult.complaints.length == 0) {
+//             msg.textContent += "  [debug: " + JSON.stringify(serverResult.debug) + "]";
+//         }
+//     } catch (e) {
+//         msg.className = "error";
+//         msg.textContent = "Display error: " + e.message;
+//     }
+// });
+document.addEventListener("DOMContentLoaded", function () {
+    var msg = $("message");
+
+    if (!$("mobile").value) { return; }   // nothing searched yet
+
+    if (!serverResult) {
+        msg.className = "error";
+        msg.textContent = "Unable to read complaint data from server.";
+        return;
+    }
+    if (!serverResult.success) {
+        msg.className = "error";
+        msg.textContent = serverResult.message || "Unable to retrieve complaints.";
+        return;
+    }
+    try {
+        displayComplaints(serverResult.complaints || []);
+        msg.className = "success";
+        msg.textContent = "Welcome " + (serverResult.citizen_name || "Citizen") +
+            "! Retrieved " + serverResult.complaints.length + " complaint(s).";
+    } catch (e) {
+        msg.className = "error";
+        msg.textContent = "Display error: " + e.message;
+    }
+});
+function displayComplaints(list) {
+    var tbody = $("complaintRows");
+    var done = { resolved: 1, closed: 1, completed: 1 };
+    var resolved = 0;
+    tbody.innerHTML = "";
+
+    list.forEach(function (c) {
+        if (done[String(c.status).toLowerCase()]) { resolved++; }
+
+        var row = document.createElement("tr");
+        [c.complaint_number, c.issue_type, c.department, c.location,
+         c.ward_number, c.priority, c.status, c.reported_date].forEach(function (val, j) {
+            var td = document.createElement("td");
+            if (j == 6) {
+                var badge = document.createElement("span");
+                badge.className = "status";
+                badge.textContent = val || "-";
+                td.appendChild(badge);
+            } else {
+                td.textContent = val || "Not available";
+            }
+            row.appendChild(td);
+        });
+
+        var td = document.createElement("td");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "view-btn";
+        btn.textContent = "View";
+        btn.onclick = function () { showDetails(c); };
+        td.appendChild(btn);
+        row.appendChild(td);
+        tbody.appendChild(row);
+    });
+
+    $("total").textContent = list.length;
+    $("resolved").textContent = resolved;
+    $("open").textContent = list.length - resolved;
+    $("stats").style.display = "grid";
+    $("results").style.display = "block";
+}
+
+function showDetails(c) {
+    var grid = $("detailRows");
+    grid.innerHTML = "";
+
+    [["Complaint Number", c.complaint_number], ["Issue Type", c.issue_type],
+     ["Department", c.department], ["Description", c.description],
+     ["Location", c.location], ["Ward Number", c.ward_number],
+     ["Priority", c.priority], ["Status", c.status],
+     ["Reported Date", c.reported_date], ["Assigned Worker", c.assigned_worker],
+     ["Resolution Notes", c.resolution_notes]].forEach(function (item) {
+        var box = document.createElement("div");
+        box.className = "detail";
+        var label = document.createElement("label");
+        label.textContent = item[0];
+        var value = document.createElement("p");
+        value.textContent = item[1] || "Not available";
+        box.appendChild(label);
+        box.appendChild(value);
+        grid.appendChild(box);
+    });
+
+    $("details").style.display = "block";
+    $("details").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+</script>
+</body>
+</html>
+</j:jelly>]]></html>
+        <name>My Complaints</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 09:04:40</sys_created_on>
+        <sys_id>1be44329dd4913107f4473de071a1e4a</sys_id>
+        <sys_mod_count>46</sys_mod_count>
+        <sys_name>My Complaints</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_1be44329dd4913107f4473de071a1e4a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-11 04:26:36</sys_updated_on>
+    </sys_ui_page>
+</record_update>

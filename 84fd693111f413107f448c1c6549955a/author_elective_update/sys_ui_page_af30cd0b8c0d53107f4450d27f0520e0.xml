@@ -1,0 +1,1011 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="DELETE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_rgf.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+
+<html>
+<head>
+<title>SUCM Registration Test</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #edf4f2;
+    margin: 0;
+    padding: 40px;
+}
+
+.container {
+    width: 380px;
+    max-width: 100%;
+    margin: 30px auto;
+    background: white;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.1);
+}
+
+h2 {
+    text-align: center;
+    color: #123b46;
+    margin-bottom: 25px;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 22px;
+}
+
+.tab {
+    padding: 12px;
+    font-weight: bold;
+    color: #087e8b;
+    border-bottom: 3px solid #087e8b;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #344b50;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #087e8b;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #087e8b;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #066773;
+}
+
+a {
+    color: #087e8b;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.register-link {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.message {
+    margin-top: 15px;
+    font-size: 13px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#registerPane {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>SUCM Citizen Portal</h2>
+
+    <div class="tabs">
+        <div id="tabTitle" class="tab">Sign In</div>
+    </div>
+
+    <!-- LOGIN PANEL -->
+
+    <div id="loginPane">
+
+        <form method="post" action="/login.do">
+
+            <label>Username</label>
+
+            <input
+                type="text"
+                name="user_name"
+                required="required"
+            />
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                name="user_password"
+                required="required"
+            />
+
+            <input
+                type="hidden"
+                name="sys_action"
+                value="sysverb_login"
+            />
+
+            <input
+                type="hidden"
+                name="sysparm_goto_url"
+                value="/x_snc_smart_urba_0_SUCM_Role_Router.do"
+            />
+
+            <button type="submit">Sign In</button>
+
+        </form>
+
+        <div class="register-link">
+
+            New to SUCM?
+
+            <a
+                href="javascript:void(0)"
+                onclick="openRegister();"
+            >
+                Create Account
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- REGISTER PANEL -->
+
+    <div id="registerPane">
+
+        <label>Full Name</label>
+
+        <input
+            id="fullName"
+            type="text"
+            placeholder="Enter your full name"
+        />
+
+        <label>Email</label>
+
+        <input
+            id="email"
+            type="email"
+            placeholder="Enter your email"
+        />
+
+        <label>Mobile Number</label>
+
+        <input
+            id="phone"
+            type="text"
+            placeholder="Enter mobile number"
+        />
+
+        <label>Username</label>
+
+        <input
+            id="username"
+            type="text"
+            placeholder="Choose a username"
+        />
+
+        <label>Password</label>
+
+        <input
+            id="password"
+            type="password"
+            placeholder="Create password"
+        />
+
+        <label>Confirm Password</label>
+
+        <input
+            id="confirmPassword"
+            type="password"
+            placeholder="Confirm password"
+        />
+
+        <button
+            type="button"
+            id="registerButton"
+            onclick="registerCitizen();"
+        >
+            Create Account
+        </button>
+
+        <div class="register-link">
+
+            Already registered?
+
+            <a
+                href="javascript:void(0)"
+                onclick="openLogin();"
+            >
+                Sign In
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div id="message" class="message"></div>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   OPEN REGISTER PANEL
+===================================== */
+
+function openRegister() {
+
+    document.getElementById("loginPane").style.display = "none";
+
+    document.getElementById("registerPane").style.display = "block";
+
+    document.getElementById("tabTitle").innerHTML = "Register";
+
+    document.getElementById("message").innerHTML = "";
+
+    return false;
+}
+
+
+/* =====================================
+   OPEN LOGIN PANEL
+===================================== */
+
+function openLogin() {
+
+    document.getElementById("registerPane").style.display = "none";
+
+    document.getElementById("loginPane").style.display = "block";
+
+    document.getElementById("tabTitle").innerHTML = "Sign In";
+
+    document.getElementById("message").innerHTML = "";
+
+    return false;
+}
+
+
+/* =====================================
+   REGISTER CITIZEN
+===================================== */
+
+function registerCitizen() {
+
+    var fullName =
+        document.getElementById("fullName").value.trim();
+
+    var email =
+        document.getElementById("email").value.trim();
+
+    var phone =
+        document.getElementById("phone").value.trim();
+
+    var username =
+        document.getElementById("username").value.trim();
+
+    var password =
+        document.getElementById("password").value;
+
+    var confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    var message = document.getElementById("message");
+
+    var button = document.getElementById("registerButton");
+
+
+    /* VALIDATION */
+
+    if (
+        !fullName ||
+        !email ||
+        !phone ||
+        !username ||
+        !password ||
+        !confirmPassword
+    ) {
+
+        message.innerHTML = "Please fill all fields.";
+
+        return;
+    }
+
+
+    if (password !== confirmPassword) {
+
+        message.innerHTML = "Passwords do not match.";
+
+        return;
+    }
+
+
+    if (password.length &lt; 8) {
+
+        message.innerHTML =
+            "Password must contain at least 8 characters.";
+
+        return;
+    }
+
+
+    /* DISABLE BUTTON */
+
+    button.disabled = true;
+
+    button.innerHTML = "Creating Account...";
+
+    message.innerHTML = "Please wait...";
+
+
+    /* GLIDE AJAX */
+
+    var ga = new GlideAjax(
+        "x_snc_smart_urba_0.SUCMCitizenRegistrationAjax"
+    );
+
+    ga.addParam(
+        "sysparm_name",
+        "registerCitizen"
+    );
+
+    ga.addParam(
+        "sysparm_full_name",
+        fullName
+    );
+
+    ga.addParam(
+        "sysparm_email",
+        email
+    );
+
+    ga.addParam(
+        "sysparm_phone",
+        phone
+    );
+
+    ga.addParam(
+        "sysparm_username",
+        username
+    );
+
+    ga.addParam(
+        "sysparm_password",
+        password
+    );
+
+
+    ga.getXMLAnswer(function(response) {
+
+        button.disabled = false;
+
+        button.innerHTML = "Create Account";
+
+        var result;
+
+        try {
+
+            result = JSON.parse(response);
+
+        } catch (e) {
+
+            message.innerHTML =
+                "Registration failed. Invalid server response.";
+
+            return;
+        }
+
+
+        /* SUCCESS */
+
+        if (result.success === true) {
+
+            alert(
+                "Registration successful! Please sign in."
+            );
+
+            document.getElementById("fullName").value = "";
+
+            document.getElementById("email").value = "";
+
+            document.getElementById("phone").value = "";
+
+            document.getElementById("username").value = "";
+
+            document.getElementById("password").value = "";
+
+            document.getElementById("confirmPassword").value = "";
+
+            openLogin();
+
+        }
+
+        /* FAILURE */
+
+        else {
+
+            message.innerHTML =
+                result.message || "Registration failed.";
+
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
+
+</j:jelly>
+]]></html>
+        <name>rgf</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 14:53:25</sys_created_on>
+        <sys_id>af30cd0b8c0d53107f4450d27f0520e0</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>rgf</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_af30cd0b8c0d53107f4450d27f0520e0</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 15:07:14</sys_updated_on>
+    </sys_ui_page>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_ui_page_af30cd0b8c0d53107f4450d27f0520e0</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ui_page"&gt;&lt;sys_ui_page action="INSERT_OR_UPDATE"&gt;&lt;category&gt;general&lt;/category&gt;&lt;client_script/&gt;&lt;description/&gt;&lt;direct&gt;false&lt;/direct&gt;&lt;endpoint&gt;x_snc_smart_urba_0_rgf.do&lt;/endpoint&gt;&lt;html&gt;&lt;![CDATA[
+&lt;j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide"&gt;
+
+&lt;html&gt;
+&lt;head&gt;
+&lt;title&gt;SUCM Registration Test&lt;/title&gt;
+
+&lt;style&gt;
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #edf4f2;
+    margin: 0;
+    padding: 40px;
+}
+
+.container {
+    width: 380px;
+    max-width: 100%;
+    margin: 30px auto;
+    background: white;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.1);
+}
+
+h2 {
+    text-align: center;
+    color: #123b46;
+    margin-bottom: 25px;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 22px;
+}
+
+.tab {
+    padding: 12px;
+    font-weight: bold;
+    color: #087e8b;
+    border-bottom: 3px solid #087e8b;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #344b50;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #087e8b;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #087e8b;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #066773;
+}
+
+a {
+    color: #087e8b;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.register-link {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.message {
+    margin-top: 15px;
+    font-size: 13px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#registerPane {
+    display: none;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;div class="container"&gt;
+
+    &lt;h2&gt;SUCM Citizen Portal&lt;/h2&gt;
+
+    &lt;div class="tabs"&gt;
+        &lt;div id="tabTitle" class="tab"&gt;Sign In&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- LOGIN PANEL --&gt;
+
+    &lt;div id="loginPane"&gt;
+
+        &lt;form method="post" action="/login.do"&gt;
+
+            &lt;label&gt;Username&lt;/label&gt;
+
+            &lt;input
+                type="text"
+                name="user_name"
+                required="required"
+            /&gt;
+
+            &lt;label&gt;Password&lt;/label&gt;
+
+            &lt;input
+                type="password"
+                name="user_password"
+                required="required"
+            /&gt;
+
+            &lt;input
+                type="hidden"
+                name="sys_action"
+                value="sysverb_login"
+            /&gt;
+
+            &lt;input
+                type="hidden"
+                name="sysparm_goto_url"
+                value="/x_snc_smart_urba_0_SUCM_Role_Router.do"
+            /&gt;
+
+            &lt;button type="submit"&gt;Sign In&lt;/button&gt;
+
+        &lt;/form&gt;
+
+        &lt;div class="register-link"&gt;
+
+            New to SUCM?
+
+            &lt;a
+                href="javascript:void(0)"
+                onclick="openRegister();"
+            &gt;
+                Create Account
+            &lt;/a&gt;
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+
+    &lt;!-- REGISTER PANEL --&gt;
+
+    &lt;div id="registerPane"&gt;
+
+        &lt;label&gt;Full Name&lt;/label&gt;
+
+        &lt;input
+            id="fullName"
+            type="text"
+            placeholder="Enter your full name"
+        /&gt;
+
+        &lt;label&gt;Email&lt;/label&gt;
+
+        &lt;input
+            id="email"
+            type="email"
+            placeholder="Enter your email"
+        /&gt;
+
+        &lt;label&gt;Mobile Number&lt;/label&gt;
+
+        &lt;input
+            id="phone"
+            type="text"
+            placeholder="Enter mobile number"
+        /&gt;
+
+        &lt;label&gt;Username&lt;/label&gt;
+
+        &lt;input
+            id="username"
+            type="text"
+            placeholder="Choose a username"
+        /&gt;
+
+        &lt;label&gt;Password&lt;/label&gt;
+
+        &lt;input
+            id="password"
+            type="password"
+            placeholder="Create password"
+        /&gt;
+
+        &lt;label&gt;Confirm Password&lt;/label&gt;
+
+        &lt;input
+            id="confirmPassword"
+            type="password"
+            placeholder="Confirm password"
+        /&gt;
+
+        &lt;button
+            type="button"
+            id="registerButton"
+            onclick="registerCitizen();"
+        &gt;
+            Create Account
+        &lt;/button&gt;
+
+        &lt;div class="register-link"&gt;
+
+            Already registered?
+
+            &lt;a
+                href="javascript:void(0)"
+                onclick="openLogin();"
+            &gt;
+                Sign In
+            &lt;/a&gt;
+
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+
+    &lt;div id="message" class="message"&gt;&lt;/div&gt;
+
+&lt;/div&gt;
+
+
+&lt;script&gt;
+
+/* =====================================
+   OPEN REGISTER PANEL
+===================================== */
+
+function openRegister() {
+
+    document.getElementById("loginPane").style.display = "none";
+
+    document.getElementById("registerPane").style.display = "block";
+
+    document.getElementById("tabTitle").innerHTML = "Register";
+
+    document.getElementById("message").innerHTML = "";
+
+    return false;
+}
+
+
+/* =====================================
+   OPEN LOGIN PANEL
+===================================== */
+
+function openLogin() {
+
+    document.getElementById("registerPane").style.display = "none";
+
+    document.getElementById("loginPane").style.display = "block";
+
+    document.getElementById("tabTitle").innerHTML = "Sign In";
+
+    document.getElementById("message").innerHTML = "";
+
+    return false;
+}
+
+
+/* =====================================
+   REGISTER CITIZEN
+===================================== */
+
+function registerCitizen() {
+
+    var fullName =
+        document.getElementById("fullName").value.trim();
+
+    var email =
+        document.getElementById("email").value.trim();
+
+    var phone =
+        document.getElementById("phone").value.trim();
+
+    var username =
+        document.getElementById("username").value.trim();
+
+    var password =
+        document.getElementById("password").value;
+
+    var confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    var message = document.getElementById("message");
+
+    var button = document.getElementById("registerButton");
+
+
+    /* VALIDATION */
+
+    if (
+        !fullName ||
+        !email ||
+        !phone ||
+        !username ||
+        !password ||
+        !confirmPassword
+    ) {
+
+        message.innerHTML = "Please fill all fields.";
+
+        return;
+    }
+
+
+    if (password !== confirmPassword) {
+
+        message.innerHTML = "Passwords do not match.";
+
+        return;
+    }
+
+
+    if (password.length &amp;lt; 8) {
+
+        message.innerHTML =
+            "Password must contain at least 8 characters.";
+
+        return;
+    }
+
+
+    /* DISABLE BUTTON */
+
+    button.disabled = true;
+
+    button.innerHTML = "Creating Account...";
+
+    message.innerHTML = "Please wait...";
+
+
+    /* GLIDE AJAX */
+
+    var ga = new GlideAjax(
+        "x_snc_smart_urba_0.SUCMCitizenRegistrationAjax"
+    );
+
+    ga.addParam(
+        "sysparm_name",
+        "registerCitizen"
+    );
+
+    ga.addParam(
+        "sysparm_full_name",
+        fullName
+    );
+
+    ga.addParam(
+        "sysparm_email",
+        email
+    );
+
+    ga.addParam(
+        "sysparm_phone",
+        phone
+    );
+
+    ga.addParam(
+        "sysparm_username",
+        username
+    );
+
+    ga.addParam(
+        "sysparm_password",
+        password
+    );
+
+
+    ga.getXMLAnswer(function(response) {
+
+        button.disabled = false;
+
+        button.innerHTML = "Create Account";
+
+        var result;
+
+        try {
+
+            result = JSON.parse(response);
+
+        } catch (e) {
+
+            message.innerHTML =
+                "Registration failed. Invalid server response.";
+
+            return;
+        }
+
+
+        /* SUCCESS */
+
+        if (result.success === true) {
+
+            alert(
+                "Registration successful! Please sign in."
+            );
+
+            document.getElementById("fullName").value = "";
+
+            document.getElementById("email").value = "";
+
+            document.getElementById("phone").value = "";
+
+            document.getElementById("username").value = "";
+
+            document.getElementById("password").value = "";
+
+            document.getElementById("confirmPassword").value = "";
+
+            openLogin();
+
+        }
+
+        /* FAILURE */
+
+        else {
+
+            message.innerHTML =
+                result.message || "Registration failed.";
+
+        }
+
+    });
+
+}
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+
+&lt;/j:jelly&gt;
+]]&gt;&lt;/html&gt;&lt;name&gt;rgf&lt;/name&gt;&lt;processing_script/&gt;&lt;sys_class_name&gt;sys_ui_page&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-13 14:53:25&lt;/sys_created_on&gt;&lt;sys_id&gt;af30cd0b8c0d53107f4450d27f0520e0&lt;/sys_id&gt;&lt;sys_mod_count&gt;2&lt;/sys_mod_count&gt;&lt;sys_name&gt;rgf&lt;/sys_name&gt;&lt;sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Smart Urban Corporation Management"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ui_page_af30cd0b8c0d53107f4450d27f0520e0&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-13 15:07:14&lt;/sys_updated_on&gt;&lt;/sys_ui_page&gt;&lt;/record_update&gt;</payload>
+        <payload_hash>-2130596566</payload_hash>
+        <record_name>rgf</record_name>
+        <reverted_from/>
+        <source>9c61eb6b64f013107f44ffe30ec0e80a</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 15:07:14</sys_created_on>
+        <sys_id>5774cd838c8d53107f4450d27f052045</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a26ff19c190000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 15:07:14</sys_updated_on>
+        <type>UI Page</type>
+        <update_guid>5774cd83508d5310e76a58158585c144</update_guid>
+        <update_guid_history>5774cd83508d5310e76a58158585c144:-2130596566,6cc289cf144d5310fdd830aa746a025e:1444813024,8d51c50fad4d5310bd13892205178005:-334037610</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 16:10:16</sys_created_on>
+        <sys_db_object display_value="" name="sys_ui_page">sys_ui_page</sys_db_object>
+        <sys_id>1dfa5438fee34905ba831c4d9dd9cd39</sys_id>
+        <sys_metadata>af30cd0b8c0d53107f4450d27f0520e0</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>rgf</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_ui_page_af30cd0b8c0d53107f4450d27f0520e0</sys_update_name>
+        <sys_update_version display_value="sys_ui_page_af30cd0b8c0d53107f4450d27f0520e0">5774cd838c8d53107f4450d27f052045</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 16:10:16</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

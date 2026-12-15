@@ -5,7 +5,7 @@
         <active>true</active>
         <allow_high_security_roles>false</allow_high_security_roles>
         <annotation/>
-        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,timeFromCreateToActivate=1717000,viewActivatedIn=naturalLanguage</attributes>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,timeFromCreateToActivate=1059441000,viewActivatedIn=naturalLanguage</attributes>
         <authored_on_release_version>29000</authored_on_release_version>
         <callable_by_client_api>false</callable_by_client_api>
         <category/>
@@ -16,20 +16,20 @@
         <flow_priority>MEDIUM</flow_priority>
         <generation_source/>
         <internal_name>sucm__automatic_worker_assignment</internal_name>
-        <label_cache>[{"name":"1222eb99-d91e-4800-b919-3a4820fed68b.Record","label":"1 - Look Up Record➛Field Worker Record","reference":"x_snc_smart_urba_0_field_worker","reference_display":"Field Worker Record","type":"reference","base_type":"reference","usedInstances":{"adf318c1-37de-4f84-9b47-62d520c99a5b":["assigned_worker"]},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Updated_1.current","label":"Trigger - Record Updated➛Complaint Record","reference":"x_snc_smart_urba_0_complaint","reference_display":"Complaint","type":"reference","base_type":"reference","usedInstances":{"adf318c1-37de-4f84-9b47-62d520c99a5b":["record"]},"attributes":{}},{"name":"Updated_1.current.department","label":"Trigger - Record Updated➛Complaint Record➛Department","reference":"x_snc_smart_urba_0_department","reference_display":"Department","type":"reference","base_type":"reference","parent_table_name":"x_snc_smart_urba_0_complaint","column_name":"department","usedInstances":{"1222eb99-d91e-4800-b919-3a4820fed68b":[null]}}]</label_cache>
+        <label_cache>[{"name":"Updated_1.current.department","label":"Trigger - Record Updated➛Complaint Record➛Department","reference":"x_snc_smart_urba_0_department","reference_display":"Department","type":"reference","base_type":"reference","parent_table_name":"x_snc_smart_urba_0_complaint","column_name":"department","usedInstances":{"1222eb99-d91e-4800-b919-3a4820fed68b":[null]}},{"name":"Updated_1.current","label":"Trigger - Record Updated➛Complaint Record","reference":"x_snc_smart_urba_0_complaint","reference_display":"Complaint","type":"reference","base_type":"reference","usedInstances":{"adf318c1-37de-4f84-9b47-62d520c99a5b":["record"]},"attributes":{}},{"name":"1222eb99-d91e-4800-b919-3a4820fed68b.Record","label":"1 - Look Up Record➛Field Worker Record","reference":"x_snc_smart_urba_0_field_worker","reference_display":"Field Worker","type":"reference","base_type":"reference","usedInstances":{"adf318c1-37de-4f84-9b47-62d520c99a5b":["assigned_worker"]},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}}]</label_cache>
         <master_snapshot>fe693b5ed57813107f440e1a96e623dc</master_snapshot>
         <master_snapshot_digest/>
         <name>SUCM - Automatic Worker Assignment</name>
         <natlang/>
         <outputs/>
         <pre_compiled>false</pre_compiled>
-        <remote_trigger_id>83697b5ed57813107f440e1a96e6236e</remote_trigger_id>
+        <remote_trigger_id>205c3ad6e94d53107f444029e89f6ecb</remote_trigger_id>
         <run_as>user</run_as>
         <run_with_roles/>
         <sc_callable>false</sc_callable>
         <show_draft_actions>false</show_draft_actions>
         <show_triggered_flows>false</show_triggered_flows>
-        <status>draft</status>
+        <status>published</status>
         <substatus/>
         <sys_class_name>sys_hub_flow</sys_class_name>
         <sys_created_by>admin</sys_created_by>
@@ -37,7 +37,7 @@
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>93d2379ad53813107f440e1a96e623ec</sys_id>
-        <sys_mod_count>11</sys_mod_count>
+        <sys_mod_count>15</sys_mod_count>
         <sys_name>SUCM - Automatic Worker Assignment</sys_name>
         <sys_overrides/>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
@@ -45,11 +45,11 @@
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_hub_flow_93d2379ad53813107f440e1a96e623ec</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:13:10</sys_updated_on>
+        <sys_updated_on>2026-12-11 15:55:21</sys_updated_on>
         <type>flow</type>
         <updation_source/>
         <version>2</version>
-        <version_record>2feaff96d5b813107f440e1a96e623f1</version_record>
+        <version_record>015c7ad6e94d53107f444029e89f6e5d</version_record>
     </sys_hub_flow>
     <sys_translated_text action="delete_multiple" query="documentkey=93d2379ad53813107f440e1a96e623ec"/>
     <sys_variable_value action="delete_multiple" query="document_key=93d2379ad53813107f440e1a96e623ec"/>
@@ -69,15 +69,15 @@
         <run_when_user_setting>any</run_when_user_setting>
         <sys_class_name>sys_flow_record_trigger</sys_class_name>
         <sys_created_by>admin</sys_created_by>
-        <sys_created_on>2026-11-29 10:06:37</sys_created_on>
+        <sys_created_on>2026-12-11 15:55:21</sys_created_on>
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
-        <sys_id>83697b5ed57813107f440e1a96e6236e</sys_id>
+        <sys_id>205c3ad6e94d53107f444029e89f6ecb</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_overrides/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:06:37</sys_updated_on>
+        <sys_updated_on>2026-12-11 15:55:21</sys_updated_on>
         <table>x_snc_smart_urba_0_complaint</table>
         <trigger_definition/>
     </sys_flow_record_trigger>
@@ -88,14 +88,14 @@
         <identifier_type>flow</identifier_type>
         <runner>FDTriggerRunner</runner>
         <sys_created_by>admin</sys_created_by>
-        <sys_created_on>2026-11-29 10:06:37</sys_created_on>
-        <sys_id>03697b5ed57813107f440e1a96e6236f</sys_id>
+        <sys_created_on>2026-12-11 15:55:21</sys_created_on>
+        <sys_id>a85c3ad6e94d53107f444029e89f6ecc</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:06:37</sys_updated_on>
-        <trigger display_value="">83697b5ed57813107f440e1a96e6236e</trigger>
+        <sys_updated_on>2026-12-11 15:55:21</sys_updated_on>
+        <trigger display_value="">205c3ad6e94d53107f444029e89f6ecb</trigger>
     </sys_trigger_runner_mapping>
-    <sys_trigger_runner_mapping action="delete_multiple" query="identifier=93d2379ad53813107f440e1a96e623ec^sys_idNOT IN03697b5ed57813107f440e1a96e6236f"/>
+    <sys_trigger_runner_mapping action="delete_multiple" query="identifier=93d2379ad53813107f440e1a96e623ec^sys_idNOT INa85c3ad6e94d53107f444029e89f6ecc"/>
     <sys_hub_flow_stage action="delete_multiple" query="flow=93d2379ad53813107f440e1a96e623ec"/>
     <sys_flow_cat_variable_model action="delete_multiple" query="id=93d2379ad53813107f440e1a96e623ec^sys_idNOT IN93d2379ad53813107f440e1a96e623ed"/>
     <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
@@ -406,10 +406,10 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-29 09:51:14</sys_created_on>
         <sys_id>39e57792d53813107f440e1a96e62306</sys_id>
-        <sys_mod_count>4</sys_mod_count>
+        <sys_mod_count>6</sys_mod_count>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 11:51:33</sys_updated_on>
+        <sys_updated_on>2026-12-11 17:50:29</sys_updated_on>
         <ui_id>1222eb99-d91e-4800-b919-3a4820fed68b</ui_id>
         <updation_source/>
         <values>H4sIAAAAAAAA/+VYTW/bOBD9K4LOjlfyt3NbJDBQoNsATdo9dFuCEqmYKE2qJOXEMfzfOxQp22srtoW1gQR75HBIvhm+Nxzp2zJkJLwOyTgaZ+NxfzSMom43igaDborjJOkO0iRKcC9shQLPKHganHAKwznmhR0/Iy1SpGdYGVSoBKMIZYxygp6k+kkVeBKmc44XX/2CiZ0N/q5m0ynjRFERXn/73gpzrOAYAzPXy52pU3FynFAOrg8e6A5us8jXQ1TOOdvH7WXBJzchFbFQolZInw0VhAKGDHNNW+EMC4KNVIu1RVFM7gTfGKZMGNgxtM7Pmr3AuaPI+mUUokqpm1sPkU+UM2e32OB7o4rUFMq7plPJUqpdPgjNcMHNzbbNOdzlhknhlriw3WrJi5n45NIRrjeo7gUshQYQNLeBWuQ+jOx+Kp8+VygnTJQ58ZNcppivR9gYxZLCWDzLkHI6g43QDOc5E48oV3LOysWAZdZ+5DBoZ1w+waGaPYo2Ti3wNuQVtydgvy3NX7FiNoq/YJuSMhnjwBDkrlDLQpWpnKOUF7qcUFhot1e4aoV6oW841noTOaQc/SosbpcHHzFySbNLUsVy8ydsMac+uFWrkkr/IAXHG8qlUhBmUegtvcBpIBWbl38K2IAsl19yCJgSFLfTQkGOTXvjs1r9wCUK5wx0oD/wHDMgOePMLJzZW0p+76jt0sc1lO/x3FXyvdlOXl1CvZD3bB/rNvBCjs8m5F4UvScp25t8c0purk2XgiMCjclBkpENn7SER8vlckuh+yJqzPMTIFQ8v7PMDJLFa6g8zd2bWvNeuef03+9V5//5Xr1JkgMg4jsiJjgTZfMBQC/F/v5B6iXxDs9Kem24X9qwTvc1gAMjg5fGSjgBTqWEezg7eHB4aiBW9b6kzG6tr4xeAN2zCaDbOY8Alusw14msyXnVb9rbrPxfrD/e9QcKbi2IV3UCa3Rm3PTMzmpfwN1GCt4mm5u5fYVzZ25MX1Fk65IlYApL/XnI6Rc9MfJIzeb0yotI84T5z7p5zzhUXVQZ3gWa3Pjgd1ay1eSyDM3g5lgOvbiiKZBDI6woymQhCPJd+IZI9iYzprTxzvuF5jMF/YhAgjADM6VB6R2svRs+xMfjqFL5IQuqQPxpOoBAgjKQYB1Is7CbFK3eGZvTcxetCXT85W3AB1a+dZ1UKaleKVxHLvIAI06saieCis8K6r+XvToJ1Ja/I1jfxdf6+UtTSnHS6+DBsBvHURRHZBiNhsN4NEiyAR72so1GUflrikjYOQOqwPaookZ1z9F+/XEltWmhOQFVRcFbKex3dGdoAgsL7jeoYB0H7gtKIiWnWOxUlAd4J/6YePyer/03V1Xexb+rgj3sZtqZanN9qb6hYF8E+1XQD5ZiIxp1RjFJr0bDeHjVy8jgakxw/wqPk/6wS2jay87ZCnz/DQI0kfMcFgAA</values>
@@ -430,10 +430,10 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-29 10:02:53</sys_created_on>
         <sys_id>9898331ad57813107f440e1a96e623a2</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>5</sys_mod_count>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 11:51:33</sys_updated_on>
+        <sys_updated_on>2026-12-11 17:50:29</sys_updated_on>
         <ui_id>adf318c1-37de-4f84-9b47-62d520c99a5b</ui_id>
         <updation_source/>
         <values>H4sIAAAAAAAA/+VVXU/bMBT9K8jPbeQkpWr6NlEhTWIgwcYLQ5Zj34A152O2A3RR//uuE6dEgBhIvKDlzffDPuf4nviqI0qSNVmApHEWL0Uap2lCabJaxPkyzeNEphwgJjNS8RKw0oCojcT1HdetD3Tdj0ZyB5LFkWiNgcrtdpiXyjaaby9DGUbErdIS82R9dT0jDTe4owND1t2T1FshaZ6DxtLzEdNTjG7b+LWsRVsiLqbG4Eno3ITMwdcNZrDJw4npjMCDg0oCAim4tjAjJa+QZW22ZO1MiwEDXJ5VeruvuFWVG4iW/MGqP3jygvq6ApCZCCLslywINISLDXf8AncWrjV7vWolwA6aSCh4q93RNDYUnDVO1dXQ4niux+5at2V1OihC9htM7qO1CAIaz9MjH2gVF7f1/fkI8lhVvSSBoq4F1/sVd86ovHUeTkdAQ69xyZtGVTesMfWd6psRShndaFxEha7v8UyrbqqIC487QlV5dIzxTR++5EZ5Et9wG2zezYjd2iPNrX2kghqy361HMhALFFivQi8B6yfBNwujGvcFj7qDAHw3C0OfH742YSJ7HKjJno+D/8BsJZgtuXGsNTlnlCFRvFI/B8/m/2iSep8R3gBzNML3/vpfhh288Cx2Mu09OB0SwQmHH+aE1WdyQqDx6a3wLwPQ5NVf7GSS+pm3k+FHEIgQf/r3tfkF5mdLaSq7Lk6SBPIsm8sshvliRek8z+JsnvLFKqEFyOUqj4bf9UuPxAft+j5/vUGF0V/HCrS0L8gymgu8yR2wQaYnBgvJg8uQ3D83H+ayeEn77xN57b95da7/AvaNiWlsCQAA</values>
@@ -546,7 +546,7 @@
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>fe693b5ed57813107f440e1a96e623dc</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name/>
         <sys_overrides/>
         <sys_package/>
@@ -554,7 +554,7 @@
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name/>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:06:35</sys_updated_on>
+        <sys_updated_on>2026-12-11 15:55:20</sys_updated_on>
         <type>flow</type>
         <version>2</version>
     </sys_hub_flow_snapshot>
@@ -579,7 +579,7 @@
         <active>true</active>
         <array>false</array>
         <array_denormalized>false</array_denormalized>
-        <attributes>child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object</attributes>
+        <attributes>child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,co_type_name=FDCollection,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object</attributes>
         <audit>false</audit>
         <calculation><![CDATA[(function calculatedFieldValue(current) {
 
@@ -639,14 +639,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-29 10:06:36</sys_created_on>
         <sys_id>3e697b5ed57813107f440e1a96e6232e</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name/>
         <sys_package/>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name/>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:06:36</sys_updated_on>
+        <sys_updated_on>2026-12-11 15:55:20</sys_updated_on>
         <table_reference>false</table_reference>
         <text_index>false</text_index>
         <unique>false</unique>
@@ -664,7 +664,7 @@
         <active>true</active>
         <array>false</array>
         <array_denormalized>false</array_denormalized>
-        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id,uiTypeLabel=Document ID</attributes>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id</attributes>
         <audit>false</audit>
         <calculation><![CDATA[(function calculatedFieldValue(current) {
 
@@ -724,14 +724,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-29 10:06:35</sys_created_on>
         <sys_id>76693b5ed57813107f440e1a96e623df</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name/>
         <sys_package/>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name/>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:06:35</sys_updated_on>
+        <sys_updated_on>2026-12-11 15:55:20</sys_updated_on>
         <table_reference>false</table_reference>
         <text_index>false</text_index>
         <unique>false</unique>
@@ -749,7 +749,7 @@
         <active>true</active>
         <array>false</array>
         <array_denormalized>false</array_denormalized>
-        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name,uiTypeLabel=Table Name</attributes>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name</attributes>
         <audit>false</audit>
         <calculation><![CDATA[(function calculatedFieldValue(current) {
 
@@ -809,14 +809,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-29 10:06:36</sys_created_on>
         <sys_id>7e697b5ed57813107f440e1a96e62338</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name/>
         <sys_package/>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name/>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:06:36</sys_updated_on>
+        <sys_updated_on>2026-12-11 15:55:20</sys_updated_on>
         <table_reference>false</table_reference>
         <text_index>false</text_index>
         <unique>false</unique>
@@ -844,12 +844,12 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-29 10:06:36</sys_created_on>
         <sys_id>8f697b5ed57813107f440e1a96e62356</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_scope/>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:06:36</sys_updated_on>
+        <sys_updated_on>2026-12-11 15:55:20</sys_updated_on>
         <trigger_definition display_value="Updated">bb695e60c31322002841b63b12d3aea5</trigger_definition>
-        <trigger_inputs>H4sIAAAAAAAA/9VabW/bNhD+K4Q+bYA7SJZf4uxT5iRrgDQZbLfDEAQCRVK2MJlyRUqpV/S/76gXW9ZbHFtu3S9tTFK85+6ee460/PRV87DNPO1Sm2HbY1pHc7lkAcfebL1iMCzVsMXxUs0tMadY+sFau5RByDqaE/jLGVuuPCxhsYM9AYN+QFmgXRodLcJeyKZrcUdhJ3g+3ibdU0un4fMXS3BiiSUOpBUGNrZ0i/hqU8ACy6gr4O/1p3T1ODdFFq5HA8a1y6fnjrbCARiQyvjXwpQEb6wdV9FD4pOrsBmUYqPLdGIaZrer692LnmEPTNvoUhMzfAHrinEq+CIrwrUNBPsiGaeMbmJUimTAMH3k3jq34otw/4M9L3Q16zDwhbAkjpuPVhqbZJgsfJewx5V0fZ6MJOiSSd8Ll/whQa2iyhwcejKLKoyEAvZjKwUUgpvhcKYL/2WSGbx1eexTOun5BHubT1jKwLVDyYRKgON6kAoriYjwwyBGP7kZP06urb+vZuP3NxNrcjOdTe7Gs5tr7Vvsl/U5VDsmCFMsVuLOtw0Vbl3mqbSJtbAgfx1NkMBdySsi3Sjj4bfOlttjn1M3jkqJ3ySbErv8zrxvIriu11Kc5CxmNAd/gOFLcOhu+vA4u/nw1+yfgzk8zuOOOWzbI0wZruHwYJjjcD4eFYBlRWjyPjexOR2pp3NP138QoVPJOpTPS58y73q7nQaT8zkw3OWrUKoYZXGx/BULVDzgOe3T1f34/dXDnzfT39P/byePH7K/Z4/w3AvmUljStzClVi7qygT48lphJDEpV8frdRGEHLawNvksV0ecgE0m7l0Bjj9BbU/Z5zBJ3zuQNycLemwBljv3qYVJyJEPPIB/EAkDiLlEmWQ6d0s8T1MFG3qMyBynnI8i/+mDK4TL5zkn6jDEMStB2FgHqqLM4QSKOBLLc5vCUU5JVIhtoR0eriBZbmP1GBBq9OzhQB8q7TB003YMfaj3sUNNXR+ZOfUoQ6zFLgs0alFF3qYhIqattwcri+FOIev5utmLUtEuHzPXFV1SqRq3A81oCVpXQStIrvkmzd1QNBm+3mVqk2stnz0wjTA8QfeVULVgD610PP8F5P54nbQx+Xce+CGnRaVSJpDL0XYF+iUN56+n00zHD1gznt0V56SW26RktMZ8fTKd7DFCh4PeQAd5NEEZ7f5oZBPcdZzhYMh0WtDJLbhKxGesj68QMapicp1WVpIoquLeG1TyCIAlxXwzwOO1MiVppVImcz+HJr4sGLcAamB5SvVK0jj3XMqyuXYrv2Q62tZ6W9V/nzqlrJvOBe33h0MyhNsV1L7TYzY2et0+Hg0HJhsUar8Erwm6rIjWCe9c6uaszNfowsdk6ry+UDglgQWTUjWpozs7hwNwvAVObObaqcoNitXGD9CDz9/dbdehKYMuGd++T9Ti9wGl0o6+Kyrbl4vSkQOQ/AHjO0jUQbYmZmd3fyswKtr19UTnkgtz1KeOWa1Nw26VNm0h1oM/0xPKnrUU1VZl1VFl31qIKkuq9mxxAJ0LlMkfOhpORW0FxWg9KN3TBcU8+iSW1WXtpfUQsD9R74uPIS02QAWBWb6T1/VrH8EEApvIdVD6zSmjyF4juWAQYQ9O4GAfKTDHCnpDvykj2/D7h+JKTvylNgjDKD2mnV+HK/Dme9y+iTOy6cisOYH360/g9a2uMH2m/e7N9RNVlWNj03vbvsU9K9tejr677NizobXqdXVXO87ryr72mtfHd6ym7w4qUJx/L1KgZ0kaju9APieFKw454eumkLswbpEF5vPkVVJm9xaywDBZoGQJSpacsId4L3gttGJvA4arIkq/cYcBKCeeiN2JgLCIBetSJNQgCldUtZvv3s4afoySvsUVMoAn5+udaiene+FGjFG/a9ILYhojs/yTEyPXynarox53be965Rcodb1r4cbvuXPm0yxKd8lipdy8rEZLLMmCiQ6CVMcveWIhdQMh49W/aS1e/QgrJ6mqtdUWYFRXu7WtoqGIomL5VfWGigqICtWS7w6Nl7wG941W3O+24b55mPu9o5tjVrWV3TGNXrsd8dAG+Pw/kpu3UH8nAAA=</trigger_inputs>
+        <trigger_inputs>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</trigger_inputs>
         <trigger_outputs/>
         <trigger_type>record_update</trigger_type>
         <updation_source/>
@@ -989,18 +989,18 @@
         <binding_strategy>com.snc.process_flow.engine.binding.OncePerRecord</binding_strategy>
         <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_flow_trigger_plan","id":"0f697b5ed57813107f440e1a96e6236f","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
         <plan_id>93d2379ad53813107f440e1a96e623ec</plan_id>
-        <snapshot>18715822d5f053107f440e1a96e6230a</snapshot>
+        <snapshot>83a6df1ee90193107f444029e89f6ef0</snapshot>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-29 10:06:37</sys_created_on>
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>0f697b5ed57813107f440e1a96e6236f</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_overrides/>
         <sys_scope/>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 10:06:37</sys_updated_on>
-        <trigger display_value="">83697b5ed57813107f440e1a96e6236e</trigger>
+        <sys_updated_on>2026-12-11 15:55:21</sys_updated_on>
+        <trigger display_value="">205c3ad6e94d53107f444029e89f6ecb</trigger>
     </sys_flow_trigger_plan>
     <sys_flow_subflow_plan action="delete_multiple" query="plan_id=93d2379ad53813107f440e1a96e623ec"/>
 </record_update>

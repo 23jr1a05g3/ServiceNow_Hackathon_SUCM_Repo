@@ -4,727 +4,432 @@
         <client_script/>
         <description>Municipal Work Order and Field Operations Management</description>
         <direct>false</direct>
-        <endpoint>x_snc_smart_urba_0_Work Orders.do</endpoint>
-        <html><![CDATA[
-<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
-<html>
-<head>
-<title>SUCM | Work Order Management</title>
-
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    background: #f3f6fa;
-    color: #26394c;
-}
-
-/* COMMON SIDEBAR */
-.app { min-height:100vh; }
-
-.sidebar {
-    position:fixed;
-    top:0;
-    left:0;
-    width:300px;
-    height:100vh;
-    background:linear-gradient(180deg,#071B35,#102F52);
-    padding:30px 20px;
-    overflow-y:auto;
-    overflow-x:hidden;
-    box-shadow:5px 0 20px rgba(0,0,0,.25);
-    z-index:10000;
-}
-
-.sidebar-title {
-    color:#42d6bd;
-    font-size:21px;
-    font-weight:bold;
-    margin:0 10px 30px;
-}
-
-.sidebar-title span { color:white; }
-
-.sidebar-heading {
-    font-size:11px;
-    color:#8faec5;
-    margin:5px 12px 17px;
-    letter-spacing:1.5px;
-}
-
-.sidebar-menu {
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-}
-
-.sidebar-link {
-    display:flex;
-    align-items:center;
-    gap:14px;
-    padding:14px 16px;
-    color:#d9e6ef;
-    text-decoration:none;
-    font-size:14px;
-    font-weight:600;
-    border-radius:9px;
-    transition:all .2s ease;
-}
-
-.sidebar-link span {
-    width:22px;
-    text-align:center;
-    font-size:19px;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active {
-    background:#087E8B;
-    color:white;
-}
-
-.main-content {
-    margin-left:300px;
-    width:calc(100% - 300px);
-    min-height:100vh;
-}
-
-/* HEADER */
-.header {
-    background: #102c46;
-    color: white;
-    padding: 20px 30px;
-}
-
-.header h2 { font-size: 21px; }
-
-.header p {
-    color: #b9cbd8;
-    font-size: 12px;
-    margin-top: 6px;
-}
-
-.container { padding: 28px; }
-
-.breadcrumb {
-    color: #8293a2;
-    font-size: 12px;
-    margin-bottom: 20px;
-}
-
-.heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 23px;
-}
-
-.heading h1 { font-size: 25px; color: #183b59; }
-
-.heading p {
-    color: #80909e;
-    font-size: 13px;
-    margin-top: 7px;
-}
-
-button {
-    border: none;
-    cursor: pointer;
-    border-radius: 6px;
-    padding: 11px 17px;
-    font-size: 13px;
-}
-
-.primary {
-    background: #168e91;
-    color: white;
-}
-
-.secondary {
-    background: #edf1f5;
-    color: #526579;
-}
-
-/* STATISTICS */
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 17px;
-    margin-bottom: 25px;
-}
-
-.stat {
-    background: white;
-    padding: 20px;
-    border: 1px solid #e6edf2;
-    border-radius: 9px;
-}
-
-.stat p {
-    color: #82909c;
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.stat h2 {
-    color: #1b405e;
-    font-size: 27px;
-}
-
-.stat small {
-    color: #8c9aa5;
-    font-size: 11px;
-}
-
-/* PANELS AND FORM */
-.panel {
-    background: white;
-    border: 1px solid #e6edf2;
-    border-radius: 9px;
-    padding: 22px;
-    margin-bottom: 22px;
-}
-
-.panel h2 {
-    color: #24445f;
-    font-size: 17px;
-    margin-bottom: 18px;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-}
-
-.group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.full { grid-column: 1 / -1; }
-
-label {
-    font-size: 12px;
-    font-weight: bold;
-    color: #536a7d;
-}
-
-input, select, textarea {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid #dce5ec;
-    border-radius: 6px;
-    font-size: 13px;
-    background: white;
-}
-
-textarea { min-height: 75px; }
-
-input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: #168e91;
-}
-
-.actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-/* TABLE */
-.filters {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.filters input, .filters select { max-width: 240px; }
-
-.table-wrapper { overflow-x: auto; }
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 750px;
-}
-
-th {
-    text-align: left;
-    background: #f6f8fa;
-    color: #788a99;
-    padding: 14px 10px;
-    font-size: 11px;
-}
-
-td {
-    padding: 15px 10px;
-    border-bottom: 1px solid #edf1f4;
-    font-size: 12px;
-    color: #506578;
-}
-
-.status {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 15px;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-.new { background: #fff1dc; color: #bd7d26; }
-.assigned { background: #eee8fc; color: #7555ac; }
-.progress-status { background: #e5f2fc; color: #277eb4; }
-.completed { background: #e2f5eb; color: #18845d; }
-
-.message {
-    display: none;
-    padding: 12px;
-    background: #e3f5ec;
-    color: #167653;
-    border-radius: 6px;
-    font-size: 13px;
-    margin-bottom: 16px;
-}
-
-/* RESPONSIVE */
-@media(max-width:850px) {
-    .stats { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media(max-width:800px) {
-    .sidebar { width:220px; }
-
-    .main-content {
-        margin-left:220px;
-        width:calc(100% - 220px);
-    }
-}
-
-@media(max-width:600px) {
-    .container { padding:15px; }
-
-    .form-grid { grid-template-columns:1fr; }
-
-    .full { grid-column:auto; }
-
-    .filters { flex-direction:column; }
-
-    .filters input, .filters select { max-width:100%; }
-
-    .heading {
-        flex-direction:column;
-        align-items:flex-start;
-        gap:15px;
-    }
-}
-
-@media(max-width:650px) {
-    .sidebar { display:none; }
-
-    .main-content {
-        margin-left:0;
-        width:100%;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<div class="app">
-
-    <!-- COMMON SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="sidebar-title">
-            SUCM <span>| ADMIN</span>
-        </div>
-
-        <div class="sidebar-heading">MAIN MENU</div>
-
-        <nav class="sidebar-menu">
-
-            <a href="/x_snc_smart_urba_0_City Command Centre.do"
-               class="sidebar-link">
-                <span>⌂</span> City Command Centre
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Complaints.do"
-               class="sidebar-link">
-                <span>▤</span> Complaints
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Work Orders.do"
-               class="sidebar-link active">
-                <span>⚙</span> Work Orders
-            </a>
-
-            <a href="/x_snc_smart_urba_0_City Asset Management.do"
-               class="sidebar-link">
-                <span>▣</span> City Assets
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Field Worker Management.do"
-               class="sidebar-link">
-                <span>♙</span> Field Workers
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Sensor Monitoring.do"
-               class="sidebar-link">
-                <span>◉</span> Sensor Monitoring
-            </a>
-
-        </nav>
-
-        <div class="sidebar-heading" style="margin-top:30px;">
-            MANAGEMENT
-        </div>
-
-        <nav class="sidebar-menu">
-
-            <a href="/x_snc_smart_urba_0_Departments.do"
-               class="sidebar-link">
-                <span>▥</span> Departments
-            </a>
-
-            <a href="/x_snc_smart_urba_0_City Analytics.do"
-               class="sidebar-link">
-                <span>▦</span> Analytics
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Reports.do"
-               class="sidebar-link">
-                <span>▧</span> Reports
-            </a>
-
-        </nav>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div class="main-content">
-
-        <div class="header">
-            <h2>SUCM | Smart Urban Corporation Management</h2>
-            <p>Municipal Work Order and Field Operations</p>
-        </div>
-
-        <div class="container">
-
-            <div class="breadcrumb">
-                City Command Centre / Work Order Management
-            </div>
-
-            <div class="heading">
-                <div>
-                    <h1>Work Order Management</h1>
-                    <p>Manage repair activities, assignments and municipal maintenance.</p>
-                </div>
-
-                <button class="primary"
-                    onclick="document.getElementById('workForm').scrollIntoView({behavior:'smooth'});">
-                    + Create Work Order
-                </button>
-            </div>
-
-            <div class="stats">
-
-                <div class="stat">
-                    <p>Total Work Orders</p>
-                    <h2 id="total">126</h2>
-                    <small>All work orders</small>
-                </div>
-
-                <div class="stat">
-                    <p>New</p>
-                    <h2 id="newCount">18</h2>
-                    <small>Awaiting assignment</small>
-                </div>
-
-                <div class="stat">
-                    <p>In Progress</p>
-                    <h2 id="progressCount">37</h2>
-                    <small>Repair activities ongoing</small>
-                </div>
-
-                <div class="stat">
-                    <p>Completed</p>
-                    <h2 id="completedCount">71</h2>
-                    <small>Successfully completed</small>
-                </div>
-
-            </div>
-
-            <div class="panel" id="workForm">
-
-                <h2>Create New Work Order</h2>
-
-                <div class="message" id="successMessage">
-                    Work order created successfully in this demo.
-                </div>
-
-                <form id="newWorkForm" onsubmit="return createWorkOrder(event);">
-
-                    <div class="form-grid">
-
-                        <div class="group">
-                            <label>Related Complaint ID</label>
-                            <input type="text" id="complaint"
-                                placeholder="Example: CMP-1001"
-                                required="required"/>
-                        </div>
-
-                        <div class="group">
-                            <label>Work Order Title</label>
-                            <input type="text" id="title"
-                                placeholder="Enter work order title"
-                                required="required"/>
-                        </div>
-
-                        <div class="group">
-                            <label>Department</label>
-                            <select id="department" required="required">
-                                <option value="">Select department</option>
-                                <option value="Water">Water</option>
-                                <option value="Power">Power</option>
-                                <option value="Roads">Roads</option>
-                            </select>
-                        </div>
-
-                        <div class="group">
-                            <label>Assigned Field Worker</label>
-                            <input type="text" id="worker"
-                                placeholder="Enter worker name"/>
-                        </div>
-
-                        <div class="group">
-                            <label>Priority</label>
-                            <select id="priority" required="required">
-                                <option value="">Select priority</option>
-                                <option value="Critical">Critical</option>
-                                <option value="High">High</option>
-                                <option value="Medium">Medium</option>
-                                <option value="Low">Low</option>
-                            </select>
-                        </div>
-
-                        <div class="group">
-                            <label>Due Date</label>
-                            <input type="date" id="dueDate"
-                                required="required"/>
-                        </div>
-
-                        <div class="group full">
-                            <label>Work Description</label>
-                            <textarea id="description"
-                                placeholder="Describe the repair or maintenance task"
-                                required="required"></textarea>
-                        </div>
-
-                    </div>
-
-                    <div class="actions">
-                        <button type="reset" class="secondary">Clear</button>
-                        <button type="submit" class="primary">Create Work Order</button>
-                    </div>
-
-                </form>
-
-            </div>
-
-            <div class="panel">
-
-                <h2>Work Order Tracking</h2>
-
-                <div class="filters">
-
-                    <input type="text" id="search"
-                        placeholder="Search work order..."
-                        onkeyup="filterOrders();"/>
-
-                    <select id="statusFilter" onchange="filterOrders();">
-                        <option value="">All Statuses</option>
-                        <option value="New">New</option>
-                        <option value="Assigned">Assigned</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-
-                </div>
-
-                <div class="table-wrapper">
-
-                    <table id="ordersTable">
-
-                        <thead>
-                            <tr>
-                                <th>Work Order ID</th>
-                                <th>Complaint ID</th>
-                                <th>Task</th>
-                                <th>Department</th>
-                                <th>Worker</th>
-                                <th>Priority</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            <tr>
-                                <td>WO-2001</td>
-                                <td>CMP-1001</td>
-                                <td>Water Pipe Repair</td>
-                                <td>Water</td>
-                                <td>Ramesh</td>
-                                <td>High</td>
-                                <td><span class="status progress-status">In Progress</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>WO-2002</td>
-                                <td>CMP-1002</td>
-                                <td>Streetlight Replacement</td>
-                                <td>Power</td>
-                                <td>Not Assigned</td>
-                                <td>Medium</td>
-                                <td><span class="status new">New</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>WO-2003</td>
-                                <td>CMP-1003</td>
-                                <td>Road Pothole Repair</td>
-                                <td>Roads</td>
-                                <td>Suresh</td>
-                                <td>High</td>
-                                <td><span class="status completed">Completed</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>WO-2004</td>
-                                <td>CMP-1004</td>
-                                <td>Drainage Cleaning</td>
-                                <td>Water</td>
-                                <td>Kiran</td>
-                                <td>Medium</td>
-                                <td><span class="status assigned">Assigned</span></td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-<script>
-
-function createWorkOrder(e) {
-
-    e.preventDefault();
-
-    var complaint = document.getElementById("complaint").value;
-    var title = document.getElementById("title").value;
-    var department = document.getElementById("department").value;
-    var worker = document.getElementById("worker").value || "Not Assigned";
-    var priority = document.getElementById("priority").value;
-
-    var table = document.getElementById("ordersTable");
-    var body = table.getElementsByTagName("tbody")[0];
-
-    var id = "WO-" + (2001 + body.rows.length);
-
-    var row = body.insertRow(0);
-
-    var values = [
-        id,
-        complaint,
-        title,
-        department,
-        worker,
-        priority
-    ];
-
-    for (var i = 0; i &lt; values.length; i++) {
-        var cell = row.insertCell(i);
-        cell.textContent = values[i];
-    }
-
-    var statusCell = row.insertCell(6);
-
-    var badge = document.createElement("span");
-    badge.className = "status new";
-    badge.textContent = "New";
-    statusCell.appendChild(badge);
-
-    document.getElementById("total").textContent =
-        Number(document.getElementById("total").textContent) + 1;
-
-    document.getElementById("newCount").textContent =
-        Number(document.getElementById("newCount").textContent) + 1;
-
-    document.getElementById("successMessage").style.display = "block";
-
-    document.getElementById("newWorkForm").reset();
-
-    filterOrders();
-
-    return false;
-}
-
-function filterOrders() {
-
-    var search = document.getElementById("search").value.toLowerCase();
-    var status = document.getElementById("statusFilter").value.toLowerCase();
-
-    var rows = document.getElementById("ordersTable")
-        .getElementsByTagName("tbody")[0].rows;
-
-    for (var i = 0; i &lt; rows.length; i++) {
-
-        var text = rows[i].textContent.toLowerCase();
-        var rowStatus = rows[i].cells[6].textContent.toLowerCase();
-
-        rows[i].style.display =
-            text.indexOf(search) !== -1 &amp;&amp;
-            (status === "" || rowStatus === status) ? "" : "none";
-    }
-}
-
-</script>
-
-</body>
-</html>
-</j:jelly>
-]]></html>
-        <name>Work Orders</name>
+        <endpoint>x_snc_smart_urba_0_work_orders.do</endpoint>
+        <html>&lt;?xml version="1.0" encoding="utf-8" ?&gt;&#13;
+&lt;j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide"&gt;&#13;
+&#13;
+&lt;g:evaluate var="jvar_table_ok" jelly="true"&gt;&#13;
+    var testGr = new GlideRecord('x_snc_smart_urba_0_work_order');&#13;
+    testGr.isValid() ? 'true' : 'false';&#13;
+&lt;/g:evaluate&gt;&#13;
+&#13;
+&lt;g:evaluate var="jvar_rows" jelly="true"&gt;&lt;![CDATA[&#13;
+var out = '';&#13;
+var gr = new GlideRecord('x_snc_smart_urba_0_work_order');&#13;
+if (gr.isValid()) {&#13;
+    var pick = function (list) {&#13;
+        for (var i = 0; i &lt; list.length; i++) {&#13;
+            if (gr.isValidField(list[i])) return list[i];&#13;
+        }&#13;
+        return '';&#13;
+    };&#13;
+    var fNum    = pick(['number','work_order_number','wo_number']);&#13;
+    var fCmp    = pick(['complaint','related_complaint','complaint_id','source_complaint']);&#13;
+    var fDesc   = pick(['work_description','short_description','description','title']);&#13;
+    var fDept   = pick(['department']);&#13;
+    var fWorker = pick(['assigned_worker','assigned_to','worker','technician','field_worker']);&#13;
+    var fAsset  = pick(['asset']);&#13;
+    var fPrio   = pick(['priority']);&#13;
+    var fStatus = pick(['status','state']);&#13;
+&#13;
+    var val = function (f) {&#13;
+        if (!f) return '-';&#13;
+        var v = String(gr.getElement(f).getDisplayValue());&#13;
+        return v ? v : '-';&#13;
+    };&#13;
+    var esc = function (s) {&#13;
+        return String(s).replace(/&amp;/g,'&amp;amp;').replace(/&lt;/g,'&amp;lt;').replace(/&gt;/g,'&amp;gt;');&#13;
+    };&#13;
+    var stKey = function (s) {&#13;
+        s = s.toLowerCase();&#13;
+        if (s.indexOf('progress') &gt; -1) return 'progress';&#13;
+        if (s.indexOf('assign') &gt; -1) return 'assigned';&#13;
+        if (s.indexOf('new') &gt; -1 || s.indexOf('creat') &gt; -1) return 'new';&#13;
+        if (s.indexOf('complet') &gt; -1 || s.indexOf('close') &gt; -1 || s.indexOf('resolv') &gt; -1) return 'done';&#13;
+        return 'other';&#13;
+    };&#13;
+    var prKey = function (s) {&#13;
+        s = s.toLowerCase();&#13;
+        if (s.indexOf('critical') &gt; -1 || s.indexOf('1') &gt; -1) return 'p-crit';&#13;
+        if (s.indexOf('high') &gt; -1 || s.indexOf('2') &gt; -1) return 'p-high';&#13;
+        if (s.indexOf('moderate') &gt; -1 || s.indexOf('medium') &gt; -1 || s.indexOf('3') &gt; -1) return 'p-med';&#13;
+        if (s.indexOf('low') &gt; -1 || s.indexOf('4') &gt; -1) return 'p-low';&#13;
+        return 'p-med';&#13;
+    };&#13;
+&#13;
+    gr.orderByDesc('sys_created_on');&#13;
+    gr.setLimit(500);&#13;
+    gr.query();&#13;
+    while (gr.next()) {&#13;
+        var st = val(fStatus);&#13;
+        var pr = val(fPrio);&#13;
+        var sk = stKey(st);&#13;
+        out += '&lt;tr class="wo-row" data-st="' + sk + '"&gt;' +&#13;
+            '&lt;td&gt;&lt;b&gt;' + esc(val(fNum)) + '&lt;/b&gt;&lt;/td&gt;' +&#13;
+            '&lt;td&gt;' + esc(val(fCmp)) + '&lt;/td&gt;' +&#13;
+            '&lt;td&gt;' + esc(val(fDesc)) + '&lt;/td&gt;' +&#13;
+            '&lt;td&gt;' + esc(val(fDept)) + '&lt;/td&gt;' +&#13;
+            '&lt;td&gt;' + esc(val(fWorker)) + '&lt;/td&gt;' +&#13;
+            '&lt;td&gt;' + esc(val(fAsset)) + '&lt;/td&gt;' +&#13;
+            '&lt;td&gt;&lt;span class="pill ' + prKey(pr) + '"&gt;' + esc(pr) + '&lt;/span&gt;&lt;/td&gt;' +&#13;
+            '&lt;td&gt;&lt;span class="pill s-' + sk + '"&gt;' + esc(st) + '&lt;/span&gt;&lt;/td&gt;' +&#13;
+            '&lt;td&gt;' + esc(String(gr.getDisplayValue('sys_created_on'))) + '&lt;/td&gt;' +&#13;
+            '&lt;/tr&gt;';&#13;
+    }&#13;
+}&#13;
+out;&#13;
+]]&gt;&lt;/g:evaluate&gt;&#13;
+&#13;
+&lt;style&gt;&#13;
+#sucm {&#13;
+    font-family: "Segoe UI", Arial, sans-serif;&#13;
+    background: #f5f8fa;&#13;
+    color: #1f2d3d;&#13;
+    padding: 24px;&#13;
+    min-height: 100vh;&#13;
+}&#13;
+#sucm * { box-sizing: border-box; }&#13;
+&#13;
+#sucm .hero {&#13;
+    background: linear-gradient(135deg, #1c4e9c 0%, #1b78a8 55%, #17a89a 100%);&#13;
+    color: #fff;&#13;
+    border-radius: 14px;&#13;
+    padding: 26px 30px;&#13;
+    margin-bottom: 22px;&#13;
+    box-shadow: 0 10px 26px rgba(28,78,156,.25);&#13;
+}&#13;
+#sucm .hero h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; letter-spacing: .3px; }&#13;
+#sucm .hero .sub { font-size: 13px; opacity: .9; }&#13;
+#sucm .message {&#13;
+    display: inline-block;&#13;
+    margin-top: 14px;&#13;
+    padding: 6px 14px;&#13;
+    border-radius: 20px;&#13;
+    font-size: 12px;&#13;
+    font-weight: 600;&#13;
+    background: rgba(255,255,255,.2);&#13;
+}&#13;
+&#13;
+#sucm .cards {&#13;
+    display: grid;&#13;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));&#13;
+    gap: 16px;&#13;
+    margin-bottom: 22px;&#13;
+}&#13;
+#sucm .card {&#13;
+    background: #fff;&#13;
+    border-radius: 12px;&#13;
+    padding: 18px 20px;&#13;
+    font-size: 12px;&#13;
+    font-weight: 600;&#13;
+    text-transform: uppercase;&#13;
+    letter-spacing: .6px;&#13;
+    color: #6b7a8c;&#13;
+    border-top: 4px solid #17a89a;&#13;
+    box-shadow: 0 2px 8px rgba(20,40,70,.08);&#13;
+}&#13;
+#sucm .card b {&#13;
+    display: block;&#13;
+    font-size: 32px;&#13;
+    margin-top: 8px;&#13;
+    letter-spacing: 0;&#13;
+    color: #0f2a43;&#13;
+}&#13;
+#sucm .card.c-new      { border-top-color: #2f80ed; }&#13;
+#sucm .card.c-assigned { border-top-color: #8e5bd6; }&#13;
+#sucm .card.c-progress { border-top-color: #f2994a; }&#13;
+#sucm .card.c-done     { border-top-color: #27ae60; }&#13;
+&#13;
+#sucm .panel {&#13;
+    background: #fff;&#13;
+    border-radius: 12px;&#13;
+    padding: 20px 22px;&#13;
+    margin-bottom: 22px;&#13;
+    overflow-x: auto;&#13;
+    box-shadow: 0 2px 8px rgba(20,40,70,.08);&#13;
+}&#13;
+#sucm h2 {&#13;
+    font-size: 16px;&#13;
+    margin: 0 0 16px;&#13;
+    color: #0f2a43;&#13;
+    padding-left: 10px;&#13;
+    border-left: 4px solid #17a89a;&#13;
+}&#13;
+&#13;
+#sucm input, #sucm select {&#13;
+    padding: 10px 12px;&#13;
+    margin: 0 10px 14px 0;&#13;
+    border: 1px solid #d5dde8;&#13;
+    border-radius: 8px;&#13;
+    background: #f8fafc;&#13;
+    font-size: 13px;&#13;
+    color: #1f2d3d;&#13;
+}&#13;
+#sucm input:focus, #sucm select:focus {&#13;
+    outline: none;&#13;
+    border-color: #17a89a;&#13;
+    box-shadow: 0 0 0 3px rgba(23,168,154,.2);&#13;
+    background: #fff;&#13;
+}&#13;
+#sucm input { min-width: 240px; }&#13;
+&#13;
+#sucm table { width: 100%; min-width: 1100px; border-collapse: collapse; font-size: 13px; }&#13;
+#sucm th {&#13;
+    background: #0f2a43;&#13;
+    color: #fff;&#13;
+    text-align: left;&#13;
+    padding: 13px 12px;&#13;
+    font-weight: 600;&#13;
+    font-size: 12px;&#13;
+    text-transform: uppercase;&#13;
+    letter-spacing: .5px;&#13;
+}&#13;
+#sucm td { padding: 12px; border-bottom: 1px solid #e8edf3; }&#13;
+#sucm td b { color: #17a89a; }&#13;
+#sucm tbody tr:nth-child(even) { background: #f8fafc; }&#13;
+#sucm tbody tr:hover { background: #e8f4f6; }&#13;
+&#13;
+#sucm .pill {&#13;
+    display: inline-block;&#13;
+    padding: 3px 11px;&#13;
+    border-radius: 12px;&#13;
+    font-size: 11px;&#13;
+    font-weight: 700;&#13;
+    background: #e5e9ef;&#13;
+    color: #475569;&#13;
+}&#13;
+#sucm .s-new      { background: #e1eeff; color: #1b5fc4; }&#13;
+#sucm .s-assigned { background: #efe6fb; color: #6b3fb5; }&#13;
+#sucm .s-progress { background: #fff0dc; color: #b5651d; }&#13;
+#sucm .s-done     { background: #dff5e7; color: #1c8a4a; }&#13;
+#sucm .p-crit { background: #fde2e2; color: #c0262d; }&#13;
+#sucm .p-high { background: #ffe9d6; color: #c25a12; }&#13;
+#sucm .p-med  { background: #fff6d6; color: #9a7b00; }&#13;
+#sucm .p-low  { background: #dff5e7; color: #1c8a4a; }&#13;
+&#13;
+#sucm .bar {&#13;
+    display: grid;&#13;
+    grid-template-columns: 160px minmax(80px, 1fr) 40px;&#13;
+    gap: 12px;&#13;
+    margin: 12px 0;&#13;
+    font-size: 12px;&#13;
+    align-items: center;&#13;
+}&#13;
+#sucm .track { height: 12px; background: #e6edf3; border-radius: 10px; overflow: hidden; }&#13;
+#sucm .fill {&#13;
+    height: 12px;&#13;
+    border-radius: 10px;&#13;
+    background: linear-gradient(90deg, #1c4e9c, #17a89a);&#13;
+}&#13;
+&#13;
+@media (max-width: 600px) {&#13;
+    #sucm { padding: 12px; }&#13;
+    #sucm .bar { grid-template-columns: 100px 1fr 30px; }&#13;
+}&#13;
+&lt;/style&gt;&#13;
+&#13;
+&lt;div id="sucm"&gt;&#13;
+&#13;
+    &lt;div class="hero"&gt;&#13;
+        &lt;h1&gt;Work Order Management&lt;/h1&gt;&#13;
+        &lt;div class="sub"&gt;Smart Urban Corporation Management | Operations Dashboard&lt;/div&gt;&#13;
+        &lt;div id="woMessage" class="message"&gt;&#13;
+            &lt;j:choose&gt;&#13;
+                &lt;j:when test="${jvar_table_ok == 'true'}"&gt;Work Order table connected.&lt;/j:when&gt;&#13;
+                &lt;j:otherwise&gt;Error: Work Order table not found.&lt;/j:otherwise&gt;&#13;
+            &lt;/j:choose&gt;&#13;
+        &lt;/div&gt;&#13;
+    &lt;/div&gt;&#13;
+&#13;
+    &lt;div class="cards"&gt;&#13;
+        &lt;div class="card"&gt;Total Work Orders&lt;b id="cTotal"&gt;0&lt;/b&gt;&lt;/div&gt;&#13;
+        &lt;div class="card c-new"&gt;New / Created&lt;b id="cCreated"&gt;0&lt;/b&gt;&lt;/div&gt;&#13;
+        &lt;div class="card c-assigned"&gt;Assigned&lt;b id="cAssigned"&gt;0&lt;/b&gt;&lt;/div&gt;&#13;
+        &lt;div class="card c-progress"&gt;In Progress&lt;b id="cProgress"&gt;0&lt;/b&gt;&lt;/div&gt;&#13;
+        &lt;div class="card c-done"&gt;Completed&lt;b id="cCompleted"&gt;0&lt;/b&gt;&lt;/div&gt;&#13;
+    &lt;/div&gt;&#13;
+&#13;
+    &lt;div class="panel"&gt;&#13;
+        &lt;h2&gt;Work Order Records&lt;/h2&gt;&#13;
+&#13;
+        &lt;input id="fSearch" type="search" placeholder="Search work orders..."/&gt;&#13;
+        &lt;select id="fDepartment"&gt;&lt;option value=""&gt;All Departments&lt;/option&gt;&lt;/select&gt;&#13;
+        &lt;select id="fPriority"&gt;&lt;option value=""&gt;All Priorities&lt;/option&gt;&lt;/select&gt;&#13;
+        &lt;select id="fStatus"&gt;&lt;option value=""&gt;All Statuses&lt;/option&gt;&lt;/select&gt;&#13;
+&#13;
+        &lt;table&gt;&#13;
+            &lt;thead&gt;&#13;
+                &lt;tr&gt;&#13;
+                    &lt;th&gt;Work Order&lt;/th&gt;&#13;
+                    &lt;th&gt;Complaint&lt;/th&gt;&#13;
+                    &lt;th&gt;Description&lt;/th&gt;&#13;
+                    &lt;th&gt;Department&lt;/th&gt;&#13;
+                    &lt;th&gt;Assigned Worker&lt;/th&gt;&#13;
+                    &lt;th&gt;Asset&lt;/th&gt;&#13;
+                    &lt;th&gt;Priority&lt;/th&gt;&#13;
+                    &lt;th&gt;Status&lt;/th&gt;&#13;
+                    &lt;th&gt;Created Date&lt;/th&gt;&#13;
+                &lt;/tr&gt;&#13;
+            &lt;/thead&gt;&#13;
+           &lt;tbody id="woBody"&gt;&#13;
+    &lt;g:no_escape&gt;${jvar_rows}&lt;/g:no_escape&gt;&#13;
+&lt;/tbody&gt;&#13;
+        &lt;/table&gt;&#13;
+    &lt;/div&gt;&#13;
+&#13;
+    &lt;div class="panel"&gt;&#13;
+        &lt;h2&gt;Status Overview&lt;/h2&gt;&#13;
+        &lt;div id="statusChart"&gt;&lt;/div&gt;&#13;
+    &lt;/div&gt;&#13;
+&#13;
+    &lt;div class="panel"&gt;&#13;
+        &lt;h2&gt;Department Workload&lt;/h2&gt;&#13;
+        &lt;div id="departmentChart"&gt;&lt;/div&gt;&#13;
+    &lt;/div&gt;&#13;
+&#13;
+&lt;/div&gt;&#13;
+&#13;
+&lt;script&gt;&#13;
+(function () {&#13;
+    'use strict';&#13;
+&#13;
+    function el(id) { return document.getElementById(id); }&#13;
+&#13;
+    function add(parent, tag, value) {&#13;
+        var node = document.createElement(tag);&#13;
+        node.textContent = value;&#13;
+        parent.appendChild(node);&#13;
+        return node;&#13;
+    }&#13;
+&#13;
+    var body = el('woBody');&#13;
+    if (!body) return;&#13;
+&#13;
+    var rows = Array.prototype.slice.call(body.querySelectorAll('tr.wo-row')).map(function (tr) {&#13;
+        var cells = Array.prototype.slice.call(tr.children).map(function (td) {&#13;
+            var v = td.textContent.trim();&#13;
+            return v ? v : '-';&#13;
+        });&#13;
+        return { tr: tr, cells: cells, st: tr.getAttribute('data-st') };&#13;
+    });&#13;
+&#13;
+    var filters = { fDepartment: 3, fPriority: 6, fStatus: 7 };&#13;
+&#13;
+    Object.keys(filters).forEach(function (id) {&#13;
+        var select = el(id);&#13;
+        var index = filters[id];&#13;
+        var seen = {};&#13;
+&#13;
+        rows.forEach(function (item) {&#13;
+            var v = item.cells[index];&#13;
+            if (v !== '-') seen[v] = true;&#13;
+        });&#13;
+&#13;
+        Object.keys(seen).sort().forEach(function (v) {&#13;
+            var o = document.createElement('option');&#13;
+            o.value = v;&#13;
+            o.textContent = v;&#13;
+            select.appendChild(o);&#13;
+        });&#13;
+&#13;
+        select.addEventListener('change', show);&#13;
+    });&#13;
+&#13;
+    el('fSearch').addEventListener('input', show);&#13;
+&#13;
+    function drawChart(id, counts) {&#13;
+        var container = el(id);&#13;
+        container.innerHTML = '';&#13;
+        var keys = Object.keys(counts);&#13;
+        var max = 1;&#13;
+&#13;
+        keys.forEach(function (k) { max = Math.max(max, counts[k]); });&#13;
+&#13;
+        if (!keys.length) {&#13;
+            container.textContent = 'No records available';&#13;
+            return;&#13;
+        }&#13;
+&#13;
+        keys.sort().forEach(function (k) {&#13;
+            var line = add(container, 'div', '');&#13;
+            line.className = 'bar';&#13;
+            add(line, 'span', k);&#13;
+            var track = add(line, 'div', '');&#13;
+            track.className = 'track';&#13;
+            var fill = add(track, 'div', '');&#13;
+            fill.className = 'fill';&#13;
+            fill.style.width = (counts[k] / max * 100) + '%';&#13;
+            add(line, 'strong', counts[k]);&#13;
+        });&#13;
+    }&#13;
+&#13;
+    function show() {&#13;
+        var search = el('fSearch').value.toLowerCase();&#13;
+        var statuses = {};&#13;
+        var departments = {};&#13;
+        var t = { created: 0, assigned: 0, progress: 0, completed: 0 };&#13;
+        var shown = 0;&#13;
+&#13;
+        rows.forEach(function (item) {&#13;
+            var r = item.cells;&#13;
+            var match = !search || r.join(' ').toLowerCase().indexOf(search) !== -1;&#13;
+&#13;
+            Object.keys(filters).forEach(function (id) {&#13;
+                var selected = el(id).value;&#13;
+                if (selected) {&#13;
+                    if (r[filters[id]] !== selected) match = false;&#13;
+                }&#13;
+            });&#13;
+&#13;
+            item.tr.style.display = match ? '' : 'none';&#13;
+            if (!match) return;&#13;
+&#13;
+            shown++;&#13;
+&#13;
+            var status = r[7] === '-' ? 'No Status' : r[7];&#13;
+            var dept = r[3] === '-' ? 'Unassigned' : r[3];&#13;
+&#13;
+            statuses[status] = (statuses[status] || 0) + 1;&#13;
+            departments[dept] = (departments[dept] || 0) + 1;&#13;
+&#13;
+            if (item.st === 'new') t.created++;&#13;
+            if (item.st === 'assigned') t.assigned++;&#13;
+            if (item.st === 'progress') t.progress++;&#13;
+            if (item.st === 'done') t.completed++;&#13;
+        });&#13;
+&#13;
+        el('cTotal').textContent = shown;&#13;
+        el('cCreated').textContent = t.created;&#13;
+        el('cAssigned').textContent = t.assigned;&#13;
+        el('cProgress').textContent = t.progress;&#13;
+        el('cCompleted').textContent = t.completed;&#13;
+&#13;
+        el('woMessage').textContent = shown&#13;
+            ? 'Showing ' + shown + ' work orders.'&#13;
+            : 'No work orders found.';&#13;
+&#13;
+        drawChart('statusChart', statuses);&#13;
+        drawChart('departmentChart', departments);&#13;
+    }&#13;
+&#13;
+    show();&#13;
+})();&#13;
+&lt;/script&gt;&#13;
+&#13;
+&lt;/j:jelly&gt;</html>
+        <name>work_orders</name>
         <processing_script/>
         <sys_class_name>sys_ui_page</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-27 13:40:22</sys_created_on>
         <sys_id>70561a75117c13107f448c1c654995e3</sys_id>
-        <sys_mod_count>1</sys_mod_count>
-        <sys_name>Work Orders</sys_name>
+        <sys_mod_count>37</sys_mod_count>
+        <sys_name>work_orders</sys_name>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_ui_page_70561a75117c13107f448c1c654995e3</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-28 06:21:06</sys_updated_on>
+        <sys_updated_on>2026-12-12 16:52:45</sys_updated_on>
     </sys_ui_page>
 </record_update>

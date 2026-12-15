@@ -1,0 +1,2050 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script><![CDATA[
+/* =====================================================
+   SUCM - RISK & ANALYTICS CLIENT SCRIPT
+   Incident Search + Filters + Pagination
+   Complaint Analytics + Geographical Monitoring
+===================================================== */
+
+// GLOBAL VARIABLES
+var complaints = [];
+var filteredComplaints = [];
+
+var currentIncidentPage = 1;
+var incidentPageSize = 10;
+
+
+/* =====================================================
+   1. LOAD COMPLAINT RECORDS
+===================================================== */
+
+function loadComplaintRecords() {
+
+    complaints = Array.from(
+        document.querySelectorAll(".complaint-record")
+    ).map(function(el) {
+
+        var d = el.dataset;
+
+        return {
+            sysid: d.sysid ||  "",
+            number: d.number || "N/A",
+
+            issue: d.issue || "",
+            issueLabel: d.issueLabel || d.issue || "Other",
+
+            priority: (d.priority || "").toLowerCase(),
+
+            status: (d.status || "").toLowerCase(),
+            statusLabel: d.statusLabel || d.status || "N/A",
+
+            department:  d.department || "Unassigned",
+
+            description: d.description || "",
+            location: d.location || "",
+            ward: d.ward || "",
+
+            worker: d.worker || "Not Assigned",
+            reported: d.reported || "",
+
+            latitude: parseFloat(d.latitude),
+            longitude: parseFloat(d.longitude)
+        };
+    });
+
+    console.log("SUCM complaints loaded:", complaints.length);
+
+    // RESET INCIDENT PAGE
+    currentIncidentPage = 1;
+
+    // LOAD ALL DASHBOARD COMPONENTS
+    updateKPIs();
+    populateFilters();
+    renderIncidents();
+    renderAnalytics();
+    renderComplaintMap();
+}
+
+
+/* =====================================================
+   2. KPI CALCULATIONS
+===================================================== */
+
+function updateKPIs() {
+
+    var total = complaints.length;
+    var critical = 0;
+    var active = 0;
+    var resolved = 0;
+    var hold = 0;
+
+    complaints.forEach(function(c) {
+
+        if (c.priority === "critical") {
+            critical++;
+        }
+
+        if (["new", "assigned", "in_progress", "on_hold"].includes(c.status)) {
+            active++;
+        }
+
+        if (["resolved", "closed"].includes(c.status)) {
+            resolved++;
+        }
+
+        if (c.status === "on_hold") {
+            hold++;
+        }
+    });
+
+    var totalElement = document.getElementById("totalCount");
+    var criticalElement = document.getElementById("criticalCount");
+    var activeElement = document.getElementById("activeCount");
+    var resolvedElement = document.getElementById("resolvedCount");
+    var holdElement = document.getElementById("holdCount");
+
+    if (totalElement) totalElement.textContent = total;
+    if (criticalElement) criticalElement.textContent = critical;
+    if (activeElement) activeElement.textContent = active;
+    if (resolvedElement) resolvedElement.textContent = resolved;
+    if (holdElement) holdElement.textContent = hold;
+}
+
+
+/* =====================================================
+   3. POPULATE FILTER DROPDOWNS
+===================================================== */
+
+function populateFilters() {
+
+    populateSelect(
+        "categoryFilter",
+        "issueLabel",
+        "All Categories"
+    );
+
+    populateSelect(
+        "departmentFilter",
+        "department",
+        "All Departments"
+    );
+
+    populateSelect(
+        "statusFilter",
+        "statusLabel",
+        "All Statuses"
+    );
+}
+
+
+function populateSelect(id, field, defaultText) {
+
+    var select = document.getElementById(id);
+
+    if (!select) return;
+
+    var previous = select.value;
+
+    var values = [...new Set(
+        complaints
+            .map(function(c) {
+                return c[field];
+            })
+            .filter(Boolean)
+    )].sort();
+
+    select.innerHTML = "";
+
+    var defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = defaultText;
+
+    select.appendChild(defaultOption);
+
+    values.forEach(function(value) {
+
+        var option = document.createElement("option");
+
+        option.value = value;
+        option.textContent = value;
+
+        select.appendChild(option);
+    });
+
+    select.value = values.includes(previous) ? previous : "";
+}
+
+
+/* =====================================================
+   4. INCIDENT SEARCH + FILTER + CARD RENDERING
+===================================================== */
+
+function renderIncidents() {
+
+    var grid = document.getElementById("incidentGrid");
+    var empty = document.getElementById("emptyMessage");
+
+    if (!grid) return;
+
+    // SEARCH INPUT
+    var search = (
+        document.getElementById("incidentSearch")?.value || ""
+    ).toLowerCase().trim();
+
+    // FILTER VALUES
+    var priorityFilter =
+        document.getElementById("priorityFilter")?.value || "";
+
+    var categoryFilter =
+        document.getElementById("categoryFilter")?.value || "";
+
+    var departmentFilter =
+        document.getElementById("departmentFilter")?.value || "";
+
+    var statusFilter =
+        document.getElementById("statusFilter")?.value || "";
+
+
+    // FILTER COMPLAINTS
+    filteredComplaints = complaints.filter(function(c) {
+
+        // DISPLAY HIGH AND CRITICAL COMPLAINTS ONLY
+        if (!["high", "critical"].includes(c.priority)) {
+            return false;
+        }
+
+        // PRIORITY FILTER
+        if (
+            priorityFilter &&
+            c.priority !== priorityFilter
+        ) {
+            return false;
+        }
+
+        // CATEGORY FILTER
+        if (
+            categoryFilter &&
+            c.issueLabel !== categoryFilter
+        ) {
+            return false;
+        }
+
+        // DEPARTMENT FILTER
+        if (
+            departmentFilter &&
+            c.department !== departmentFilter
+        ) {
+            return false;
+        }
+
+        // STATUS FILTER
+        if (
+            statusFilter &&
+            c.statusLabel !== statusFilter
+        ) {
+            return false;
+        }
+
+        // SEARCH ACROSS COMPLAINT DETAILS
+        var searchableText = [
+
+            c.number,
+            c.issue,
+            c.issueLabel,
+
+            c.department,
+
+            c.status,
+            c.statusLabel,
+
+            c.priority,
+
+            c.location,
+            c.description,
+
+            c.ward,
+            c.worker
+
+        ].join(" ").toLowerCase();
+
+        return searchableText.includes(search);
+    });
+
+
+    // PAGINATION CALCULATION
+    var totalPages = Math.ceil(
+        filteredComplaints.length / incidentPageSize
+    );
+
+    currentIncidentPage = totalPages === 0
+        ? 1
+        : Math.min(currentIncidentPage, totalPages);
+
+    var startIndex =
+        (currentIncidentPage - 1) * incidentPageSize;
+
+    var pageRecords = filteredComplaints.slice(
+        startIndex,
+        startIndex + incidentPageSize
+    );
+
+
+    // CLEAR ONLY INCIDENT CARD GRID
+    grid.innerHTML = "";
+
+
+    // RENDER CURRENT PAGE CARDS
+    pageRecords.forEach(function(c) {
+
+        var card = document.createElement("div");
+
+        card.className = "incident-card";
+
+
+        // CARD HEADER
+        var header = document.createElement("div");
+
+        header.className = "incident-card-header";
+
+        var heading = document.createElement("strong");
+
+        heading.textContent = "Complaint Incident";
+
+        var badge = document.createElement("span");
+
+        badge.className = "priority-badge " + c.priority;
+
+        badge.textContent =
+            (c.priority || "Unknown").toUpperCase();
+
+        header.appendChild(heading);
+        header.appendChild(badge);
+
+        card.appendChild(header);
+
+
+        // COMPLAINT NUMBER
+        var number = document.createElement("h3");
+
+        number.className = "complaint-number";
+
+        number.textContent =
+            c.number && c.number !== "N/A"
+                ? c.number
+                : "Complaint number unavailable";
+
+        card.appendChild(number);
+
+
+        // COMPLAINT DETAILS
+        function addDetail(label, value) {
+
+            var detail = document.createElement("div");
+
+            detail.className = "incident-detail";
+
+            var labelElement = document.createElement("label");
+
+            labelElement.textContent = label;
+
+            var valueElement = document.createElement("strong");
+
+            valueElement.className = "detail-value";
+
+            valueElement.textContent = value || "Not recorded";
+
+            detail.appendChild(labelElement);
+            detail.appendChild(valueElement);
+
+            card.appendChild(detail);
+        }
+
+
+        addDetail("Department", c.department);
+
+        addDetail(
+            "Status",
+            c.statusLabel || c.status
+        );
+
+        addDetail(
+            "Priority",
+            c.priority
+                ? c.priority.charAt(0).toUpperCase() +
+                  c.priority.slice(1)
+                : ""
+        );
+
+        addDetail(
+            "Issue",
+            c.issueLabel || c.issue
+        );
+
+
+        // OPEN ORIGINAL COMPLAINT
+        card.style.cursor = "pointer";
+
+        card.addEventListener("click", function() {
+
+            if (c.sysid) {
+
+                window.location.href =
+                    "x_snc_smart_urba_0_complaint.do?sys_id=" +
+                    encodeURIComponent(c.sysid);
+            }
+        });
+
+
+        // APPEND CARD
+        grid.appendChild(card);
+
+    });
+
+
+    // EMPTY MESSAGE
+    if (empty) {
+
+        empty.style.display =
+            filteredComplaints.length === 0
+                ? "block"
+                : "none";
+    }
+
+
+    // UPDATE PAGINATION
+    renderIncidentPagination();
+
+    console.log(
+        "Incident cards:",
+        grid.children.length,
+        "Current page:",
+        currentIncidentPage,
+        "Matching complaints:",
+        filteredComplaints.length
+    );
+}
+
+
+/* =====================================================
+   5. INCIDENT PAGINATION
+===================================================== */
+
+function renderIncidentPagination() {
+
+    var grid = document.getElementById("incidentGrid");
+
+    if (!grid) return;
+
+    var pagination =
+        document.getElementById("incidentPagination");
+
+    if (!pagination) {
+
+        pagination = document.createElement("div");
+
+        pagination.id = "incidentPagination";
+
+        grid.insertAdjacentElement(
+            "afterend",
+            pagination
+        );
+    }
+
+    pagination.innerHTML = "";
+
+    var totalPages = Math.ceil(
+        filteredComplaints.length / incidentPageSize
+    );
+
+    if (totalPages <= 1) return;
+
+
+    // PREVIOUS BUTTON
+    var previous = document.createElement("button");
+
+    previous.type = "button";
+
+    previous.textContent = "← Previous";
+
+    previous.disabled = currentIncidentPage === 1;
+
+    previous.onclick = function() {
+
+        if (currentIncidentPage > 1) {
+
+            currentIncidentPage--;
+
+            renderIncidents();
+        }
+    };
+
+
+    // PAGE INFORMATION
+    var pageInfo = document.createElement("span");
+
+    pageInfo.textContent =
+        "Page " + currentIncidentPage +
+        " of " + totalPages;
+
+
+    // NEXT BUTTON
+    var next = document.createElement("button");
+
+    next.type = "button";
+
+    next.textContent = "Next →";
+
+    next.disabled = currentIncidentPage === totalPages;
+
+    next.onclick = function() {
+
+        if (currentIncidentPage < totalPages) {
+
+            currentIncidentPage++;
+
+            renderIncidents();
+        }
+    };
+
+
+    pagination.appendChild(previous);
+    pagination.appendChild(pageInfo);
+    pagination.appendChild(next);
+}
+
+
+/* =====================================================
+   6. COMPLAINT ANALYTICS
+===================================================== */
+
+function renderAnalytics() {
+
+    drawSimpleChart("priorityChart", "priority");
+
+    drawSimpleChart("departmentChart", "department");
+
+    drawSimpleChart("categoryChart", "issueLabel");
+}
+
+
+function drawSimpleChart(elementId, field) {
+
+    var container = document.getElementById(elementId);
+
+    if (!container) return;
+
+    var counts = {};
+
+    complaints.forEach(function(c) {
+
+        var value = c[field] || "Unspecified";
+
+        counts[value] = (counts[value] || 0) + 1;
+    });
+
+
+    container.innerHTML = "";
+
+    Object.keys(counts).sort().forEach(function(label) {
+
+        var row = document.createElement("div");
+
+        row.style.marginBottom = "12px";
+
+
+        // LABEL
+        var heading = document.createElement("div");
+
+        heading.style.display = "flex";
+
+        heading.style.justifyContent = "space-between";
+
+        heading.textContent = label.replace(/_/g, " ");
+
+
+        // PROGRESS BAR
+        var bar = document.createElement("div");
+
+        bar.style.height = "9px";
+
+        bar.style.background = "#e5edf4";
+
+        bar.style.borderRadius = "10px";
+
+        bar.style.overflow = "hidden";
+
+
+        var fill = document.createElement("div");
+
+        fill.style.height = "100%";
+
+        fill.style.width =
+            (complaints.length
+                ? counts[label] / complaints.length * 100
+                : 0) + "%";
+
+        fill.style.background = "#078b91";
+
+        bar.appendChild(fill);
+
+
+        // COUNT
+        var count = document.createElement("span");
+
+        count.textContent = counts[label];
+
+
+        row.appendChild(heading);
+
+        row.appendChild(bar);
+
+        row.appendChild(count);
+
+        container.appendChild(row);
+    });
+}
+
+
+/* =====================================================
+   7. GEOGRAPHICAL COMPLAINT MONITORING
+===================================================== */
+
+function renderComplaintMap() {
+
+    var mapElement = document.getElementById("incidentMap");
+
+    if (!mapElement) return;
+
+
+    // CHECK LEAFLET
+    if (typeof L === "undefined") {
+
+        console.error("Leaflet library unavailable.");
+
+        mapElement.innerHTML = "Map library unavailable.";
+
+        return;
+    }
+
+
+    // REMOVE PREVIOUS MAP INSTANCE
+    if (window.sucmIncidentMap) {
+
+        window.sucmIncidentMap.remove();
+
+        window.sucmIncidentMap = null;
+    }
+
+
+    // INITIALIZE MAP
+    window.sucmIncidentMap = L.map(mapElement).setView(
+        [20.5937, 78.9629],
+        5
+    );
+
+
+    // MAP TILES
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: "&copy; OpenStreetMap"
+        }
+    ).addTo(window.sucmIncidentMap);
+
+
+    var validLocations = 0;
+
+
+    // ADD COMPLAINT MARKERS
+    complaints.forEach(function(c) {
+
+        if (
+            !Number.isFinite(c.latitude) ||
+            !Number.isFinite(c.longitude) ||
+            c.latitude < -90 ||
+            c.latitude > 90 ||
+            c.longitude < -180 ||
+            c.longitude > 180
+        ) {
+            return;
+        }
+
+        validLocations++;
+
+
+        // MARKER COLOR BASED ON PRIORITY
+        var color =
+            c.priority === "critical" ? "#dc2626" :
+            c.priority === "high" ? "#ea580c" :
+            c.priority === "medium" ? "#d97706" :
+            "#16a34a";
+
+
+        // CREATE MARKER
+        L.circleMarker(
+            [c.latitude, c.longitude],
+            {
+                radius: 8,
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.8
+            }
+        )
+        .addTo(window.sucmIncidentMap)
+        .bindPopup(
+            escapeHTML(c.number) +
+            " - " +
+            escapeHTML(c.issueLabel)
+        );
+
+    });
+
+
+    console.log(
+        "Geographical complaint locations:",
+        validLocations
+    );
+
+
+    // REFRESH MAP SIZE
+    setTimeout(function() {
+
+        if (window.sucmIncidentMap) {
+
+            window.sucmIncidentMap.invalidateSize();
+        }
+
+    }, 500);
+}
+
+
+/* =====================================================
+   8. HTML ESCAPING
+===================================================== */
+
+function escapeHTML(value) {
+
+    var div = document.createElement("div");
+
+    div.textContent =
+        value == null ? "" : String(value);
+
+    return div.innerHTML;
+}
+
+
+/* =====================================================
+   9. SEARCH AND FILTER EVENT LISTENERS
+===================================================== */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    // INITIAL LOAD
+    loadComplaintRecords();
+
+
+    // SEARCH + FILTER EVENTS
+    var filterIds = [
+        "incidentSearch",
+        "priorityFilter",
+        "categoryFilter",
+        "departmentFilter",
+        "statusFilter"
+    ];
+
+
+    filterIds.forEach(function(id) {
+
+        var element = document.getElementById(id);
+
+        if (!element) return;
+
+
+        element.addEventListener(
+            id === "incidentSearch" ? "input" : "change",
+
+            function() {
+
+                // RESET TO FIRST PAGE
+                currentIncidentPage = 1;
+
+                // REFRESH INCIDENT CARDS ONLY
+                renderIncidents();
+            }
+        );
+    });
+
+});
+]]></client_script>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_Risk n  Analytics.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+
+<g:evaluate var="jvar_complaints" object="true">
+    var gr = new GlideRecord('x_snc_smart_urba_0_complaint');
+    gr.orderByDesc('reported_date');
+    gr.query();
+    gr;
+</g:evaluate>
+<g:evaluate var="jvar_test_count" jelly="true">
+    var testGR = new GlideRecord('x_snc_smart_urba_0_complaint');
+    testGR.query();
+    testGR.getRowCount();
+</g:evaluate>
+
+
+<html>
+<head>
+<title>SUCM - Alerts &amp; Critical Incidents</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:25px;background:#f1f5f9;color:#243449;font-family:Arial,sans-serif}
+.dashboard{max-width:1600px;margin:auto}
+.header{background:linear-gradient(110deg,#102b46,#194c67);padding:27px 30px;border-radius:15px;color:white;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:24px}
+.header h1{font-size:25px;margin:0}
+.header p{color:#c6d8e5;font-size:12px;margin:8px 0 0}
+.live-tag{background:#17665f;color:#c8fff0;padding:9px 14px;border-radius:20px;font-size:11px;font-weight:bold}
+.kpi-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.kpi{background:white;padding:20px;border-radius:12px;border:1px solid #e1e8ef;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#0b8790}
+.kpi.red:before{background:#e44d5d}
+.kpi.orange:before{background:#e6a23c}
+.kpi.green:before{background:#22a77b}
+.kpi.purple:before{background:#8b70d5}
+.kpi-label{font-size:11px;color:#78899b;font-weight:bold;text-transform:uppercase}
+.kpi-value{font-size:30px;font-weight:bold;color:#172f49;margin-top:12px}
+.kpi-note{font-size:11px;color:#96a4b2;margin-top:5px}
+.section{background:white;border:1px solid #e2e9f0;border-radius:13px;padding:23px;margin-bottom:23px}
+.section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:19px}
+.section-header h2{font-size:18px;color:#193750;margin:0}
+.section-header p{font-size:12px;color:#8795a4;margin:6px 0 0}
+.critical-strip{display:flex;align-items:center;gap:12px;background:#fff3f3;border:1px solid #f5d1d4;border-left:4px solid #dc4c59;padding:15px;border-radius:9px;margin-bottom:20px}
+.critical-icon{width:39px;height:39px;border-radius:10px;background:#ffe0e2;color:#d43f50;display:flex;justify-content:center;align-items:center;font-size:21px;font-weight:bold}
+.critical-strip strong{color:#a72e3b;font-size:13px}
+.critical-strip p{color:#8c6570;margin:4px 0 0;font-size:12px}
+.filters{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:20px}
+.filters input,.filters select{border:1px solid #dce5ed;background:#fbfdff;border-radius:7px;padding:11px 13px;font-size:12px;color:#344b61;outline:none}
+.filters input{flex:1;min-width:210px}
+.filters select{min-width:145px;max-width:220px}
+.filters input:focus,.filters select:focus{border-color:#0b8790}
+.incident-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.incident-card{background:#fff;border:1px solid #e1e8ef;border-radius:11px;padding:17px;transition:.2s;min-width:0}
+.incident-card:hover{box-shadow:0 5px 17px #142d4617;transform:translateY(-2px)}
+.incident-card.critical-card{border-top:4px solid #dc4c59}
+.incident-card.high-card{border-top:4px solid #e9a13a}
+.incident-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.incident-number{font-size:11px;color:#0a8992;font-weight:bold}
+.priority-badge{font-size:10px;font-weight:bold;padding:6px 9px;border-radius:20px}
+.priority-badge.critical{color:#c33848;background:#ffebed}
+.priority-badge.high{color:#a66a16;background:#fff3dc}
+.incident-title{font-size:15px;font-weight:bold;color:#1a354e;margin-bottom:13px;line-height:1.4}
+.category-tag{display:inline-block;background:#e9f3f5;color:#24717b;padding:5px 9px;border-radius:15px;font-size:10px;margin-bottom:13px}
+.incident-info{display:grid;gap:9px;margin-bottom:15px}
+.info-row{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.info-label{color:#8997a6}
+.info-value{color:#3d5266;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.incident-footer{border-top:1px solid #edf1f5;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.status-text{color:#65788a;font-size:11px;font-weight:bold}
+.view-btn{border:none;background:#e5f4f4;color:#087e87;padding:8px 12px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer}
+.view-btn:hover{background:#ccebea}
+.empty{text-align:center;color:#8795a4;padding:35px;font-size:13px}
+/* THREE ANALYTICS CARDS IN ONE ROW */
+.analytics-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    width: 100%;
+    align-items: stretch;
+}
+
+.analytics-card {
+    min-width: 0;
+    width: 100%;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .analytics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .analytics-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+.analytics-card{border:1px solid #e6edf2;border-radius:10px;padding:19px;min-width:0}
+.analytics-card h3{font-size:14px;color:#28445d;margin:0 0 20px}
+/* DISPLAY ALL 3 ANALYTICS CHARTS IN ONE ROW */
+.analytics-container {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    width: 100%;
+    align-items: stretch;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .analytics-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .analytics-container {
+        grid-template-columns: 1fr !important;
+    }
+}
+/* THREE EQUAL-WIDTH ANALYTICS CARDS */
+.analytics-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 15px !important;
+    width: 100%;
+}
+
+.analytics-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-column: auto !important;
+    padding: 14px !important;
+    overflow: hidden;
+}
+
+/* Keep chart content within each card */
+.analytics-card .chart-scroll {
+    max-height: 300px;
+    overflow-y: auto;
+    width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .analytics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .analytics-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+.chart-scroll{max-height:420px;overflow-y:auto;padding-right:5px}
+.chart-row{margin-bottom:16px}
+.chart-label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#62778a;margin-bottom:7px}
+.chart-label span:first-child{overflow-wrap:anywhere}
+.bar-track{height:9px;background:#edf1f5;border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;background:#11979a;border-radius:10px}
+.bar-fill.red{background:#df5662}
+.bar-fill.orange{background:#e5a343}
+.bar-fill.blue{background:#4b9aca}
+.bar-fill.green{background:#35a77b}
+#incidentMap{height:390px;width:100%;border-radius:10px;border:1px solid #e2e9ef;z-index:1}
+.map-note{font-size:11px;color:#8292a1;margin-top:12px}
+.footer{text-align:center;color:#9aa7b3;font-size:11px;padding:12px}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.incident-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){body{padding:12px}.kpi-grid{grid-template-columns:repeat(2,1fr)}.incident-grid,.analytics-grid{grid-template-columns:1fr}.section{padding:15px}#incidentMap{height:300px}}
+.incident-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+/* SPACE BETWEEN TITLE AND PRIORITY BADGE */
+.incident-card .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+/* SPACE BETWEEN FIELD LABEL AND VALUE */
+.incident-card .incident-details div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+/* KEEP LABEL AND VALUE VISUALLY SEPARATE */
+.incident-card .incident-details span {
+    margin-right: 10px;
+}
+
+.incident-card .incident-details strong {
+    margin-left: 8px;
+    text-align: right;
+}
+/* SIX CARDS PER ROW */
+.incident-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* PAGINATION */
+#incidentPagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin: 22px 0;
+}
+
+#incidentPagination button {
+    padding: 8px 16px;
+    border: 1px solid #d5e0eb;
+    border-radius: 6px;
+    background: #102f4f;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#incidentPagination button:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+#incidentPagination span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+@media(max-width: 1200px) {
+    .incident-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 850px) {
+    .incident-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .incident-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+#incidentPagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+#incidentPagination button {
+    padding: 8px 16px;
+    background: #102f4f;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#incidentPagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#incidentPagination span {
+    font-size: 13px;
+    font-weight: 600;
+}
+/* Compact cards */
+.incident-card {
+    min-width: 0;
+    padding: 10px !important;
+    border-radius: 8px;
+}
+
+/* Smaller text */
+.incident-card-header strong {
+    font-size: 11px;
+}
+
+.priority-badge {
+    font-size: 9px;
+    padding: 3px 5px;
+}
+
+.complaint-number {
+    font-size: 12px !important;
+    overflow-wrap: anywhere;
+    margin: 6px 0 !important;
+}
+
+.incident-detail {
+    margin-top: 5px !important;
+    gap: 2px;
+}
+
+.incident-detail label,
+.incident-detail strong {
+    font-size: 10px !important;
+}
+
+/* Responsive layout */
+@media (max-width: 1200px) {
+    .incident-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .incident-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .incident-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+/* TITLE AND CRITICAL BADGE */
+.incident-card .incident-card-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 20px !important;
+    width: 100%;
+    margin-bottom: 16px !important;
+}
+
+.incident-card .incident-card-header strong {
+    font-size: 13px !important;
+    white-space: nowrap;
+}
+
+.incident-card .priority-badge {
+    margin-left: auto !important;
+    padding: 5px 9px !important;
+}
+
+/* LABEL AND VALUE HORIZONTAL GAP */
+.incident-card .incident-detail {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: 25px !important;
+    align-items: center !important;
+    width: 100%;
+    margin-bottom: 10px !important;
+}
+
+.incident-card .incident-detail label {
+    font-size: 14px !important;
+    margin: 0 !important;
+}
+
+.incident-card .incident-detail strong {
+    font-size: 15px !important;
+    margin: 0 !important;
+    text-align: right !important;
+}
+
+/* COMPACT CARD */
+.incident-card {
+    padding: 12px !important;
+}
+</style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <div class="header">
+        <div>
+            <h1>Alerts &amp; Critical Incidents</h1>
+            <p>SMART URBAN CORPORATION MANAGEMENT / CITY COMMAND CENTRE</p>
+        </div>
+        <div class="live-tag">● COMPLAINT MONITORING</div>
+    </div>
+
+    <!-- KPI: ALL COMPLAINTS -->
+
+    <div class="kpi-grid">
+        <div class="kpi">
+            <div class="kpi-label">Total Complaints</div>
+            <div class="kpi-value" id="totalCount">0</div>
+            <div class="kpi-note">All priority levels</div>
+        </div>
+
+        <div class="kpi red">
+            <div class="kpi-label">Critical Incidents</div>
+            <div class="kpi-value" id="criticalCount">0</div>
+            <div class="kpi-note">Critical complaints</div>
+        </div>
+
+        <div class="kpi orange">
+            <div class="kpi-label">Active Complaints</div>
+            <div class="kpi-value" id="activeCount">0</div>
+            <div class="kpi-note">New, assigned, in progress and on hold</div>
+        </div>
+
+        <div class="kpi green">
+            <div class="kpi-label">Resolved Complaints</div>
+            <div class="kpi-value" id="resolvedCount">0</div>
+            <div class="kpi-note">Resolved and closed</div>
+        </div>
+
+        <div class="kpi purple">
+            <div class="kpi-label">On Hold</div>
+            <div class="kpi-value" id="holdCount">0</div>
+            <div class="kpi-note">Complaints on hold</div>
+        </div>
+    </div>
+
+    <!-- INCIDENT CARDS -->
+
+    <div class="section">
+        <div class="section-header">
+            <div>
+                <h2>High Priority &amp; Critical Incidents</h2>
+                <p>Only complaints with priority High or Critical are displayed</p>
+            </div>
+        </div>
+
+        <div class="critical-strip">
+            <div class="critical-icon">!</div>
+            <div>
+                <strong>Priority Incident Monitoring</strong>
+                <p>Monitor urgent civic issues and their assigned field workers.</p>
+            </div>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="incidentSearch"
+                   placeholder="Search complaint, issue, department or ward..."
+                   onkeyup="filterIncidents()"/>
+
+            <select id="priorityFilter" onchange="filterIncidents()">
+                <option value="">High &amp; Critical</option>
+                <option value="critical">Critical Only</option>
+                <option value="high">High Only</option>
+            </select>
+
+            <select id="categoryFilter" onchange="filterIncidents()">
+                <option value="">All Categories</option>
+            </select>
+
+            <select id="departmentFilter" onchange="filterIncidents()">
+                <option value="">All Departments</option>
+            </select>
+
+            <select id="statusFilter" onchange="filterIncidents()">
+                <option value="">All Statuses</option>
+            </select>
+        </div>
+
+        <div class="incident-grid" id="incidentGrid"></div>
+
+        <div id="emptyMessage" class="empty" style="display:none">
+            No High or Critical complaints found.
+        </div>
+    </div>
+
+    <!-- ANALYTICS: ALL COMPLAINTS -->
+
+    <div class="section">
+        <div class="section-header">
+		<div class="analytics-container">
+            <div>
+                <h2>Complaint Analytics</h2>
+                <p>All complaint records are included in these analytics.</p>
+            </div>
+        </div>
+
+        <div class="analytics-grid">
+
+            <div class="analytics-card">
+                <h3>Complaints by Priority</h3>
+                <div id="priorityChart"></div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Complaints by Department</h3>
+                <div class="chart-scroll" id="departmentChart"></div>
+            </div>
+
+            <div class="analytics-card" >
+                <h3>Complaints by Issue Category</h3>
+                <div class="chart-scroll" id="categoryChart"></div>
+            </div>
+
+        </div>
+    </div>
+	</div>
+    <!-- MAP: ALL COMPLAINTS -->
+
+    <div class="section">
+        <div class="section-header">
+            <div>
+                <h2>Geographical Complaint Monitoring</h2>
+                <p>All complaint locations with valid GPS coordinates.</p>
+            </div>
+        </div>
+
+        <div id="incidentMap"></div>
+
+        <div class="map-note">
+            Map markers: Critical, High, Medium and Low complaints.
+        </div>
+    </div>
+
+    <div class="footer">
+        SMART URBAN CORPORATION MANAGEMENT | CITY OPERATIONS
+    </div>
+
+</div>
+
+<!-- REAL COMPLAINT RECORDS -->
+
+<div id="complaintData" style="display:none">
+
+    <j:while test="${gr.next()}">
+    <div class="complaint-record"
+         data-sysid="${JS:gr.getUniqueValue()}"
+         data-number="${JS:gr.getValue('complaint_number')}"
+         data-issue="${JS:gr.getValue('issue_type')}"
+         data-issue-label="${JS:gr.getDisplayValue('issue_type')}"
+         data-priority="${JS:gr.getValue('priority')}"
+         data-status="${JS:gr.getValue('status')}"
+         data-status-label="${JS:gr.getDisplayValue('status')}"
+         data-department="${JS:gr.getDisplayValue('department')}"
+         data-description="${JS:gr.getValue('description')}"
+         data-location="${JS:gr.getValue('location')}"
+         data-ward="${JS:gr.getValue('ward_number')}"
+         data-worker="${JS:gr.getDisplayValue('assigned_worker')}"
+         data-reported="${JS:gr.getDisplayValue('reported_date')}"
+         data-latitude="${JS:gr.getValue('latitude')}"
+         data-longitude="${JS:gr.getValue('longitude')}">
+    </div>
+</j:while>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+var allComplaints = [];
+var urgentComplaints = [];
+
+/* READ ACTUAL COMPLAINT TABLE VALUES */
+
+function readComplaintData() {
+
+    allComplaints = [];
+
+    var records = document.querySelectorAll(".complaint-record");
+
+    records.forEach(function(row) {
+
+        allComplaints.push({
+
+            number: row.getAttribute("data-number") || "",
+            issue: row.getAttribute("data-issue") || "",
+            issueLabel: row.getAttribute("data-issue-label") || "Other",
+            description: row.getAttribute("data-description") || "",
+            department: row.getAttribute("data-department") || "Unassigned",
+            ward: row.getAttribute("data-ward") || "",
+            priority: row.getAttribute("data-priority") || "",
+            priorityLabel: row.getAttribute("data-priority-label") || "",
+            status: row.getAttribute("data-status") || "",
+            statusLabel: row.getAttribute("data-status-label") || "",
+            location: row.getAttribute("data-location") || "",
+            worker: row.getAttribute("data-worker") || "",
+            reported: row.getAttribute("data-reported") || "",
+            latitude: row.getAttribute("data-lat") || "",
+            longitude: row.getAttribute("data-lng") || "",
+            sysid: row.getAttribute("data-sysid") || "",
+            resolution: row.getAttribute("data-resolution") || ""
+
+        });
+
+    });
+
+    console.log("SUCM TOTAL COMPLAINT RECORDS:", allComplaints.length);
+}
+
+/* EXACT PRIORITY STORED VALUES */
+
+function getPriority(value) {
+
+    value = (value || "").toLowerCase().trim();
+
+    if (value === "critical") return "critical";
+    if (value === "high") return "high";
+    if (value === "medium") return "medium";
+    if (value === "low") return "low";
+
+    return "other";
+}
+
+/* EXACT STATUS STORED VALUES */
+
+function getStatus(value) {
+
+    value = (value || "").toLowerCase().trim();
+
+    if (value === "new") return "active";
+    if (value === "assigned") return "active";
+    if (value === "in_progress") return "active";
+    if (value === "on_hold") return "hold";
+    if (value === "resolved") return "resolved";
+    if (value === "closed") return "resolved";
+
+    return "other";
+}
+
+/* ALL COMPLAINT KPI COUNTS */
+
+function calculateKPIs() {
+
+    var critical = 0;
+    var active = 0;
+    var resolved = 0;
+    var hold = 0;
+
+    allComplaints.forEach(function(c) {
+
+        if (getPriority(c.priority) === "critical") {
+            critical++;
+        }
+
+        var status = getStatus(c.status);
+
+        if (status === "active") {
+            active++;
+        }
+
+        if (status === "resolved") {
+            resolved++;
+        }
+
+        if (status === "hold") {
+            hold++;
+        }
+
+    });
+
+    document.getElementById("totalCount").textContent =
+        allComplaints.length;
+
+    document.getElementById("criticalCount").textContent =
+        critical;
+
+    document.getElementById("activeCount").textContent =
+        active;
+
+    document.getElementById("resolvedCount").textContent =
+        resolved;
+
+    document.getElementById("holdCount").textContent =
+        hold;
+}
+
+/* HIGH AND CRITICAL COMPLAINTS ONLY */
+
+function buildUrgentComplaints() {
+
+    urgentComplaints = allComplaints.filter(function(c) {
+
+        return c.priority === "high" || c.priority === "critical";
+
+    });
+
+    renderIncidentCards(urgentComplaints);
+
+    console.log("SUCM HIGH AND CRITICAL INCIDENTS:",
+        urgentComplaints.length);
+}
+
+/* CREATE INFORMATION ROW */
+
+function createInfoRow(label, value) {
+
+    var row = document.createElement("div");
+    row.className = "info-row";
+
+    var left = document.createElement("span");
+    left.className = "info-label";
+    left.textContent = label;
+
+    var right = document.createElement("span");
+    right.className = "info-value";
+    right.textContent = value || "Not Available";
+
+    row.appendChild(left);
+    row.appendChild(right);
+
+    return row;
+}
+function renderIncidentPagination() {
+
+    var grid = document.getElementById("incidentGrid");
+    var pagination = document.getElementById("incidentPagination");
+
+    if (!grid) return;
+
+    // Create pagination container if missing
+    if (!pagination) {
+        pagination = document.createElement("div");
+        pagination.id = "incidentPagination";
+        grid.insertAdjacentElement("afterend", pagination);
+    }
+
+    var totalPages = Math.ceil(
+        filteredComplaints.length / incidentPageSize
+    );
+
+    if (currentIncidentPage > totalPages) {
+        currentIncidentPage = Math.max(1, totalPages);
+    }
+
+    var start = (currentIncidentPage - 1) * incidentPageSize;
+    var end = start + incidentPageSize;
+
+    var pageRecords = filteredComplaints.slice(start, end);
+
+    // Render current 10 records
+    grid.innerHTML = "";
+
+    pageRecords.forEach(function(c) {
+        var card = createIncidentCard(c);
+        grid.appendChild(card);
+    });
+
+    pagination.innerHTML = "";
+
+    if (totalPages &lt;= 1) return;
+
+    var prev = document.createElement("button");
+    prev.textContent = "← Previous";
+    prev.disabled = currentIncidentPage === 1;
+    prev.onclick = function() {
+        currentIncidentPage--;
+        renderIncidentPagination();
+    };
+
+    var info = document.createElement("span");
+    info.textContent =
+        "Page " + currentIncidentPage + " of " + totalPages;
+
+    var next = document.createElement("button");
+    next.textContent = "Next →";
+    next.disabled = currentIncidentPage === totalPages;
+    next.onclick = function() {
+        currentIncidentPage++;
+        renderIncidentPagination();
+    };
+
+    pagination.appendChild(prev);
+    pagination.appendChild(info);
+    pagination.appendChild(next);
+}
+/* INCIDENT CARD RENDERING */
+
+function renderIncidentCards(records) {
+
+    var grid = document.getElementById("incidentGrid");
+
+    grid.innerHTML = "";
+
+    records.forEach(function(c) {
+
+        var priority = getPriority(c.priority);
+
+        var card = document.createElement("div");
+
+        card.className = "incident-card " +
+            (priority === "critical" ? "critical-card" : "high-card");
+
+        var top = document.createElement("div");
+        top.className = "incident-top";
+
+        var number = document.createElement("span");
+        number.className = "incident-number";
+        number.textContent = c.number || "Complaint";
+
+        var badge = document.createElement("span");
+        badge.className = "priority-badge " + priority;
+        badge.textContent = c.priorityLabel || c.priority;
+
+        top.appendChild(number);
+        top.appendChild(badge);
+
+        var category = document.createElement("div");
+        category.className = "category-tag";
+        category.textContent = c.issueLabel;
+
+        var title = document.createElement("div");
+        title.className = "incident-title";
+        title.textContent = c.description || c.issueLabel;
+
+        var info = document.createElement("div");
+        info.className = "incident-info";
+
+        info.appendChild(createInfoRow("Department", c.department));
+        info.appendChild(createInfoRow("Ward", c.ward));
+        info.appendChild(createInfoRow("Location", c.location));
+        info.appendChild(createInfoRow("Assigned Worker", c.worker));
+        info.appendChild(createInfoRow("Reported Date", c.reported));
+
+        var footer = document.createElement("div");
+        footer.className = "incident-footer";
+
+        var status = document.createElement("span");
+        status.className = "status-text";
+        status.textContent = c.statusLabel || c.status;
+
+        var button = document.createElement("button");
+        button.className = "view-btn";
+        button.type = "button";
+        button.textContent = "View Complaint →";
+
+        button.onclick = function() {
+            viewComplaint(c.sysid);
+        };
+
+        footer.appendChild(status);
+        footer.appendChild(button);
+
+        card.appendChild(top);
+        card.appendChild(category);
+        card.appendChild(title);
+        card.appendChild(info);
+        card.appendChild(footer);
+
+        grid.appendChild(card);
+
+    });
+
+    document.getElementById("emptyMessage").style.display =
+        records.length ? "none" : "block";
+}
+
+/* DYNAMIC FILTER OPTIONS FROM REAL COMPLAINT VALUES */
+
+function populateFilters() {
+
+    var categories = {};
+    var departments = {};
+    var statuses = {};
+
+    allComplaints.forEach(function(c) {
+
+        if (c.issue) {
+            categories[c.issue] = c.issueLabel;
+        }
+
+        if (c.department) {
+            departments[c.department] = true;
+        }
+
+        if (c.status) {
+            statuses[c.status] = c.statusLabel || c.status;
+        }
+
+    });
+
+    var categorySelect =
+        document.getElementById("categoryFilter");
+
+    Object.keys(categories).sort().forEach(function(value) {
+
+        var option = document.createElement("option");
+
+        option.value = value;
+        option.textContent = categories[value];
+
+        categorySelect.appendChild(option);
+
+    });
+
+    var departmentSelect =
+        document.getElementById("departmentFilter");
+
+    Object.keys(departments).sort().forEach(function(name) {
+
+        var option = document.createElement("option");
+
+        option.value = name;
+        option.textContent = name;
+
+        departmentSelect.appendChild(option);
+
+    });
+
+    var statusSelect =
+        document.getElementById("statusFilter");
+
+    Object.keys(statuses).sort().forEach(function(value) {
+
+        var option = document.createElement("option");
+
+        option.value = value;
+        option.textContent = statuses[value];
+
+        statusSelect.appendChild(option);
+
+    });
+
+}
+
+/* FILTER INCIDENT CARDS */
+
+function filterIncidents() {
+
+    var search = document.getElementById("incidentSearch")
+        .value.toLowerCase().trim();
+
+    var priority = document.getElementById("priorityFilter").value;
+    var category = document.getElementById("categoryFilter").value;
+    var department = document.getElementById("departmentFilter").value;
+    var status = document.getElementById("statusFilter").value;
+
+    var filtered = urgentComplaints.filter(function(c) {
+
+        var searchText = [
+            c.number,
+            c.issueLabel,
+            c.description,
+            c.department,
+            c.ward,
+            c.location,
+            c.worker
+        ].join(" ").toLowerCase();
+
+        return (
+            (!priority || c.priority === priority) &amp;&amp;
+            (!category || c.issue === category) &amp;&amp;
+            (!department || c.department === department) &amp;&amp;
+            (!status || c.status === status) &amp;&amp;
+            (!search || searchText.indexOf(search) !== -1)
+        );
+
+    });
+
+    renderIncidentCards(filtered);
+}
+
+/* DRAW ANALYTICS BARS */
+
+function drawBarChart(containerId, data, colorClass) {
+
+    var container = document.getElementById(containerId);
+
+    container.innerHTML = "";
+
+    var names = Object.keys(data).sort(function(a,b) {
+        return data[b] - data[a];
+    });
+
+    var max = 1;
+
+    names.forEach(function(name) {
+        if (data[name] > max) max = data[name];
+    });
+
+    names.forEach(function(name) {
+
+        var row = document.createElement("div");
+        row.className = "chart-row";
+
+        var label = document.createElement("div");
+        label.className = "chart-label";
+
+        var left = document.createElement("span");
+        left.textContent = name;
+
+        var right = document.createElement("strong");
+        right.textContent = data[name];
+
+        label.appendChild(left);
+        label.appendChild(right);
+
+        var track = document.createElement("div");
+        track.className = "bar-track";
+
+        var fill = document.createElement("div");
+        fill.className = "bar-fill " + colorClass;
+
+        fill.style.width = (data[name] / max * 100) + "%";
+
+        track.appendChild(fill);
+        row.appendChild(label);
+        row.appendChild(track);
+
+        container.appendChild(row);
+
+    });
+
+    if (!names.length) {
+        container.textContent = "No complaint records available.";
+    }
+
+}
+
+/* PRIORITY ANALYTICS - ALL COMPLAINTS */
+
+function drawPriorityChart() {
+
+    var data = {
+        "Critical": 0,
+        "High": 0,
+        "Medium": 0,
+        "Low": 0,
+        "Other / Unspecified": 0
+    };
+
+    allComplaints.forEach(function(c) {
+
+        var p = getPriority(c.priority);
+
+        if (p === "critical") data["Critical"]++;
+        else if (p === "high") data["High"]++;
+        else if (p === "medium") data["Medium"]++;
+        else if (p === "low") data["Low"]++;
+        else data["Other / Unspecified"]++;
+
+    });
+
+    drawBarChart("priorityChart", data, "blue");
+}
+
+/* DEPARTMENT ANALYTICS - ALL COMPLAINTS */
+
+function drawDepartmentChart() {
+
+    var data = {};
+
+    allComplaints.forEach(function(c) {
+
+        var name = c.department || "Unassigned";
+
+        data[name] = (data[name] || 0) + 1;
+
+    });
+
+    drawBarChart("departmentChart", data, "green");
+}
+
+/* CATEGORY ANALYTICS - ALL COMPLAINTS */
+
+function drawCategoryChart() {
+
+    var data = {};
+
+    allComplaints.forEach(function(c) {
+
+        var name = c.issueLabel || "Other";
+
+        data[name] = (data[name] || 0) + 1;
+
+    });
+
+    drawBarChart("categoryChart", data, "orange");
+}
+
+/* OPEN ORIGINAL COMPLAINT */
+
+function viewComplaint(sysId) {
+
+    if (!sysId) {
+        alert("Complaint record ID is unavailable.");
+        return;
+    }
+
+    window.open(
+        "x_snc_smart_urba_0_complaint.do?sys_id=" +
+        encodeURIComponent(sysId),
+        "_blank"
+    );
+
+}
+
+/* MAP - ALL COMPLAINTS */
+
+function initializeMap() {
+
+    var mapElement = document.getElementById("incidentMap");
+
+    if (typeof L === "undefined") {
+
+        mapElement.textContent =
+            "Map library could not load. Check network access.";
+
+        return;
+    }
+
+    var map = L.map("incidentMap").setView(
+        [20.5937,78.9629],5
+    );
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: "&amp;copy; OpenStreetMap contributors",
+            maxZoom: 19
+        }
+    ).addTo(map);
+
+    var points = [];
+
+    allComplaints.forEach(function(c) {
+
+        var lat = parseFloat(c.latitude);
+        var lng = parseFloat(c.longitude);
+
+        if (
+            !isFinite(lat) ||
+            !isFinite(lng) ||
+            lat &lt; -90 || lat &gt; 90 ||
+            lng &lt; -180 || lng &gt; 180 ||
+            (lat === 0 &amp;&amp; lng === 0)
+        ) {
+            return;
+        }
+
+        var priority = getPriority(c.priority);
+
+        var color =
+            priority === "critical" ? "#d93649" :
+            priority === "high" ? "#e59b32" :
+            priority === "medium" ? "#328ec1" :
+            priority === "low" ? "#20a27a" :
+            "#8493a2";
+
+        var marker = L.circleMarker([lat,lng], {
+
+            radius: 8,
+            color: color,
+            fillColor: color,
+            fillOpacity: .85,
+            weight: 2
+
+        }).addTo(map);
+
+        var popup = document.createElement("div");
+
+        [
+            "Complaint: " + c.number,
+            "Category: " + c.issueLabel,
+            "Department: " + c.department,
+            "Ward: " + c.ward,
+            "Priority: " + c.priorityLabel,
+            "Status: " + c.statusLabel,
+            "Location: " + c.location
+        ].forEach(function(line) {
+
+            var item = document.createElement("div");
+            item.textContent = line;
+            popup.appendChild(item);
+
+        });
+
+        marker.bindPopup(popup);
+
+        points.push([lat,lng]);
+
+    });
+
+    if (points.length) {
+
+        map.fitBounds(points, {
+            padding: [35,35],
+            maxZoom: 13
+        });
+
+    } else {
+
+        var message = L.control({position:"topright"});
+
+        message.onAdd = function() {
+
+            var div = L.DomUtil.create("div");
+
+            div.style.cssText =
+                "background:white;padding:10px;border-radius:7px;" +
+                "font-size:12px;color:#526578;";
+
+            div.textContent =
+                "No complaints with valid GPS coordinates.";
+
+            return div;
+
+        };
+
+        message.addTo(map);
+
+    }
+
+    setTimeout(function() {
+        map.invalidateSize();
+    },300);
+
+}
+
+/* INITIALIZE DASHBOARD */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    readComplaintData();
+
+    calculateKPIs();
+
+    populateFilters();
+
+    buildUrgentComplaints();
+
+    drawPriorityChart();
+
+    drawDepartmentChart();
+
+    drawCategoryChart();
+
+    initializeMap();
+
+});
+
+</script>
+
+</body>
+</html>
+</j:jelly>
+]]></html>
+        <name>Risk n  Analytics</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 14:40:32</sys_created_on>
+        <sys_id>a3a7eec4ed8193107f440fd56a4c98fb</sys_id>
+        <sys_mod_count>47</sys_mod_count>
+        <sys_name>Risk n  Analytics</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_a3a7eec4ed8193107f440fd56a4c98fb</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 04:49:44</sys_updated_on>
+    </sys_ui_page>
+</record_update>

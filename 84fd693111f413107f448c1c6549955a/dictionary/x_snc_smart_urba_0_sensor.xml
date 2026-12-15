@@ -28,6 +28,7 @@
                 <element inactive_on_update="false" label="Inactive" sequence="1" value="inactive"/>
             </choice>
         </element>
+        <element label="Threshold" max_length="40" name="threshold" type="integer"/>
         <element label="Location" max_length="40" name="location" type="string"/>
         <element label="Sensor Name" max_length="40" name="sensor_name" type="string"/>
         <element label="Last Reading Time" max_length="40" name="last_reading_time" type="glide_date_time"/>

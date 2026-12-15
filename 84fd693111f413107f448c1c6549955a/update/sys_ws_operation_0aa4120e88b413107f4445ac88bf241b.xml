@@ -83,7 +83,7 @@
     );
 
     sensorRecord.addQuery(
-        'sensor_name',
+        'sensor_id',
         body.sensor_id
     );
 
@@ -249,7 +249,7 @@
     );
 
     // =====================================
-    // DUPLICATE INCIDENT PREVENTION
+    // DUPLICATE INCIDENT PREVENTION - UPDATED
     // =====================================
 
     var incidentId = "";
@@ -261,6 +261,16 @@
         var shortDescription =
             'Sensor Alert - ' + body.sensor_id;
 
+        var incidentDescription =
+            'Automatic Sensor Alert\n' +
+            'Sensor ID: ' + body.sensor_id + '\n' +
+            'Sensor Type: ' + body.sensor_type + '\n' +
+            'Reading: ' + reading + '\n' +
+            'Threshold: ' + threshold + '\n' +
+            'Comparison: ' + comparison + '\n' +
+            'Sensor Event ID: ' + recordId;
+
+        // Search existing active incident
         var existingIncident = new GlideRecord('incident');
 
         existingIncident.addQuery('active', true);
@@ -270,18 +280,37 @@
             shortDescription
         );
 
+        // Get latest matching active incident
+        existingIncident.orderByDesc('sys_created_on');
+        existingIncident.setLimit(1);
         existingIncident.query();
 
         if (existingIncident.next()) {
 
+            // Reuse existing incident
             incidentId = existingIncident.getUniqueValue();
             incidentReused = true;
 
+            // Update with latest sensor information
+            existingIncident.setValue(
+                'description',
+                incidentDescription
+            );
+
+            existingIncident.update();
+
+            gs.info(
+                'SUCM: Existing Incident Reused: ' +
+                incidentId
+            );
+
         } else {
 
+            // Create new incident if no active incident exists
             var caller = new GlideRecord('sys_user');
 
             caller.addQuery('user_name', 'admin');
+            caller.setLimit(1);
             caller.query();
 
             if (caller.next()) {
@@ -302,13 +331,7 @@
 
                 incident.setValue(
                     'description',
-                    'Automatic Sensor Alert\n' +
-                    'Sensor ID: ' + body.sensor_id + '\n' +
-                    'Sensor Type: ' + body.sensor_type + '\n' +
-                    'Reading: ' + reading + '\n' +
-                    'Threshold: ' + threshold + '\n' +
-                    'Comparison: ' + comparison + '\n' +
-                    'Sensor Event ID: ' + recordId
+                    incidentDescription
                 );
 
                 incident.setValue('impact', '2');
@@ -321,6 +344,11 @@
 
                     incidentId = newIncidentId;
                     incidentCreated = true;
+
+                    gs.info(
+                        'SUCM: New Incident Created: ' +
+                        incidentId
+                    );
                 }
             }
         }
@@ -432,14 +460,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-28 08:44:19</sys_created_on>
         <sys_id>0aa4120e88b413107f4445ac88bf241b</sys_id>
-        <sys_mod_count>17</sys_mod_count>
+        <sys_mod_count>19</sys_mod_count>
         <sys_name>Receive Sensor Data</sys_name>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_ws_operation_0aa4120e88b413107f4445ac88bf241b</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-02 05:35:57</sys_updated_on>
+        <sys_updated_on>2026-12-10 06:46:14</sys_updated_on>
         <web_service_definition display_value="SUCM IoT Sensor API">bf5fcece887413107f4445ac88bf24a4</web_service_definition>
         <web_service_version/>
     </sys_ws_operation>

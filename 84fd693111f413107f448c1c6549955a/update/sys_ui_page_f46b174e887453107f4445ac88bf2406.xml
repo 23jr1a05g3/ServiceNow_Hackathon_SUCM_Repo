@@ -1,668 +1,833 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
     <sys_ui_page action="INSERT_OR_UPDATE">
         <category>general</category>
-        <client_script/>
+        <client_script><![CDATA[function sucmClearInputs() {
+    var ids = ['citizenEmail', 'citizenPassword', 'fullName', 'newEmail', 'mobile', 'newPassword', 'adminUsername', 'adminPassword'];
+    for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) {
+            el.value = '';
+        }
+    }
+}
+
+function sucmShow(name) {
+    var names = ['citizen', 'register', 'admin'];
+    for (var i = 0; i < names.length; i++) {
+        var on = names[i] === name;
+        document.getElementById('panel_' + names[i]).className = on ? 'panel active' : 'panel';
+        document.getElementById('tab_' + names[i]).className = on ? 'active' : '';
+    }
+    sucmClearInputs();
+    document.getElementById('statusMessage').textContent = '';
+}
+
+function sucmToggle(id, button) {
+    var field = document.getElementById(id);
+    var hidden = field.type === 'password';
+    field.type = hidden ? 'text' : 'password';
+    button.textContent = hidden ? 'Hide' : 'Show';
+}
+
+function sucmSubmit(action) {
+    document.getElementById('statusMessage').textContent = action + ' is not connected yet.';
+    return false;
+}
+
+addLoadEvent(function() {
+    sucmClearInputs();
+    setTimeout(sucmClearInputs, 150);
+});]]></client_script>
         <description>Citizen-facing portal for municipal services</description>
         <direct>false</direct>
-        <endpoint>x_snc_smart_urba_0_Citizen Portal.do</endpoint>
-        <html><![CDATA[<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+        <endpoint>x_snc_smart_urba_0_SUCM_Login.do</endpoint>
+        <html><![CDATA[<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+
+<g:evaluate var="jvar_logged_in" jelly="true">
+    gs.isLoggedIn() ? "true" : "false";
+</g:evaluate>
+
 <html>
 <head>
-<title>SUCM - Citizen Portal</title>
-
+<title>SUCM Portal</title>
 <style>
+
 * {
     box-sizing: border-box;
 }
 
-body {
+html, body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #FAF9F6;
-    //color: #24364b;
+    min-height: 100%;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eff8f5;
+    color: #183b43;
 }
 
-.login-page {
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 95% 12%, rgba(105, 218, 195, .24) 0, transparent 19%),
+        radial-gradient(circle at 2% 65%, rgba(101, 205, 190, .22) 0, transparent 17%),
+        linear-gradient(135deg, #f4faf7, #eaf5f2 55%, #f5faf8);
+    overflow-x: hidden;
+}
+
+/* MAIN PAGE */
+
+.sucm-shell {
     min-height: 100vh;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 10px;
-    //background: linear-gradient(135deg,#092b49,#087e8b);
-	background: #F5F3ED;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 110px;
 }
 
-.login-card {
+/* TOP BRANDING */
+
+.sucm-hero {
     width: 100%;
-    max-width: 800px;
-    min-height: 0;
-    //background: white;
+    min-height: 105px;
+    padding: 24px 5%;
+    background: transparent;
+    color: #102b46;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    padding: 0;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 15px 40px rgba(0,0,0,.2);
-}
-
-.login-brand-panel {
-    background: linear-gradient(145deg, #102f4c, #087e8b);
-    color: white;
-    padding: 55px 42px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-}
-
-.brand-icon {
-    width: 90px;
-    height: 90px;
-    border-radius: 20px;
-    background: rgba(255,255,255,.15);
-    color: white;
-    display: flex;
+    grid-template-rows: auto auto;
+    align-content: center;
     align-items: center;
-    justify-content: center;
-    font-size: 42px;
-    margin-bottom: 28px;
-    border: 1px solid rgba(255,255,255,.3);
+    position: relative;
+    z-index: 2;
 }
 
-.login-brand-panel h1 {
-    font-size: 32px;
-    margin: 0 0 12px;
-    letter-spacing: 1px;
-}
-
-.login-brand-panel h2 {
-    font-size: 19px;
-    line-height: 1.5;
-    margin: 0 0 20px;
-    color: #b9eeee;
-}
-
-.login-brand-panel p {
-    font-size: 14px;
-    line-height: 1.9;
-    color: #e1f4f4;
-    max-width: 350px;
-}
-
-.login-form-panel {
-    padding: 55px 45px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.login-form-panel h2 {
-    color: #102f4c;
+.sucm-hero h1 {
+    grid-column: 1;
+    grid-row: 1;
     font-size: 27px;
-    margin: 0 0 10px;
-}
-
-.login-subtitle {
-    color: #718096;
-    font-size: 13px;
-    margin-bottom: 30px;
-}
-.field {
-    margin-bottom: 18px;
-}
-
-.field label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 8px;
-}
-
-.field input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #d5dee8;
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-.field input:focus {
-    outline: none;
-    border-color: #087e8b;
-}
-
-.primary-btn {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 8px;
-    background: #087e8b;
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.primary-btn:hover {
-    background: #066671;
-}
-
-.demo-info {
-    margin-top: 20px;
-    padding: 13px;
-    border-radius: 8px;
-    background: #edf7f8;
-    color: #31566b;
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-.message {
-    display: none;
-    margin-top: 14px;
-    padding: 11px;
-    border-radius: 7px;
-    font-size: 13px;
-    background: #fff0f0;
-    color: #b42318;
-}
-
-.portal {
-    display: none;
-    min-height: 100vh;
-}
-
-.topbar {
-    height: 50px;
-    background: #102b46;
-    color: white;
-    padding: 0 35px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.topbar h2 {
+    font-weight: 800;
+    letter-spacing: 4px;
     margin: 0;
+    color: #173b43;
+}
+
+.sucm-hero h1::before {
+    content: "▣";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-right: 13px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #078eae, #18b7bd);
+    color: white;
+    font-size: 23px;
+    vertical-align: middle;
+    letter-spacing: 0;
+}
+
+.sucm-hero h2 {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    justify-self: end;
+    text-align: right;
     font-size: 21px;
-}
-
-.topbar span {
-    color: #42d6bd;
-}
-
-.logout-btn {
-    background: #087e8b;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    padding: 10px 17px;
-    cursor: pointer;
-}
-
-.portal-content {
-    max-width: 1250px;
-    margin: auto;
-    padding: 35px;
-}
-
-.welcome {
-    background: linear-gradient(120deg,#0c4966,#087e8b);
-    color: white;
-    padding: 32px;
-    border-radius: 14px;
-    margin-bottom: 28px;
-}
-
-.welcome h1 {
-    margin: 0 0 10px;
-    font-size: 27px;
-}
-
-.welcome p {
+    font-weight: 750;
+    color: #17618a;
     margin: 0;
-    color: #d7f1f1;
-    line-height: 1.6;
 }
 
-.section-title {
-    font-size: 20px;
-    margin: 28px 0 18px;
+.sucm-forgot {
+    display: block;
+    text-align: right;
+    margin: -5px 2px 16px;
+    color: #078b91;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-.service-grid {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 18px;
+.sucm-forgot:hover {
+    color: #087fdb;
+    text-decoration: underline;
 }
 
-.service-card {
-    background: white;
-    padding: 23px;
+.sucm-hero .sub {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 3px 0 0 59px;
+    color: #71878a;
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+
+/* BOTTOM FEATURE STRIP */
+
+.sucm-point {
+    position: fixed;
+    z-index: 3;
+    bottom: 20px;
+    width: 29%;
+    min-height: 66px;
+    padding: 13px 16px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, .75);
+    border: 1px solid rgba(255,255,255,.9);
     border-radius: 12px;
-    border: 1px solid #e1e8ef;
-    box-shadow: 0 4px 14px rgba(0,0,0,.04);
+    box-shadow: 0 5px 20px rgba(35, 90, 90, .07);
+    backdrop-filter: blur(12px);
 }
 
-.service-icon {
-    font-size: 28px;
-    margin-bottom: 12px;
+.sucm-point:nth-of-type(1) {
+    left: 5%;
 }
 
-.service-card h3 {
-    margin: 0 0 9px;
-    color: #183c56;
+.sucm-point:nth-of-type(2) {
+    left: 35.5%;
 }
 
-.service-card p {
-    color: #718096;
+.sucm-point:nth-of-type(3) {
+    right: 5%;
+}
+
+.sucm-point .dot {
+    min-width: 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e5f5f3;
+    color: #078b91;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 11px;
+    font-weight: bold;
+}
+
+.sucm-point b {
+    display: block;
+    color: #24464c;
     font-size: 13px;
-    line-height: 1.6;
-    min-height: 40px;
+    margin-bottom: 4px;
 }
 
-.card-btn {
-    border: none;
-    border-radius: 7px;
-    background: #087e8b;
-    color: white;
-    padding: 10px 15px;
-    cursor: pointer;
+.sucm-point span {
+    display: block;
+    color: #718487;
+    font-size: 11px;
+    line-height: 1.4;
 }
 
-.quick-grid {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 18px;
-    margin-top: 20px;
+/* CENTER LOGIN AREA */
+
+.sucm-panel {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 20px 35px;
+    background: transparent;
+    position: relative;
 }
 
-.quick-card {
-    background: white;
-    border: 1px solid #e1e8ef;
-    padding: 20px;
-    border-radius: 10px;
-    cursor: pointer;
+/* LOGIN CARD */
+
+.sucm-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 30px 34px;
+    background: rgba(255, 255, 255, .83);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 22px;
+    box-shadow: 0 12px 45px rgba(39, 91, 85, .12);
+    backdrop-filter: blur(15px);
 }
 
-.quick-card h3 {
-    margin-top: 0;
-    color: #183c56;
-}
-
-.quick-card p {
-    color: #718096;
-    font-size: 13px;
-}
-
-.portal-section {
-    display: none;
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    margin-top: 25px;
-}
-
-.portal-section h2 {
-    margin-top: 0;
-    color: #183c56;
-}
-
-.portal-section p {
-    color: #718096;
-    line-height: 1.7;
-}
-
-.back-btn {
-    margin-top: 15px;
-    padding: 10px 15px;
-    border: 1px solid #087e8b;
-    border-radius: 7px;
-    color: #087e8b;
-    background: white;
-    cursor: pointer;
-}
-
-.footer {
+.sucm-card h1 {
+    color: #152d34;
+    font-size: 25px;
+    font-weight: 700;
     text-align: center;
-    padding: 25px;
-    color: #8391a1;
+    margin: 0 0 10px;
+}
+
+.sucm-card p.lead {
+    color: #829194;
+    font-size: 13px;
+    text-align: center;
+    margin: 0 0 25px;
+}
+
+/* SIGN IN / CREATE ACCOUNT TABS */
+
+.sucm-tabs {
+    display: flex;
+    background: #eaf1f0;
+    border-radius: 12px;
+    padding: 5px;
+    margin-bottom: 24px;
+    gap: 4px;
+}
+
+.sucm-tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: #526b6c;
+    font-size: 13px;
+    font-weight: 650;
+    transition: all .2s ease;
+}
+
+.sucm-tab:hover {
+    color: #087e8b;
+}
+
+.sucm-tab.active {
+    background: #fff;
+    color: #087e8b;
+    box-shadow: 0 2px 9px rgba(0,0,0,.08);
+}
+
+/* SESSION MESSAGE */
+
+.sucm-session {
+    display: none;
+    background: #e9f4f3;
+    color: #31565b;
+    padding: 12px 14px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.sucm-session a {
+    color: #087e8b;
+    font-weight: bold;
+    margin-left: 10px;
+    text-decoration: none;
+}
+
+/* FORM FIELDS */
+
+.sucm-field {
+    margin-bottom: 17px;
+}
+
+.sucm-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #314c50;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sucm-field input {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #dce8e5;
+    border-radius: 10px;
+    background: #f8fbfa;
+    color: #263e42;
+    font-size: 14px;
+    transition: all .2s ease;
+}
+
+.sucm-field input::placeholder {
+    color: #a3b1b0;
+}
+
+.sucm-field input:focus {
+    outline: none;
+    background: #fff;
+    border-color: #13a5a5;
+    box-shadow: 0 0 0 3px rgba(19,165,165,.09);
+}
+
+/* PASSWORD SHOW/HIDE */
+
+.sucm-pw {
+    position: relative;
+}
+
+.sucm-pw input {
+    padding-right: 65px;
+}
+
+.sucm-pw input::-ms-reveal {
+    display: none;
+}
+
+.sucm-eye {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #078b91;
+    font-weight: 650;
+    cursor: pointer;
     font-size: 12px;
 }
 
-@media(max-width:750px) {
-    .service-grid,
-    .quick-grid {
+/* PRIMARY BUTTON */
+
+.sucm-primary {
+    width: 100%;
+    padding: 15px;
+    margin-top: 3px;
+    background: linear-gradient(105deg, #087fdb, #079b83);
+    color: #fff;
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    box-shadow: 0 5px 13px rgba(8, 139, 153, .16);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.sucm-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(8, 139, 153, .23);
+}
+
+.sucm-primary:disabled {
+    opacity: .6;
+    cursor: default;
+    transform: none;
+}
+
+/* STATUS MESSAGES */
+
+.sucm-msg {
+    display: none;
+    padding: 11px 13px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sucm-msg.err {
+    background: #fff0ed;
+    color: #b3261e;
+    border: 1px solid #f8d5cf;
+}
+
+.sucm-msg.ok {
+    background: #e9f7ed;
+    color: #237642;
+    border: 1px solid #d0ebd8;
+}
+
+/* HIDDEN PANEL - KEEP THIS FOR showTab() */
+
+.sucm-hidden {
+    display: none;
+}
+
+/* LOGOUT */
+
+.sucm-logout {
+    display: none;
+    margin-bottom: 18px;
+    color: #087E8B;
+    font-weight: bold;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .sucm-shell {
+        padding-bottom: 20px;
+    }
+
+    .sucm-hero {
+        padding: 20px;
+    }
+
+    .sucm-hero h2 {
+        font-size: 16px;
+    }
+
+    .sucm-point {
+        position: relative;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto;
+        width: 90%;
+        margin: 7px auto;
+    }
+
+    .sucm-panel {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 520px) {
+    .sucm-hero {
         grid-template-columns: 1fr;
+        gap: 10px;
     }
 
-    .portal-content {
-        padding: 18px;
+    .sucm-hero h2 {
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: start;
+        text-align: left;
+        font-size: 15px;
     }
 
-    .topbar {
-        padding: 0 15px;
+    .sucm-hero .sub {
+        grid-row: 2;
+        margin-left: 59px;
     }
-	.login-card {
-    grid-template-columns: 1fr;
-    max-width: 480px;
-}
 
-.login-brand-panel {
-    padding: 35px 28px;
-}
-
-.login-brand-panel h1 {
-    font-size: 27px;
-}
-
-.login-form-panel {
-    padding: 35px 28px;
-}
+    .sucm-card {
+        padding: 25px 20px;
+    }
 }
 </style>
 </head>
 
 <body>
+<div class="sucm-shell">
 
-<!-- DEMO LOGIN -->
+    <div class="sucm-hero">
+        <h1>SUCM</h1>
+        <h2>One portal for every city service.</h2>
+        <p class="sub">Smart Urban Corporation Management</p>
 
-
-<div class="login-page" id="loginPage">
-
-    <div class="login-card">
-
-        <!-- LEFT BRAND PANEL -->
-
-        <div class="login-brand-panel">
-
-            <div class="brand-icon">⌂</div>
-
-            <h1>SUCM</h1>
-
-            <h2>Smart Urban Corporation Management</h2>
-
-            <p>
-                Welcome to the SUCM Citizen Portal.
-                Your digital platform for accessing municipal
-                services, reporting civic issues and tracking
-                complaints with ease.
-            </p>
-
-        </div>
-
-        <!-- RIGHT LOGIN PANEL -->
-
-        <div class="login-form-panel">
-
-            <h2>Citizen Login</h2>
-
-            <p class="login-subtitle">
-                Sign in to access your municipal services.
-            </p>
-
-            <form onsubmit="return demoLogin(event)">
-
-                <div class="field">
-                    <label>Email Address</label>
-                    <input type="email"
-                           id="loginEmail"
-                           placeholder="Enter your email"
-                           required="required"/>
-                </div>
-
-                <div class="field">
-                    <label>Password</label>
-                    <input type="password"
-                           id="loginPassword"
-                           placeholder="Enter your password"
-                           required="required"/>
-                </div>
-
-                <button type="submit" class="primary-btn">
-                    Login to Citizen Portal
-                </button>
-
-            </form>
-
-            <div class="message" id="loginMessage">
-                Invalid email or password. Please try again.
-            </div>
-
-            <div style="text-align:center; margin-top:25px; font-size:14px;">
-                New to SUCM?
-                <a href="/x_snc_smart_urba_0_Citizen%20Registration.do"
-                   style="color:#087e8b; font-weight:bold; text-decoration:none;">
-                    Register Here
-                </a>
-            </div>
-
-        </div>
-
+        <div class="sucm-point"><div class="dot">1</div>
+            <div><b>Report civic issues</b><span>Potholes, streetlights, drainage and more, pinned to a map.</span></div></div>
+        <div class="sucm-point"><div class="dot">2</div>
+            <div><b>Track in real time</b><span>Follow your complaint from assignment to repair.</span></div></div>
+        <div class="sucm-point"><div class="dot">3</div>
+            <div><b>Faster resolution</b><span>Work orders go straight to the nearest field crew.</span></div></div>
     </div>
 
+    <div class="sucm-panel">
+        <div class="sucm-card">
+
+            <div class="sucm-tabs">
+                <div class="sucm-tab active" id="tabLogin" onclick="showTab('login')">Sign In</div>
+                <div class="sucm-tab" id="tabReg" onclick="showTab('register')">Create Account</div>
+            </div>
+
+            <div id="sucmMsg" class="sucm-msg"></div>
+			<div id="sucmSession" class="sucm-session">
+    You are already signed in.
+    <a href="/x_snc_smart_urba_0_SUCM_Role_Router.do">Continue</a>
+    <a href="/logout.do">Sign out</a>
 </div>
 
-<!-- CITIZEN DASHBOARD -->
-<div class="portal" id="portalPage">
+            <!-- SIGN IN -->
+            <div id="loginPane">
+                <h1>Welcome back</h1>
+                <p class="lead">Sign in with your SUCM credentials.</p>
 
-    <header class="topbar">
-        <h2>SUCM <span>| CITIZEN PORTAL</span></h2>
-        <button class="logout-btn" type="button"
-                onclick="demoLogout()">Logout</button>
-    </header>
+                <form id="sucmLoginForm" method="post" action="/login.do">
+                    <div class="sucm-field">
+                        <label for="sucm_username">Username</label>
+                        <input type="text" id="sucm_username" name="user_name"
+                               placeholder="Enter username" autocomplete="username" required="required"/>
+                    </div>
+                    <div class="sucm-field">
+    <label for="sucm_password">Password</label>
+    <div class="sucm-pw">
+        <input type="password" id="sucm_password" name="user_password"
+               placeholder="Enter password" autocomplete="current-password" required="required"/>
+        <button type="button" class="sucm-eye" onclick="togglePw('sucm_password', this)">Show</button>
+    </div>
+</div>
+                    <input type="hidden" name="sys_action" value="sysverb_login"/>
+                    <input type="hidden" name="sysparm_goto_url" value="/x_snc_smart_urba_0_SUCM_Role_Router.do"/>
+                    
 
-    <main class="portal-content">
+<a href="/login.do?sysparm_view=forgot_password"
+   class="sucm-forgot">
+    Forgot Password?
+</a>
 
-        <div class="welcome">
-            <h1>Welcome, <span id="citizenDisplay">Citizen</span>!</h1>
-            <p>
-                Welcome to Smart Urban Corporation Management.
-                Register municipal complaints, report infrastructure
-                problems and track your service requests.
-            </p>
-        </div>
+<button type="submit" class="sucm-primary">SIGN IN</button>
 
-        <h2 class="section-title">Municipal Services</h2>
-
-        <div class="service-grid">
-
-            <div class="service-card">
-                <div class="service-icon">]]>💧<![CDATA[</div>
-                <h3>Water Services</h3>
-                <p>Report water leakage, supply interruptions
-                   and drainage-related problems.</p>
-                <button class="card-btn" type="button"
-                       onclick="RegisterComplaint()">
-                    Register Complaint
-                </button>
+                </form>
             </div>
 
-            <div class="service-card">
-                <div class="service-icon">⚡</div>
-                <h3>Power Services</h3>
-                <p>Report streetlight failures, power interruptions
-                   and electrical issues.</p>
-                <button class="card-btn" type="button"
-                        onclick="RegisterComplaint()">
-                    Register Complaint
-                </button>
-            </div>
+            <!-- REGISTER -->
+                       <!-- REGISTER -->
+            <div id="registerPane" class="sucm-hidden">
+                <h1>Create account</h1>
+                <p class="lead">Register as a citizen to report and track issues.</p>
 
-            <div class="service-card">
-                <div class="service-icon">]]>🛣<![CDATA[</div>
-                <h3>Road Services</h3>
-                <p>Report potholes, damaged roads and
-                   other road infrastructure problems.</p>
-                <button class="card-btn" type="button"
-                        onclick="RegisterComplaint()">
-                    Register Complaint
-                </button>
-            </div>
-
-        </div>
-
-        <h2 class="section-title">Citizen Services</h2>
-
-        <div class="quick-grid">
-
-            <div class="quick-card"
-                 onclick="RegisterComplaint()">
-                <h3>＋ Register Complaint</h3>
-                <p>Submit a new municipal complaint.</p>
-            </div>
-
-            <div class="quick-card"
-                onclick="openTrackingPage()">
-                <h3>⌕ Track Complaint</h3>
-                <p>Check the progress of your complaint.</p>
-            </div>
-
-            <div class="quick-card"
-             onclick="openComplaintPage()">
-                <h3>▤ My Complaints</h3>
-                <p>View your submitted complaints.</p>
-            </div>
-
-        </div>
-
-        <div class="portal-section" id="register">
-            <h2>Register a Complaint</h2>
-            <p>
-                The complaint registration form will be implemented
-                in Phase 2 with Water, Power and Roads categories,
-                photo attachment and ServiceNow database integration.
-            </p>
-            <button class="back-btn" type="button"
-                    onclick="showSection('home')">Back to Dashboard</button>
-        </div>
-
-        <div class="portal-section" id="track">
-            <h2>Track Your Complaint</h2>
-            <p>
-                The complaint tracking facility will be connected
-                to actual Complaint records in the next phase.
-            </p>
-            <button class="back-btn" type="button"
-                    onclick="showSection('home')">Back to Dashboard</button>
-        </div>
-
-        <div class="portal-section" id="mycomplaints">
-            <h2>My Complaints</h2>
-            <p>
-                Your submitted complaints will appear here after
-                citizen-specific database integration.
-            </p>
-            <button class="back-btn" type="button"
-                    onclick="showSection('home')">Back to Dashboard</button>
-        </div>
-
-        <div class="footer">
-            Smart Urban Corporation Management
-            | Citizen Service Portal
-        </div>
-
-    </main>
-
+                <div class="sucm-field"><label for="reg_name">Full name</label>
+                    <input type="text" id="reg_name" placeholder="Your full name"/></div>
+                <div class="sucm-field"><label for="reg_email">Email</label>
+                    
+<input type="text" id="reg_email"
+       placeholder="you@example.com"
+       oninput="document.getElementById('reg_username').value=this.value.toLowerCase();"/>
+</div>
+                <div class="sucm-field"><label for="reg_phone">Phone</label>
+                    <input type="text" id="reg_phone" placeholder="Mobile number"/></div>
+                
+<div class="sucm-field">
+    <label for="reg_username">Username (same as email)</label>
+    <input type="text" id="reg_username"
+           placeholder="Automatically filled from email"
+           readonly="readonly"/>
 </div>
 
 
+                <div class="sucm-field">
+                    <label for="reg_password">Password</label>
+                    <div class="sucm-pw">
+                        <input type="password" id="reg_password" placeholder="Minimum 8 characters"/>
+                        <button type="button" class="sucm-eye" onclick="togglePw('reg_password', this)">Show</button>
+                    </div>
+                </div>
+
+                <div class="sucm-field">
+                    <label for="reg_confirm">Confirm password</label>
+                    <div class="sucm-pw">
+                        <input type="password" id="reg_confirm" placeholder="Re-enter password"/>
+                        <button type="button" class="sucm-eye" onclick="togglePw('reg_confirm', this)">Show</button>
+                    </div>
+                </div>
+
+                <button type="button" id="regBtn" class="sucm-primary" onclick="registerCitizen()">CREATE ACCOUNT</button>
+
+<p style="font-size:12px;color:#718487;line-height:1.5;margin:0 0 17px;">
+    Your account will be activated by the SUCM administrator.
+    You can sign in after your password has been set.
+</p>
+
+            </div>
+
+        </div>
+    </div>
+</div>
 <script>
+var SUCM_LOGGED_IN = ${jvar_logged_in};
+var SUCM_ROUTER = "/x_snc_smart_urba_0_SUCM_Role_Router.do";
+var AMP = String.fromCharCode(38);
+var hasError = window.location.search.indexOf("error=1") !== -1;
 
-function demoLogin(event) {
+function showMsg(text, type) {
+    var m = document.getElementById("sucmMsg");
+    m.className = "sucm-msg " + type;
+    m.textContent = text;
+    m.style.display = "block";
+}
 
-    event.preventDefault();
+function showTab(which) {
+    var isLogin = (which === "login");
+    document.getElementById("loginPane").className = isLogin ? "" : "sucm-hidden";
+    document.getElementById("registerPane").className = isLogin ? "sucm-hidden" : "";
+    document.getElementById("tabLogin").className = isLogin ? "sucm-tab active" : "sucm-tab";
+    document.getElementById("tabReg").className = isLogin ? "sucm-tab" : "sucm-tab active";
+    document.getElementById("sucmMsg").style.display = "none";
+}
 
-    var email = document.getElementById('loginEmail').value;
-    var password = document.getElementById('loginPassword').value;
-
-    var message = document.getElementById('loginMessage');
-
-    if (email === 'citizen@demo.com') {
-
-        if (password === 'SUCM@123') {
-
-            document.getElementById('loginPage').style.display = 'none';
-            document.getElementById('portalPage').style.display = 'block';
-
-            document.getElementById('citizenDisplay').innerText = 'Demo Citizen';
-
-            message.style.display = 'none';
-
-            return false;
-        }
+function togglePw(id, btn) {
+    var f = document.getElementById(id);
+    if (f.type === "password") {
+        f.type = "text";
+        btn.textContent = "Hide";
+    } else {
+        f.type = "password";
+        btn.textContent = "Show";
     }
-
-    message.style.display = 'block';
-
-    return false;
 }
 
-
-function demoLogout() {
-
-    document.getElementById('portalPage').style.display = 'none';
-    document.getElementById('loginPage').style.display = 'flex';
-
-    document.getElementById('loginEmail').value = '';
-    document.getElementById('loginPassword').value = '';
-
+function val(id) {
+    return document.getElementById(id).value.replace(/^\s+|\s+$/g, "");
 }
 
+function registerCitizen() {
+    var name = val("reg_name");
+    var email = val("reg_email").toLowerCase();
+    var phone = val("reg_phone");
 
-function showSection(sectionName) {
-
-    document.querySelectorAll('.portal-section').forEach(function(section) {
-        section.style.display = 'none';
-    });
-
-    if (sectionName === 'home') {
+    if (!name || !email) {
+        showMsg("Please enter your full name and email.", "err");
         return;
     }
 
-    var selected = document.getElementById(sectionName);
-
-    if (selected) {
-        selected.style.display = 'block';
-        selected.scrollIntoView({behavior:'smooth'});
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        showMsg("Enter a valid email address.", "err");
+        return;
     }
 
-}
-function RegisterComplaint() {
-    window.location.href =
-        "/x_snc_smart_urba_0_Register%20a%20Citizen%20Complaint.do";
-}
-function openComplaintPage() {
-    window.location.href =
-        "x_snc_smart_urba_0_%20My%20Complaints.do";
+    var btn = document.getElementById("regBtn");
+    btn.disabled = true;
+    btn.textContent = "SUBMITTING...";
+
+    var ga = new GlideAjax(
+        "x_snc_smart_urba_0.SUCMCitizenRegistrationAjax"
+    );
+
+    ga.addParam("sysparm_name", "registerCitizen");
+    ga.addParam("sysparm_full_name", name);
+    ga.addParam("sysparm_email", email);
+    ga.addParam("sysparm_phone", phone);
+
+    ga.getXMLAnswer(function(answer) {
+        btn.disabled = false;
+        btn.textContent = "CREATE ACCOUNT";
+
+        var result;
+
+        try {
+            result = JSON.parse(answer);
+        } catch (e) {
+            showMsg("Unexpected server response. Check the Script Include configuration.", "err");
+            return;
+        }
+
+        if (result.success) {
+            showMsg(result.message, "ok");
+
+            document.getElementById("reg_name").value = "";
+            document.getElementById("reg_email").value = "";
+            document.getElementById("reg_phone").value = "";
+            document.getElementById("reg_username").value = "";
+        } else {
+            showMsg(result.message || "Registration failed.", "err");
+        }
+    });
 }
 
-function openTrackingPage() {
-    window.location.href =
-        "/x_snc_smart_urba_0_Tracking%20Complaint.do";
+// function registerCitizen() {
+//     var name = val("reg_name");
+//     var email = val("reg_email");
+//     var phone = val("reg_phone");
+//     var username = val("reg_username");
+//     var pwd = document.getElementById("reg_password").value;
+//     var confirmPwd = document.getElementById("reg_confirm").value;
+
+//     if (name === "" || email === "" || username === "" || pwd === "") {
+//         showMsg("Please fill in name, email, username and password.", "err");
+//         return;
+//     }
+//     if (email.indexOf("@") === -1) {
+//         showMsg("Enter a valid email address.", "err");
+//         return;
+//     }
+//     if (Math.min(pwd.length, 8) !== 8) {
+//         showMsg("Password must be at least 8 characters.", "err");
+//         return;
+//     }
+//     if (pwd !== confirmPwd) {
+//         showMsg("Passwords do not match.", "err");
+//         return;
+//     }
+
+//     var btn = document.getElementById("regBtn");
+//     btn.disabled = true;
+//     btn.textContent = "CREATING...";
+
+//     var parts = [
+//         "sysparm_processor=SUCMCitizenRegistrationAjax",
+//         "sysparm_scope=x_snc_smart_urba_0",
+//         "sysparm_name=registerCitizen",
+//         "sysparm_full_name=" + encodeURIComponent(name),
+//         "sysparm_email=" + encodeURIComponent(email),
+//         "sysparm_phone=" + encodeURIComponent(phone),
+//         "sysparm_username=" + encodeURIComponent(username),
+//         "sysparm_password=" + encodeURIComponent(pwd)
+//     ];
+
+//     fetch("/xmlhttp.do", {
+//         method: "POST",
+//         headers: { "Content-Type": "application/x-www-form-urlencoded" },
+//         body: parts.join(AMP),
+//         credentials: "same-origin"
+//     })
+//     .then(function(r) { return r.text(); })
+//     .then(function(text) {
+//         btn.disabled = false;
+//         btn.textContent = "CREATE ACCOUNT";
+//         console.log("Registration response:", text);
+//         var xml = new DOMParser().parseFromString(text, "text/xml");
+//         var node = xml.getElementsByTagName("xml")[0];
+//         var answer = node ? node.getAttribute("answer") : null;
+//         var res;
+//         try { res = JSON.parse(answer); }
+//         catch (e) { res = { success: false, message: "Unexpected server response. See browser console." }; }
+//         if (res.success) {
+//             showTab("login");
+//             document.getElementById("sucm_username").value = username;
+//             showMsg("Account created. Please sign in.", "ok");
+//         } else {
+//             showMsg(res.message ? res.message : "Registration failed.", "err");
+//         }
+//     })
+//     .catch(function(err) {
+//         btn.disabled = false;
+//         btn.textContent = "CREATE ACCOUNT";
+//         showMsg("Could not reach the server: " + err, "err");
+//     });
+// }
+
+function safeGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function safeSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+function autoRoute() {
+    var now = new Date().getTime();
+    var count = parseInt(safeGet("sucm_redir_n") || "0", 10);
+    var last = parseInt(safeGet("sucm_redir_t") || "0", 10);
+
+    var longAgo = Math.max(now - last, 10000) === (now - last);
+    if (longAgo) { count = 0; }
+
+    var tooMany = Math.max(count, 2) === count;
+    if (tooMany) {
+        showMsg("Your account is signed in but could not be routed. Check the role and dashboard guard, or sign out and retry.", "err");
+        document.getElementById("sucmLogout").style.display = "block";
+        return;
+    }
+    safeSet("sucm_redir_n", String(count + 1));
+    safeSet("sucm_redir_t", String(now));
+    window.location.replace(SUCM_ROUTER);
 }
-
-
-
+if (SUCM_LOGGED_IN) {
+    document.getElementById("sucmSession").style.display = "block";
+    if (hasError) {
+        showMsg("Your signed-in account has no SUCM role assigned.", "err");
+    }
+} else if (hasError) {
+    showMsg("Invalid credentials, or your account has no SUCM role assigned.", "err");
+}
 </script>
-
 </body>
 </html>
-</j:jelly>
-]]></html>
-        <name>Citizen Portal</name>
+
+</j:jelly>]]></html>
+        <name>SUCM_Login</name>
         <processing_script/>
         <sys_class_name>sys_ui_page</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-28 13:23:26</sys_created_on>
         <sys_id>f46b174e887453107f4445ac88bf2406</sys_id>
-        <sys_mod_count>44</sys_mod_count>
-        <sys_name>Citizen Portal</sys_name>
+        <sys_mod_count>131</sys_mod_count>
+        <sys_name>SUCM_Login</sys_name>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_ui_page_f46b174e887453107f4445ac88bf2406</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-30 16:32:55</sys_updated_on>
+        <sys_updated_on>2026-12-13 15:51:21</sys_updated_on>
     </sys_ui_page>
 </record_update>

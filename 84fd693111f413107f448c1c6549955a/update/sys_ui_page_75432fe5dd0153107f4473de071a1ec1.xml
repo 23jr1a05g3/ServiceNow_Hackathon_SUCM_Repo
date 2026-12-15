@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_Complaint Management.do</endpoint>
+        <html><![CDATA[<j:jelly xmlns:j="jelly:core" xmlns:g="glide" trim="false">
+<html>
+<head>
+<title>SUCM - Track Complaint</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; background: #fff; color: #1f2d3d; }
+.container { max-width: 1200px; margin: 26px auto; padding: 0 22px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse  { 0%,100% { box-shadow: 0 0 0 0 rgba(46,204,113,.6); } 50% { box-shadow: 0 0 0 6px rgba(46,204,113,0); } }
+@keyframes pop    { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+
+/* HERO */
+.hero { background: linear-gradient(135deg, #1c4e9c 0%, #1b78a8 55%, #17a89a 100%); color: #fff; border-radius: 18px; padding: 24px 30px; margin-bottom: 26px; box-shadow: 0 14px 34px rgba(28,78,156,.28); animation: fadeUp .6s ease both; }
+.hero h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; }
+.hero .sub { font-size: 13px; opacity: .92; }
+.live { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 16px; padding: 6px 14px; border-radius: 30px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: rgba(255,255,255,.18); }
+.live i { width: 9px; height: 9px; border-radius: 50%; background: #2ecc71; animation: pulse 1.6s infinite; }
+.stats { display: flex; flex-wrap: wrap; gap: 16px; }
+.stat-box { min-width: 130px; text-align: center; background: rgba(255,255,255,.18); border-radius: 12px; padding: 12px 10px; font-size: 10px; letter-spacing: .8px; text-transform: uppercase; animation: pop .5s ease both; transition: transform .25s, background .25s; }
+.stat-box:hover { transform: translateY(-4px); background: rgba(255,255,255,.28); }
+.stat-box strong { display: block; font-size: 26px; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; }
+.refresh-button { margin-top: 20px; background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 8px 18px; border-radius: 30px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all .25s; }
+.refresh-button:hover { background: rgba(255,255,255,.34); transform: translateY(-2px); }
+
+/* TOOLBAR */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.toolbar input, .toolbar select, .search-row input { padding: 10px 14px; border: 1px solid #d5dde8; border-radius: 10px; font-size: 12px; background: #fff; color: #1f2d3d; outline: none; transition: all .2s; }
+.toolbar input { flex: 1; min-width: 260px; }
+.toolbar select { min-width: 180px; }
+.toolbar input:focus, .toolbar select:focus, .search-row input:focus { border-color: #17a89a; box-shadow: 0 0 0 3px rgba(23,168,154,.2); }
+.search-row { display: flex; gap: 12px; margin-top: 16px; }
+.search-row input { flex: 1; }
+.search-row button, .track-button { background: #17a89a; color: #fff; border: none; padding: 0 20px; border-radius: 30px; cursor: pointer; font-size: 12px; font-weight: 700; transition: all .25s; }
+.search-row button { min-height: 38px; font-size: 12px; }
+.search-row button:hover, .track-button:hover { background: #118a7e; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(23,168,154,.35); }
+.list-message { padding: 6px 4px 14px; color: #6b7a8c; font-size: 12px; }
+
+/* COMPLAINT ROWS */
+.rows-wrap { overflow-x: auto; margin-bottom: 30px; border-radius: 14px; border: 1px solid #e8edf3; box-shadow: 0 4px 14px rgba(20,40,70,.07); }
+.rows-inner { min-width: 900px; }
+.row-head, .cc { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr 1fr .6fr .8fr 1.4fr .9fr .7fr; gap: 10px; align-items: center; padding: 0 16px; }
+.row-head { background: #0f2a43; color: #fff; height: 38px; font-size: 10px !important; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.cc { min-height: 44px; border-bottom: 1px solid #edf1f6; border-left: 4px solid #c9a27a; background: #fff; font-size: 11px !important; color: #0f2a43; animation: fadeUp .5s ease both; transition: background .2s; }
+.cc:nth-child(even) { background: #f8fafc; }
+.cc:hover { background: #e8f4f6; }
+.cc.st-new { border-left-color: #2f80ed; }
+.cc.st-assigned { border-left-color: #8e5bd6; }
+.cc.st-in-progress { border-left-color: #f2994a; }
+.cc.st-on-hold { border-left-color: #a58bd6; }
+.cc.st-resolved, .cc.st-closed { border-left-color: #27ae60; }
+.cc .cell { font-size: 11px !important; overflow-wrap: anywhere; }
+.complaint-id { font-size: 11px !important; font-weight: 700; color: #17a89a; }
+.track-button { padding: 5px 12px; font-size: 10px !important; }
+
+.priority-label, .table-status { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 9px !important; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.priority-critical { background: #fde2e2; color: #c0262d; }
+.priority-high { background: #ffe9d6; color: #c25a12; }
+.priority-medium { background: #fff6d6; color: #9a7b00; }
+.priority-low { background: #dff5e7; color: #1c8a4a; }
+.status-new { background: #e1eeff; color: #1b5fc4; }
+.status-assigned { background: #efe6fb; color: #6b3fb5; }
+.status-in-progress { background: #fff0dc; color: #b5651d; }
+.status-on-hold { background: #f0eaff; color: #6845a5; }
+.status-resolved, .status-closed { background: #dff5e7; color: #1c8a4a; }
+
+/* TRACK SECTION */
+.search-card, .details-card, .progress-card, .notes-card, .summary-card { background: #fff; padding: 26px; border-radius: 18px; border: 1px solid #e8edf3; box-shadow: 0 4px 14px rgba(20,40,70,.07); margin-bottom: 22px; animation: fadeUp .55s ease both; }
+.search-card h3 { margin: 0 0 6px; color: #0f2a43; font-size: 16px; }
+.search-card p { color: #6b7a8c; font-size: 12px; margin: 0; }
+.message { display: none; margin-top: 15px; padding: 12px 14px; border-radius: 12px; font-size: 14px; }
+.result { display: none; }
+.summary-card { border-left: 6px solid #17a89a; }
+.summary-top { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+.summary-card h3 { margin: 0; color: #0f2a43; font-size: 15px; }
+.complaint-number { color: #17a89a; font-weight: 700; margin-top: 6px; font-size: 12px; }
+.status-badge { padding: 6px 14px; border-radius: 20px; font-size: 10px; font-weight: 700; background: #fff0dc; color: #b5651d; text-transform: uppercase; }
+.section-title { color: #0f2a43; font-size: 14px; margin: 0 0 18px; padding-left: 10px; border-left: 4px solid #17a89a; }
+.details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.detail-item { background: #f5f8fc; border-radius: 10px; padding: 10px 14px; transition: transform .2s; }
+.detail-item:hover { transform: translateY(-3px); }
+.detail-label { color: #8a97a8; font-size: 9px !important; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .6px; }
+.detail-value { color: #0f2a43; font-size: 12px !important; font-weight: 700; overflow-wrap: anywhere; }
+.progress-track { display: flex; justify-content: space-between; position: relative; margin: 35px 5px 10px; }
+.progress-track:before { content: ""; position: absolute; height: 4px; background: #e1e8ef; top: 13px; left: 8%; right: 8%; z-index: 0; border-radius: 4px; }
+.progress-line { position: absolute; height: 4px; background: linear-gradient(90deg, #1c4e9c, #17a89a); top: 13px; left: 8%; width: 0; z-index: 1; transition: width .6s ease; border-radius: 4px; }
+.step { position: relative; z-index: 2; text-align: center; width: 20%; }
+.step-circle { width: 26px; height: 26px; border-radius: 50%; background: #e1e8ef; color: #607386; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; transition: all .3s; }
+.step.completed .step-circle, .step.current .step-circle { background: #17a89a; color: #fff; }
+.step.current .step-circle { animation: pulse 1.6s infinite; }
+.step-label { font-size: 10px; color: #718196; line-height: 1.4; }
+.step.completed .step-label, .step.current .step-label { color: #17a89a; font-weight: 700; }
+.notes-content { background: #f5f8fc; border-radius: 12px; padding: 16px; color: #42566b; font-size: 12px; line-height: 1.5; }
+.back-button { background: #0f2a43; color: #fff; border: none; padding: 10px 20px; border-radius: 30px; cursor: pointer; font-size: 12px; font-weight: 600; margin-bottom: 30px; transition: all .25s; }
+.back-button:hover { transform: translateY(-2px); background: #1c4e9c; }
+
+@media (max-width: 700px) {
+    .container { padding: 0 12px; }
+    .hero { padding: 24px 20px; }
+    .search-row { flex-direction: column; }
+    .details-grid { grid-template-columns: 1fr; }
+    .step-label { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HERO + REPORTED COMPLAINTS -->
+<div class="hero">
+<h1>&#128221; Reported Complaints</h1>
+<div class="sub">SUCM Citizen Portal &#183; View complaints previously reported through the portal</div>
+<div class="live"><i></i>Live ServiceNow Data</div>
+<div class="stats">
+<div class="stat-box"><strong id="listTotal">0</strong>Total Complaints</div>
+<div class="stat-box"><strong id="listOpen">0</strong>Open Complaints</div>
+<div class="stat-box"><strong id="listResolved">0</strong>Resolved</div>
+</div>
+<button type="button" class="refresh-button" onclick="refreshList()">&#8635; Refresh</button>
+</div>
+
+<!-- Shown to non-admin users -->
+<div id="phoneLookup" class="search-row" style="margin:0 0 22px;display:none;">
+<input type="text" id="phoneNumber" maxlength="10" placeholder="Enter your 10-digit registered phone number"/>
+<button type="button" onclick="loadMyComplaints()">View My Complaints</button>
+</div>
+
+<div class="toolbar">
+<input type="text" id="complaintFilter" placeholder="Search complaint number, issue, ward or citizen..." onkeyup="filterComplaints()"/>
+<select id="statusFilter" onchange="filterComplaints()">
+<option value="">All Statuses</option>
+<option value="new">New</option>
+<option value="assigned">Assigned</option>
+<option value="in progress">In Progress</option>
+<option value="on hold">On Hold</option>
+<option value="resolved">Resolved</option>
+<option value="closed">Closed</option>
+</select>
+</div>
+
+<div id="complaintListMessage" class="list-message">Loading complaints...</div>
+<div class="rows-wrap"><div class="rows-inner">
+<div class="row-head"><div>Complaint ID</div><div>Citizen</div><div>Issue</div><div>Department</div><div>Ward</div><div>Priority</div><div>Reported Date</div><div>Status</div><div>Action</div></div>
+<div id="complaintTableBody"></div>
+</div></div>
+
+<!-- TRACK COMPLAINT -->
+<div class="search-card">
+<h3>Track Your Complaint</h3>
+<p>Enter your complaint reference number to view its latest status and details.</p>
+<div class="search-row">
+<input type="text" id="complaintNumber" placeholder="Example: SUCM-079328E2"/>
+<button type="button" onclick="testTracking()">Search Complaint</button>
+</div>
+<div id="trackingMessage" class="message"></div>
+</div>
+
+<div id="trackingResult" class="result">
+<div class="summary-card">
+<div class="summary-top">
+<div>
+<h3>Complaint Overview</h3>
+<div id="resultNumber" class="complaint-number"></div>
+</div>
+<div id="statusBadge" class="status-badge"></div>
+</div>
+</div>
+
+<div class="details-card">
+<h3 class="section-title">Complaint Information</h3>
+<div class="details-grid">
+<div class="detail-item"><div class="detail-label">Issue Type</div><div class="detail-value" id="issueType"></div></div>
+<div class="detail-item"><div class="detail-label">Department</div><div class="detail-value" id="department"></div></div>
+<div class="detail-item"><div class="detail-label">Location</div><div class="detail-value" id="location"></div></div>
+<div class="detail-item"><div class="detail-label">Ward Number</div><div class="detail-value" id="ward"></div></div>
+<div class="detail-item"><div class="detail-label">Priority</div><div class="detail-value" id="priority"></div></div>
+<div class="detail-item"><div class="detail-label">Reported Date</div><div class="detail-value" id="reportedDate"></div></div>
+</div>
+</div>
+
+<div class="progress-card">
+<h3 class="section-title">Complaint Progress</h3>
+<div class="progress-track">
+<div id="progressLine" class="progress-line"></div>
+<div class="step" id="step0"><div class="step-circle">1</div><div class="step-label">Submitted</div></div>
+<div class="step" id="step1"><div class="step-circle">2</div><div class="step-label">Assigned</div></div>
+<div class="step" id="step2"><div class="step-circle">3</div><div class="step-label">In Progress</div></div>
+<div class="step" id="step3"><div class="step-circle">4</div><div class="step-label">Resolved</div></div>
+<div class="step" id="step4"><div class="step-circle">5</div><div class="step-label">Closed</div></div>
+</div>
+</div>
+
+<div class="notes-card">
+<h3 class="section-title">Resolution / Department Notes</h3>
+<div id="resolutionNotes" class="notes-content"></div>
+</div>
+</div>
+
+<button type="button" class="back-button" onclick="goToDashboard()">Back to Dashboard</button>
+</div>
+
+<script>
+var SI = "x_snc_smart_urba_0.SUCMCitizenComplaintAjax";
+var allComplaints = [];
+var isAdminView = false;
+
+/* ---------- MESSAGES ---------- */
+function showMessage(message, success) {
+    var box = document.getElementById("trackingMessage");
+    box.style.display = "block";
+    box.textContent = message;
+    box.style.background = success ? "#dff5e7" : "#fde2e2";
+    box.style.color = success ? "#1c8a4a" : "#c0262d";
+}
+function setListMessage(text) {
+    document.getElementById("complaintListMessage").textContent = text;
+}
+
+/* ---------- TRACK COMPLAINT ---------- */
+function testTracking() {
+    var number = document.getElementById("complaintNumber").value.trim();
+    if (!number) { showMessage("Please enter your complaint number.", false); return; }
+    document.getElementById("trackingResult").style.display = "none";
+    showMessage("Searching for your complaint...", true);
+    var ga = new GlideAjax(SI);
+    ga.addParam("sysparm_name", "trackComplaint");
+    ga.addParam("sysparm_complaint_number", number);
+    ga.getXMLAnswer(function(answer) {
+        console.log("SUCM TRACKING RESPONSE:", answer);
+        if (!answer) { showMessage("No response received from ServiceNow.", false); return; }
+        try {
+            var data = JSON.parse(answer);
+            if (!data.success) { showMessage(data.message || "Complaint not found.", false); return; }
+            displayComplaint(data);
+            showMessage("Complaint details retrieved successfully.", true);
+        } catch (e) {
+            showMessage("Error displaying complaint: " + e.message, false);
+        }
+    });
+}
+
+function displayComplaint(data) {
+    document.getElementById("resultNumber").textContent = "Reference: " + data.complaint_number;
+    document.getElementById("statusBadge").textContent = data.status || "Unknown";
+    document.getElementById("issueType").textContent = data.issue_type || "Not available";
+    document.getElementById("department").textContent = data.department || "Not available";
+    document.getElementById("location").textContent = data.location || "Not available";
+    document.getElementById("ward").textContent = data.ward || "Not available";
+    document.getElementById("priority").textContent = getPriorityLabel(data.priority);
+    document.getElementById("reportedDate").textContent = data.reported_date || "Not available";
+    document.getElementById("resolutionNotes").textContent = data.resolution_notes || "No resolution notes have been added yet.";
+    updateProgress(data.status);
+    document.getElementById("trackingResult").style.display = "block";
+}
+
+function getPriorityLabel(value) {
+    var priorities = { "1": "Low", "2": "Medium", "3": "High", "4": "Critical", "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" };
+    return priorities[String(value || "").toLowerCase()] || value || "Not available";
+}
+
+function updateProgress(status) {
+    var steps = ["step0", "step1", "step2", "step3", "step4"];
+    var normalized = normalizeStatus(status);
+    var current = 0;
+    if (normalized === "assigned") { current = 1; }
+    else if (normalized === "in progress") { current = 2; }
+    else if (normalized === "resolved") { current = 3; }
+    else if (normalized === "closed") { current = 4; }
+    else if (normalized === "on hold") { current = 1; }
+    for (var i = 0; i !== steps.length; i++) {
+        var element = document.getElementById(steps[i]);
+        element.className = "step";
+        if (current > i) { element.className = "step completed"; }
+        else if (current === i) { element.className = "step current"; }
+    }
+    document.getElementById("progressLine").style.width = (current * 21) + "%";
+}
+
+function goToDashboard() { window.history.back(); }
+
+/* ---------- COMPLAINT HISTORY ---------- */
+function applyComplaints(list) {
+    allComplaints = list || [];
+    updateComplaintStats();
+    filterComplaints();
+}
+
+function loadComplaintList() {
+    setListMessage("Loading complaints...");
+    var ga = new GlideAjax(SI);
+    ga.addParam("sysparm_name", "getAllComplaints");
+    ga.getXMLAnswer(function(answer) {
+        console.log("SUCM LIST RESPONSE:", answer);
+        try {
+            var data = JSON.parse(answer);
+            if (data.success) {
+                isAdminView = true;
+                document.getElementById("phoneLookup").style.display = "none";
+                applyComplaints(data.complaints);
+                return;
+            }
+        } catch (e) { console.error("SUCM LIST ERROR:", e); }
+        isAdminView = false;
+        document.getElementById("phoneLookup").style.display = "flex";
+        setListMessage("Enter your registered phone number to view your complaints.");
+    });
+}
+
+function loadMyComplaints() {
+    var phone = document.getElementById("phoneNumber").value.trim();
+    if (!/^[0-9]{10}$/.test(phone)) { setListMessage("Enter a valid 10-digit phone number."); return; }
+    setListMessage("Loading your complaints...");
+    var ga = new GlideAjax(SI);
+    ga.addParam("sysparm_name", "getMyComplaints");
+    ga.addParam("sysparm_phone", phone);
+    ga.getXMLAnswer(function(answer) {
+        console.log("SUCM MY COMPLAINTS RESPONSE:", answer);
+        try {
+            var data = JSON.parse(answer);
+            if (!data.success) {
+                allComplaints = [];
+                updateComplaintStats();
+                renderComplaintTable([]);
+                setListMessage(data.message || "Unable to load complaints.");
+                return;
+            }
+            var list = data.complaints || [];
+            list.forEach(function(c) { c.citizen = data.citizen_name || ""; });
+            applyComplaints(list);
+        } catch (e) { setListMessage("Error loading complaints: " + e.message); }
+    });
+}
+
+function refreshList() {
+    if (isAdminView) { loadComplaintList(); } else { loadMyComplaints(); }
+}
+
+function updateComplaintStats() {
+    var resolved = 0;
+    var open = 0;
+    allComplaints.forEach(function(c) {
+        var status = normalizeStatus(c.status);
+        if (status === "resolved" || status === "closed") { resolved++; } else { open++; }
+    });
+    document.getElementById("listTotal").textContent = allComplaints.length;
+    document.getElementById("listOpen").textContent = open;
+    document.getElementById("listResolved").textContent = resolved;
+}
+
+function addEl(parent, tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    parent.appendChild(n);
+    return n;
+}
+
+function renderComplaintTable(records) {
+    var grid = document.getElementById("complaintTableBody");
+    grid.innerHTML = "";
+    if (!records.length) { setListMessage("No complaints found."); return; }
+    setListMessage(records.length + " complaint(s) displayed.");
+
+    records.forEach(function(c, idx) {
+        var priority = getPriorityLabel(c.priority);
+        var statusClass = getStatusClass(c.status);
+
+        var row = addEl(grid, "div", "cc " + statusClass.replace("status-", "st-"));
+        row.style.animationDelay = Math.min(idx * 30, 500) + "ms";
+
+        addEl(row, "div", "cell complaint-id", c.complaint_number || "-");
+        addEl(row, "div", "cell", c.citizen || "-");
+        addEl(row, "div", "cell", c.issue_type || "-");
+        addEl(row, "div", "cell", c.department || "-");
+        addEl(row, "div", "cell", c.ward || "-");
+
+        var pc = addEl(row, "div", "cell");
+        addEl(pc, "span", "priority-label " + getPriorityClass(priority), priority);
+
+        addEl(row, "div", "cell", c.reported_date || "-");
+
+        var sc = addEl(row, "div", "cell");
+        addEl(sc, "span", "table-status " + statusClass, c.status || "Unknown");
+
+        var ac = addEl(row, "div", "cell");
+        var button = addEl(ac, "button", "track-button", "Track");
+        button.type = "button";
+        button.onclick = function() { trackFromList(c.complaint_number); };
+    });
+}
+
+function filterComplaints() {
+    var search = document.getElementById("complaintFilter").value.toLowerCase();
+    var selectedStatus = normalizeStatus(document.getElementById("statusFilter").value);
+    var filtered = allComplaints.filter(function(c) {
+        var searchable = [c.complaint_number, c.citizen, c.issue_type, c.department, c.location, c.ward].join(" ").toLowerCase();
+        if (searchable.indexOf(search) === -1) { return false; }
+        return !selectedStatus || normalizeStatus(c.status) === selectedStatus;
+    });
+    renderComplaintTable(filtered);
+}
+
+function trackFromList(number) {
+    if (!number) { showMessage("Complaint number is unavailable.", false); return; }
+    document.getElementById("complaintNumber").value = number;
+    testTracking();
+    document.querySelector(".search-card").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- HELPERS ---------- */
+function normalizeStatus(value) {
+    return (value || "").toLowerCase().replace(/_/g, " ").trim();
+}
+function getPriorityClass(value) {
+    var p = (value || "").toLowerCase();
+    if (p === "critical" || p === "4") { return "priority-critical"; }
+    if (p === "high" || p === "3") { return "priority-high"; }
+    if (p === "medium" || p === "2") { return "priority-medium"; }
+    return "priority-low";
+}
+function getStatusClass(value) {
+    var s = normalizeStatus(value);
+    if (s === "assigned") return "status-assigned";
+    if (s === "in progress") return "status-in-progress";
+    if (s === "on hold") return "status-on-hold";
+    if (s === "resolved") return "status-resolved";
+    if (s === "closed") return "status-closed";
+    return "status-new";
+}
+
+/* ---------- INITIALIZE ---------- */
+loadComplaintList();
+</script>
+</body>
+</html>
+</j:jelly>]]></html>
+        <name>Complaint Management</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 10:54:22</sys_created_on>
+        <sys_id>75432fe5dd0153107f4473de071a1ec1</sys_id>
+        <sys_mod_count>9</sys_mod_count>
+        <sys_name>Complaint Management</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_75432fe5dd0153107f4473de071a1ec1</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-12 16:45:19</sys_updated_on>
+    </sys_ui_page>
+</record_update>

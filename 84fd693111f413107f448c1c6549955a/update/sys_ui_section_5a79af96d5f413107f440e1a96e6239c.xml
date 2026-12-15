@@ -4,13 +4,13 @@
             <element>.begin_split</element>
             <position>0</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>7c29790741b813107f441be86b677584</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>693d843ef40193107f449dee4a4dfca0</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type>.begin_split</type>
         </sys_ui_element>
@@ -18,13 +18,13 @@
             <element>sensor_name</element>
             <position>1</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>bc29790741b813107f441be86b677585</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>693d843ef40193107f449dee4a4dfca1</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -32,13 +32,13 @@
             <element>sensor_type</element>
             <position>2</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>f429790741b813107f441be86b677586</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>613d843ef40193107f449dee4a4dfca2</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -46,13 +46,13 @@
             <element>status</element>
             <position>3</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>3029790741b813107f441be86b677587</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>693d843ef40193107f449dee4a4dfca2</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -60,13 +60,13 @@
             <element>.split</element>
             <position>4</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>7829790741b813107f441be86b677587</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>613d843ef40193107f449dee4a4dfca3</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type>.split</type>
         </sys_ui_element>
@@ -74,13 +74,13 @@
             <element>utility_type</element>
             <position>5</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>b029790741b813107f441be86b677588</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>693d843ef40193107f449dee4a4dfca3</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -88,13 +88,13 @@
             <element>location</element>
             <position>6</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>f829790741b813107f441be86b677588</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>613d843ef40193107f449dee4a4dfca4</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -102,13 +102,13 @@
             <element>.end_split</element>
             <position>7</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>3429790741b813107f441be86b677589</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>693d843ef40193107f449dee4a4dfca4</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type>.end_split</type>
         </sys_ui_element>
@@ -116,13 +116,13 @@
             <element>asset</element>
             <position>8</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>7c29790741b813107f441be86b677589</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>613d843ef40193107f449dee4a4dfca5</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -130,13 +130,13 @@
             <element>department</element>
             <position>9</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>b429790741b813107f441be86b67758a</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>693d843ef40193107f449dee4a4dfca5</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -144,13 +144,13 @@
             <element>last_reading_time</element>
             <position>10</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>fc29790741b813107f441be86b67758a</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>613d843ef40193107f449dee4a4dfca6</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -158,13 +158,13 @@
             <element>operational_status</element>
             <position>11</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>3829790741b813107f441be86b67758b</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>693d843ef40193107f449dee4a4dfca6</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -172,13 +172,27 @@
             <element>sensor_id</element>
             <position>12</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 08:41:34</sys_created_on>
-            <sys_id>7029790741b813107f441be86b67758c</sys_id>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>613d843ef40193107f449dee4a4dfca7</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 08:41:34</sys_updated_on>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>threshold</element>
+            <position>13</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 16:27:16</sys_created_on>
+            <sys_id>693d843ef40193107f449dee4a4dfca7</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_sensor" sys_domain="global" view="Default view">5a79af96d5f413107f440e1a96e6239c</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 16:27:16</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>

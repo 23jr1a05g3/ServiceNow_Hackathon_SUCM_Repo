@@ -37,7 +37,7 @@
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>93696efe513c53107f4413f12ef1acd6</sys_id>
-        <sys_mod_count>18</sys_mod_count>
+        <sys_mod_count>20</sys_mod_count>
         <sys_name>SUCM - FLOW - 02 - Complaint Assignment Notification</sys_name>
         <sys_overrides/>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
@@ -45,7 +45,7 @@
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_hub_flow_93696efe513c53107f4413f12ef1acd6</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-02 08:13:11</sys_updated_on>
+        <sys_updated_on>2026-12-08 07:50:03</sys_updated_on>
         <type>flow</type>
         <updation_source/>
         <version>2</version>

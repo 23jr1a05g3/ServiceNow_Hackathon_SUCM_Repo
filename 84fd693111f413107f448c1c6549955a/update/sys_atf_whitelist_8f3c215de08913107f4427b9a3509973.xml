@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_whitelist">
+    <sys_atf_whitelist action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <description/>
+        <error_location>server_error</error_location>
+        <error_message>Error getting changes from PlanContextBindingStrategy, error: ComplexObjectCollection (f4f014150f023</error_message>
+        <report_level>ignored</report_level>
+        <sys_class_name>sys_atf_whitelist</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 07:31:31</sys_created_on>
+        <sys_id>8f3c215de08913107f4427b9a3509973</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Error getting changes from PlanContextBindingStrategy, error: ComplexObjectCollection (f4f014150f023</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_atf_whitelist_8f3c215de08913107f4427b9a3509973</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 07:31:31</sys_updated_on>
+        <test display_value="SUCM - Test 01 - Complaint Creation">4eb95951e00913107f4427b9a350990a</test>
+    </sys_atf_whitelist>
+</record_update>

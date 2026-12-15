@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_Tracking Complaint.do</endpoint>
+        <html><![CDATA[<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<html>
+<head>
+<title>SUCM - Track Complaint</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f2f6fa; color: #24364b; }
+.container { max-width: 900px; margin: 35px auto; padding: 0 20px; }
+.card { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 3px 14px rgba(20,45,70,.07); margin-bottom: 22px; }
+.card h3 { margin: 0 0 8px; color: #102b46; }
+.card p { color: #6b7b8d; font-size: 14px; margin: 0; }
+.search-row { display: flex; gap: 12px; margin-top: 18px; }
+.search-row input { flex: 1; padding: 13px; border: 1px solid #ccd6e0; border-radius: 7px; font-size: 14px; outline: none; text-transform: uppercase; }
+.search-row input:focus { border-color: #087f8c; }
+.search-row button { background: #087f8c; color: #fff; border: 0; padding: 0 25px; border-radius: 7px; cursor: pointer; font-weight: bold; font-size: 14px; }
+.search-row button:hover { background: #066873; }
+.search-row button:disabled { opacity: .6; cursor: not-allowed; }
+#msg { display: none; margin-top: 15px; padding: 12px; border-radius: 7px; font-size: 14px; }
+#result { display: none; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; border-left: 5px solid #087f8c; }
+.ref { color: #087f8c; font-weight: bold; margin-top: 9px; font-size: 14px; }
+.badge { padding: 9px 16px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; background: #e9f0ff; color: #315da8; }
+.badge.assigned { background: #e7f3ff; color: #1765a0; }
+.badge.in-progress { background: #fff2dc; color: #a35c00; }
+.badge.on-hold { background: #f0eaff; color: #6845a5; }
+.badge.resolved, .badge.closed { background: #e5f6ee; color: #187344; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.item { border-bottom: 1px solid #edf0f4; padding-bottom: 12px; }
+.label { color: #8190a0; font-size: 12px; margin-bottom: 7px; text-transform: uppercase; letter-spacing: .4px; }
+.value { font-size: 15px; font-weight: bold; overflow-wrap: anywhere; }
+.track { display: flex; justify-content: space-between; position: relative; margin: 30px 5px 10px; }
+.track:before { content: ""; position: absolute; height: 4px; background: #dce5eb; top: 13px; left: 10%; right: 10%; }
+.line { position: absolute; height: 4px; background: #087f8c; top: 13px; left: 10%; width: 0; transition: width .3s; }
+.step { position: relative; text-align: center; width: 20%; }
+.circle { width: 29px; height: 29px; border-radius: 50%; background: #dce5eb; color: #607386; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+.step.done .circle, .step.now .circle { background: #087f8c; color: #fff; }
+.slabel { font-size: 11px; color: #718196; }
+.step.done .slabel, .step.now .slabel { color: #087f8c; font-weight: bold; }
+.notes { background: #f5f8fb; border-radius: 7px; padding: 15px; font-size: 14px; line-height: 1.6; color: #42566b; }
+@media (max-width: 600px) {
+    .search-row { flex-direction: column; }
+    .search-row button { padding: 13px; }
+    .grid { grid-template-columns: 1fr; }
+    .slabel { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <div class="card">
+        
+        <p>Enter your complaint reference number to view its latest status.</p>
+        <div class="search-row">
+            <input type="text" id="complaintNumber" placeholder="Example: SUCM-079328E2" autocomplete="off"/>
+            <button type="button" id="searchBtn" onclick="trackComplaint()">Search Complaint</button>
+        </div>
+        <div id="msg"></div>
+    </div>
+
+    <div id="result">
+        <div class="card top">
+            <div>
+                <h3>Complaint Overview</h3>
+                <div class="ref" id="rNumber"></div>
+            </div>
+            <div class="badge" id="rBadge"></div>
+        </div>
+
+        <div class="card">
+            <h3>Complaint Information</h3>
+            <br/>
+            <div class="grid">
+                <div class="item"><div class="label">Issue Type</div><div class="value" id="rIssue"></div></div>
+                <div class="item"><div class="label">Department</div><div class="value" id="rDept"></div></div>
+                <div class="item"><div class="label">Location</div><div class="value" id="rLocation"></div></div>
+                <div class="item"><div class="label">Ward Number</div><div class="value" id="rWard"></div></div>
+                <div class="item"><div class="label">Priority</div><div class="value" id="rPriority"></div></div>
+                <div class="item"><div class="label">Reported Date</div><div class="value" id="rDate"></div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Complaint Progress</h3>
+            <div class="track">
+                <div class="line" id="line"></div>
+                <div class="step" id="s0"><div class="circle">1</div><div class="slabel">Submitted</div></div>
+                <div class="step" id="s1"><div class="circle">2</div><div class="slabel">Assigned</div></div>
+                <div class="step" id="s2"><div class="circle">3</div><div class="slabel">In Progress</div></div>
+                <div class="step" id="s3"><div class="circle">4</div><div class="slabel">Resolved</div></div>
+                <div class="step" id="s4"><div class="circle">5</div><div class="slabel">Closed</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Resolution / Department Notes</h3>
+            <br/>
+            <div class="notes" id="rNotes"></div>
+        </div>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+
+var SI = "x_snc_smart_urba_0.SUCMCitizenComplaintAjax";
+
+function $(id) { return document.getElementById(id); }
+
+function showMsg(text, ok) {
+    var box = $("msg");
+    box.style.display = "block";
+    box.textContent = text;
+    box.style.background = ok ? "#e5f6ee" : "#fdeaea";
+    box.style.color = ok ? "#187344" : "#b42318";
+}
+
+function normalize(v) {
+    return String(v || "").toLowerCase().replace(/_/g, " ").trim();
+}
+
+function trackComplaint() {
+    var number = $("complaintNumber").value.trim().toUpperCase();
+    if (!number) {
+        showMsg("Please enter your complaint number.", false);
+        return;
+    }
+
+    $("result").style.display = "none";
+    $("searchBtn").disabled = true;
+    showMsg("Searching for your complaint...", true);
+
+    var ga = new GlideAjax(SI);
+    ga.addParam("sysparm_name", "trackComplaint");
+    ga.addParam("sysparm_complaint_number", number);
+    ga.getXMLAnswer(function (answer) {
+        $("searchBtn").disabled = false;
+
+        if (!answer) {
+            showMsg("No response from server. Check the Script Include is Client callable.", false);
+            return;
+        }
+        try {
+            var data = JSON.parse(answer);
+            if (!data.success) {
+                showMsg(data.message || "Complaint not found.", false);
+                return;
+            }
+            display(data);
+            showMsg("Complaint details retrieved successfully.", true);
+        } catch (e) {
+            showMsg("Error displaying complaint: " + e.message, false);
+        }
+    });
+}
+
+function display(d) {
+    var status = d.status || "Unknown";
+    var cls = normalize(status).replace(/ /g, "-");
+
+    $("rNumber").textContent = "Reference: " + d.complaint_number;
+    $("rBadge").textContent = status;
+    $("rBadge").className = "badge " + cls;
+    $("rIssue").textContent = d.issue_type || "Not available";
+    $("rDept").textContent = d.department || "Not available";
+    $("rLocation").textContent = d.location || "Not available";
+    $("rWard").textContent = d.ward_number || d.ward || "Not available";
+    $("rPriority").textContent = d.priority || "Not available";
+    $("rDate").textContent = d.reported_date || "Not available";
+    $("rNotes").textContent = d.resolution_notes || "No resolution notes have been added yet.";
+
+    var stages = { "new": 0, "assigned": 1, "on hold": 1, "in progress": 2, "resolved": 3, "closed": 4 };
+    var s = normalize(status);
+    var current = stages.hasOwnProperty(s) ? stages[s] : 0;
+
+    for (var i = 0; i != 5; i++) {
+        $("s" + i).className = (i == current) ? "step now" : ((current > i) ? "step done" : "step");
+    }
+    $("line").style.width = (current * 20) + "%";
+
+    $("result").style.display = "block";
+}
+
+// Press Enter to search; auto-search if ?sysparm_complaint_number=... is in the URL
+document.addEventListener("DOMContentLoaded", function () {
+    $("complaintNumber").addEventListener("keydown", function (e) {
+        if (e.key == "Enter") { trackComplaint(); }
+    });
+    var m = window.location.search.match(/sysparm_complaint_number=([^&amp;]+)/);
+    if (m) {
+        $("complaintNumber").value = decodeURIComponent(m[1]);
+        trackComplaint();
+    }
+});
+
+</script>
+</body>
+</html>
+</j:jelly>]]></html>
+        <name>Tracking Complaint</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-11 08:57:46</sys_created_on>
+        <sys_id>cdab1196e98913107f444029e89f6e27</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Tracking Complaint</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_cdab1196e98913107f444029e89f6e27</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-11 13:57:23</sys_updated_on>
+    </sys_ui_page>
+</record_update>

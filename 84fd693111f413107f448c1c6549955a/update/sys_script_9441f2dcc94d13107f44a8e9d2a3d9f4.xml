@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_snc_smart_urba_0_sensor_event</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>SUCM Cross Utility Correlation</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[
+(function executeRule(current, previous) {
+
+    // Run correlation only for Alert events
+    if (current.getValue('event_status') != 'alert') {
+        return;
+    }
+
+    var departments = {};
+    var departmentCount = 0;
+
+    var gr = new GlideRecord('x_snc_smart_urba_0_sensor_event');
+    gr.addQuery('event_status', 'alert');
+    gr.query();
+
+    while (gr.next()) {
+        var dept = gr.getDisplayValue('department');
+
+        if (dept && !departments[dept]) {
+            departments[dept] = true;
+            departmentCount++;
+        }
+    }
+
+    // Identify alerts across multiple utility departments
+    if (departmentCount >= 2) {
+
+        var eventRecord = new GlideRecord(
+            'x_snc_smart_urba_0_sensor_event'
+        );
+
+        if (eventRecord.get(current.getUniqueValue())) {
+
+            var existingDescription =
+                eventRecord.getValue('description') || '';
+
+            if (existingDescription.indexOf(
+                'Cross-Utility Correlation'
+            ) == -1) {
+
+                eventRecord.setValue(
+                    'description',
+                    existingDescription +
+                    '\nCross-Utility Correlation: Alerts detected across ' +
+                    departmentCount + ' utility departments.'
+                );
+
+                eventRecord.update();
+            }
+        }
+    }
+
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 10:09:38</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>9441f2dcc94d13107f44a8e9d2a3d9f4</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>SUCM Cross Utility Correlation</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_9441f2dcc94d13107f44a8e9d2a3d9f4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 10:18:21</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=9441f2dcc94d13107f44a8e9d2a3d9f4"/>
+</record_update>

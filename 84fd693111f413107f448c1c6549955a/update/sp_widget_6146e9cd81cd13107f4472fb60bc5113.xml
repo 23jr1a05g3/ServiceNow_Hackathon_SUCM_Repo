@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, $window) {
+    var c = this;
+
+    c.activeTab = "login";
+    c.loginUser = "";
+    c.loginPassword = "";
+    c.remember = false;
+
+    c.showLoginPassword = false;
+    c.showRegisterPassword = false;
+    c.showConfirmPassword = false;
+
+    c.loginLoading = false;
+    c.registerLoading = false;
+
+    c.message = "";
+    c.messageType = "";
+
+    c.form = {
+        full_name: "",
+        email: "",
+        mobile: "",
+        ward: "",
+        landmark: "",
+        address: "",
+        city: "",
+        state: "",
+        pincode: "",
+        password: "",
+        confirm_password: ""
+    };
+
+    var REG_AJAX = "x_snc_smart_urba_0.SUCMCitizenRegistrationAjax";
+
+    c.setTab = function(tab) {
+        c.activeTab = tab;
+        c.message = "";
+        c.messageType = "";
+    };
+
+    c.showMessage = function(message, type) {
+        c.message = message;
+        c.messageType = type;
+    };
+
+    c.continueToPortal = function() {
+        if (c.data.state === "admin") {
+            $window.location.href = c.data.adminUrl;
+        } else if (c.data.state === "citizen") {
+            $window.location.href = c.data.citizenUrl;
+        }
+    };
+
+    // LOGIN
+    c.login = function() {
+        var username = (c.loginUser || "").trim();
+        var password = c.loginPassword || "";
+
+        if (!username || !password) {
+            c.showMessage("Enter your username and password.", "error");
+            return;
+        }
+
+        c.loginLoading = true;
+        c.message = "";
+
+        var doc = $window.document;
+        var loginForm = doc.createElement("form");
+
+        loginForm.method = "POST";
+        loginForm.action = "/login.do";
+        loginForm.style.display = "none";
+
+        function addField(name, value) {
+            var input = doc.createElement("input");
+            input.type = "hidden";
+            input.name = name;
+            input.value = value;
+            loginForm.appendChild(input);
+        }
+
+        addField("user_name", username);
+        addField("user_password", password);
+        addField("sys_action", "sysverb_login");
+        addField("sysparm_goto_url", "/sp?id=sucm_login&go=1");
+
+        if (c.remember) {
+            addField("remember_me", "true");
+        }
+
+        doc.body.appendChild(loginForm);
+        loginForm.submit();
+    };
+
+    // REGISTRATION
+    c.register = function() {
+        var f = c.form;
+
+        var required = [
+            "full_name", "email", "mobile", "ward",
+            "address", "city", "state", "pincode",
+            "password", "confirm_password"
+        ];
+
+        for (var i = 0; i < required.length; i++) {
+            if (!f[required[i]] || !String(f[required[i]]).trim()) {
+                c.showMessage("Please fill in all required fields.", "error");
+                return;
+            }
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) {
+            c.showMessage("Enter a valid email address.", "error");
+            return;
+        }
+
+        if (!/^[6-9][0-9]{9}$/.test(f.mobile)) {
+            c.showMessage("Enter a valid 10-digit mobile number.", "error");
+            return;
+        }
+
+        if (!/^[0-9]{6}$/.test(f.pincode)) {
+            c.showMessage("Enter a valid 6-digit pincode.", "error");
+            return;
+        }
+
+        var strongPassword =
+            f.password.length >= 8 &&
+            /[a-z]/.test(f.password) &&
+            /[A-Z]/.test(f.password) &&
+            /[0-9]/.test(f.password) &&
+            /[^A-Za-z0-9]/.test(f.password);
+
+        if (!strongPassword) {
+            c.showMessage(
+                "Password must have at least 8 characters, uppercase, lowercase, number and special character.",
+                "error"
+            );
+            return;
+        }
+
+        if (f.password !== f.confirm_password) {
+            c.showMessage("Passwords do not match.", "error");
+            return;
+        }
+
+        c.registerLoading = true;
+        c.message = "";
+
+        var ga = new GlideAjax(REG_AJAX);
+        ga.addParam("sysparm_name", "registerCitizen");
+        ga.addParam("sysparm_payload", JSON.stringify(f));
+
+        ga.getXMLAnswer(function(answer) {
+            var result;
+
+            try {
+                result = JSON.parse(answer || "{}");
+            } catch (e) {
+                $scope.$applyAsync(function() {
+                    c.registerLoading = false;
+                    c.showMessage("Invalid server response.", "error");
+                });
+                return;
+            }
+
+            $scope.$applyAsync(function() {
+                c.registerLoading = false;
+
+                if (result.success) {
+                    var registeredEmail = f.email;
+
+                    c.form = {
+                        full_name: "",
+                        email: "",
+                        mobile: "",
+                        ward: "",
+                        landmark: "",
+                        address: "",
+                        city: "",
+                        state: "",
+                        pincode: "",
+                        password: "",
+                        confirm_password: ""
+                    };
+
+                    c.loginUser = registeredEmail;
+                    c.setTab("login");
+
+                    c.showMessage(
+                        "Registration successful. Please sign in.",
+                        "success"
+                    );
+                } else {
+                    c.showMessage(
+                        result.message || "Registration failed.",
+                        "error"
+                    );
+                }
+            });
+        });
+    };
+
+    // EXISTING SESSION HANDLING
+    if (c.data.state === "admin" || c.data.state === "citizen") {
+        var params = new URLSearchParams($window.location.search);
+
+        if (params.get("go") === "1") {
+            c.continueToPortal();
+        }
+    }
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>&#13;
+.sucm-shell {&#13;
+  min-height: 100vh;&#13;
+  display: grid;&#13;
+  grid-template-columns: 42% 58%;&#13;
+  font-family: Arial, Helvetica, sans-serif;&#13;
+  background: #F4F6F5;&#13;
+  color: #24364A;&#13;
+}&#13;
+&#13;
+.sucm-hero {&#13;
+  background: linear-gradient(160deg, #102B46 0%, #0d3a57 60%, #087E8B 140%);&#13;
+  color: #fff;&#13;
+  padding: 48px 44px;&#13;
+  display: flex;&#13;
+  flex-direction: column;&#13;
+  justify-content: center;&#13;
+}&#13;
+&#13;
+.sucm-brand {&#13;
+  font-size: 25px;&#13;
+  font-weight: bold;&#13;
+  line-height: 1.5;&#13;
+}&#13;
+&#13;
+.sucm-brand span {&#13;
+  color: #35C3B5;&#13;
+}&#13;
+&#13;
+.sucm-hero h2 {&#13;
+  font-size: 30px;&#13;
+  line-height: 1.3;&#13;
+  margin: 34px 0 12px;&#13;
+}&#13;
+&#13;
+.sucm-hero p {&#13;
+  color: #c9d8e6;&#13;
+  line-height: 1.7;&#13;
+  margin-bottom: 26px;&#13;
+}&#13;
+&#13;
+.sucm-feature {&#13;
+  display: flex;&#13;
+  gap: 12px;&#13;
+  align-items: flex-start;&#13;
+  margin-bottom: 17px;&#13;
+  color: #e4edf5;&#13;
+  font-size: 14px;&#13;
+  line-height: 1.6;&#13;
+}&#13;
+&#13;
+.sucm-feature i {&#13;
+  flex: 0 0 34px;&#13;
+  height: 34px;&#13;
+  border-radius: 9px;&#13;
+  background: rgba(255,255,255,.12);&#13;
+  display: flex;&#13;
+  align-items: center;&#13;
+  justify-content: center;&#13;
+  font-style: normal;&#13;
+}&#13;
+&#13;
+.sucm-panel {&#13;
+  display: flex;&#13;
+  align-items: center;&#13;
+  justify-content: center;&#13;
+  padding: 28px 18px;&#13;
+}&#13;
+&#13;
+.sucm-card {&#13;
+  width: 100%;&#13;
+  max-width: 580px;&#13;
+  background: #fff;&#13;
+  border-radius: 16px;&#13;
+  padding: 32px;&#13;
+  box-shadow: 0 8px 30px rgba(20,43,70,.08);&#13;
+}&#13;
+&#13;
+.sucm-tabs {&#13;
+  display: flex;&#13;
+  background: #EEF3F5;&#13;
+  border-radius: 10px;&#13;
+  padding: 4px;&#13;
+  margin-bottom: 24px;&#13;
+}&#13;
+&#13;
+.sucm-tabs button {&#13;
+  flex: 1;&#13;
+  padding: 12px;&#13;
+  border: 0;&#13;
+  background: transparent;&#13;
+  border-radius: 8px;&#13;
+  color: #5a6b7c;&#13;
+  font-weight: bold;&#13;
+  cursor: pointer;&#13;
+}&#13;
+&#13;
+.sucm-tabs button.active {&#13;
+  background: #fff;&#13;
+  color: #087E8B;&#13;
+  box-shadow: 0 2px 8px rgba(20,43,70,.1);&#13;
+}&#13;
+&#13;
+.sucm-card h1 {&#13;
+  margin: 0 0 6px;&#13;
+  color: #102B46;&#13;
+  font-size: 25px;&#13;
+}&#13;
+&#13;
+.sucm-subtitle {&#13;
+  color: #718096;&#13;
+  margin-bottom: 22px;&#13;
+  font-size: 14px;&#13;
+}&#13;
+&#13;
+.sucm-section-title {&#13;
+  color: #087E8B;&#13;
+  font-weight: bold;&#13;
+  margin: 20px 0 12px;&#13;
+  padding-bottom: 8px;&#13;
+  border-bottom: 1px solid #E7ECEF;&#13;
+  font-size: 14px;&#13;
+}&#13;
+&#13;
+.sucm-grid {&#13;
+  display: grid;&#13;
+  grid-template-columns: 1fr 1fr;&#13;
+  gap: 15px;&#13;
+}&#13;
+&#13;
+.sucm-field {&#13;
+  display: flex;&#13;
+  flex-direction: column;&#13;
+  gap: 7px;&#13;
+  margin-bottom: 15px;&#13;
+  min-width: 0;&#13;
+}&#13;
+&#13;
+.sucm-field.full {&#13;
+  grid-column: 1 / -1;&#13;
+}&#13;
+&#13;
+.sucm-field label {&#13;
+  font-size: 13px;&#13;
+  font-weight: bold;&#13;
+  color: #34495E;&#13;
+}&#13;
+&#13;
+.sucm-field input {&#13;
+  width: 100%;&#13;
+  min-width: 0;&#13;
+  padding: 12px;&#13;
+  border: 1px solid #D8E0E7;&#13;
+  border-radius: 8px;&#13;
+  outline: none;&#13;
+  font-size: 14px;&#13;
+}&#13;
+&#13;
+.sucm-field input:focus {&#13;
+  border-color: #087E8B;&#13;
+  box-shadow: 0 0 0 3px rgba(8,126,139,.10);&#13;
+}&#13;
+&#13;
+.sucm-field small {&#13;
+  color: #718096;&#13;
+  font-size: 11px;&#13;
+  line-height: 1.5;&#13;
+}&#13;
+&#13;
+.sucm-password {&#13;
+  position: relative;&#13;
+}&#13;
+&#13;
+.sucm-password input {&#13;
+  padding-right: 65px;&#13;
+}&#13;
+&#13;
+.sucm-password button {&#13;
+  position: absolute;&#13;
+  right: 9px;&#13;
+  top: 50%;&#13;
+  transform: translateY(-50%);&#13;
+  background: transparent;&#13;
+  border: 0;&#13;
+  color: #087E8B;&#13;
+  font-weight: bold;&#13;
+  cursor: pointer;&#13;
+}&#13;
+&#13;
+.sucm-login-options {&#13;
+  display: flex;&#13;
+  justify-content: space-between;&#13;
+  align-items: center;&#13;
+  gap: 10px;&#13;
+  margin: 12px 0;&#13;
+  font-size: 13px;&#13;
+}&#13;
+&#13;
+.sucm-login-options label {&#13;
+  display: flex;&#13;
+  gap: 6px;&#13;
+  align-items: center;&#13;
+  font-weight: normal;&#13;
+}&#13;
+&#13;
+.sucm-card a {&#13;
+  color: #087E8B;&#13;
+  font-weight: bold;&#13;
+  text-decoration: none;&#13;
+  cursor: pointer;&#13;
+}&#13;
+&#13;
+.sucm-primary {&#13;
+  width: 100%;&#13;
+  margin-top: 18px;&#13;
+  padding: 14px;&#13;
+  background: #087E8B;&#13;
+  color: #fff;&#13;
+  border: 0;&#13;
+  border-radius: 8px;&#13;
+  font-weight: bold;&#13;
+  font-size: 15px;&#13;
+  cursor: pointer;&#13;
+}&#13;
+&#13;
+.sucm-primary:hover {&#13;
+  background: #066875;&#13;
+}&#13;
+&#13;
+.sucm-primary:disabled {&#13;
+  opacity: .6;&#13;
+  cursor: wait;&#13;
+}&#13;
+&#13;
+.sucm-bottom {&#13;
+  text-align: center;&#13;
+  margin-top: 20px;&#13;
+  font-size: 14px;&#13;
+}&#13;
+&#13;
+.sucm-message {&#13;
+  margin-top: 16px;&#13;
+  padding: 12px;&#13;
+  border-radius: 8px;&#13;
+  font-size: 13px;&#13;
+  line-height: 1.5;&#13;
+}&#13;
+&#13;
+.sucm-message.error {&#13;
+  background: #FDECEC;&#13;
+  color: #A52D2D;&#13;
+}&#13;
+&#13;
+.sucm-message.success {&#13;
+  background: #E7F7EF;&#13;
+  color: #176B43;&#13;
+}&#13;
+&#13;
+@media (max-width: 900px) {&#13;
+  .sucm-shell {&#13;
+    grid-template-columns: 1fr;&#13;
+  }&#13;
+&#13;
+  .sucm-hero {&#13;
+    padding: 28px 24px;&#13;
+  }&#13;
+&#13;
+  .sucm-hero h2 {&#13;
+    font-size: 23px;&#13;
+    margin-top: 18px;&#13;
+  }&#13;
+&#13;
+  .sucm-feature {&#13;
+    display: none;&#13;
+  }&#13;
+}&#13;
+&#13;
+@media (max-width: 600px) {&#13;
+  .sucm-grid {&#13;
+    grid-template-columns: 1fr;&#13;
+  }&#13;
+&#13;
+  .sucm-field.full {&#13;
+    grid-column: auto;&#13;
+  }&#13;
+&#13;
+  .sucm-card {&#13;
+    padding: 22px;&#13;
+  }&#13;
+&#13;
+  .sucm-login-options {&#13;
+    align-items: flex-start;&#13;
+  }&#13;
+}&#13;
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>sucm_custom_login</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>SUCM Custom Login</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[
+(function () {
+    data.state = "none";
+
+    data.adminUrl = "/x_snc_smart_urba_0_SUCM_admin_dashboard.do";
+    data.citizenUrl = "/x_snc_smart_urba_0_SUCM_citizen_dashboard.do";
+
+    if (!gs.isLoggedIn())
+        return;
+
+    var roles = (gs.getUser().getRoles() || "")
+        .toString().toLowerCase();
+
+    // Allow ServiceNow system administrators
+    // and users with the SUCM Admin role.
+    var isAdmin =
+        gs.hasRole("admin") ||
+        roles.indexOf("x_snc_smart_urba_0.user admin") !== -1;
+
+    var isCitizen =
+        roles.indexOf("x_snc_smart_urba_0.sucm_citizen") !== -1;
+
+    if (isAdmin) {
+        data.state = "admin";
+        return;
+    }
+
+    if (isCitizen) {
+        var citizen = new GlideRecord(
+            "x_snc_smart_urba_0_citizen"
+        );
+
+        citizen.addQuery("user", gs.getUserID());
+        citizen.setLimit(1);
+        citizen.query();
+
+        data.state = citizen.next() ? "citizen" : "other";
+        return;
+    }
+
+    data.state = "other";
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-07 12:31:31</sys_created_on>
+        <sys_id>6146e9cd81cd13107f4472fb60bc5113</sys_id>
+        <sys_mod_count>8</sys_mod_count>
+        <sys_name>SUCM Custom Login</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sp_widget_6146e9cd81cd13107f4472fb60bc5113</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-07 14:19:04</sys_updated_on>
+        <template><![CDATA[<div class="sucm-shell">
+  <aside class="sucm-hero">
+    <div class="sucm-brand">SUCM <span>|</span> Smart Urban Corporation Management</div>
+
+    <h2>One portal for every city service.</h2>
+    <p>
+      Report civic issues, follow their progress and help your city
+      respond faster. City administrators manage operations from
+      the City Command Centre.
+    </p>
+
+    <div class="sucm-feature">
+      <i>1</i>
+      <div><b>Citizens</b><br>Register complaints, track status and manage your profile.</div>
+    </div>
+
+    <div class="sucm-feature">
+      <i>2</i>
+      <div><b>Administrators</b><br>Manage complaints, work orders, crews and infrastructure.</div>
+    </div>
+
+    <div class="sucm-feature">
+      <i>3</i>
+      <div><b>Secure sign in</b><br>Your SUCM access determines which portal you see.</div>
+    </div>
+  </aside>
+
+  <main class="sucm-panel">
+    <div class="sucm-card">
+
+      <div class="sucm-tabs">
+        <button type="button"
+                ng-class="{'active': c.activeTab === 'login'}"
+                ng-click="c.setTab('login')">Sign In</button>
+
+        <button type="button"
+                ng-class="{'active': c.activeTab === 'register'}"
+                ng-click="c.setTab('register')">Create Account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div ng-show="c.activeTab === 'login'">
+        <h1>Welcome back</h1>
+        <p class="sucm-subtitle">Sign in with your SUCM credentials.</p>
+
+        <div class="sucm-field">
+          <label for="sucm_username">Username</label>
+          <input id="sucm_username"
+                 type="text"
+                 ng-model="c.loginUser"
+                 autocomplete="username"
+                 placeholder="Enter your username">
+        </div>
+
+        <div class="sucm-field">
+          <label for="sucm_password">Password</label>
+          <div class="sucm-password">
+            <input id="sucm_password"
+                   ng-attr-type="{{c.showLoginPassword ? 'text' : 'password'}}"
+                   ng-model="c.loginPassword"
+                   autocomplete="current-password"
+                   placeholder="Enter your password">
+            <button type="button" ng-click="c.showLoginPassword = !c.showLoginPassword">
+              {{c.showLoginPassword ? 'Hide' : 'Show'}}
+            </button>
+          </div>
+        </div>
+
+        <div class="sucm-login-options">
+          <label><input type="checkbox" ng-model="c.remember"> Remember me</label>
+          <a href="/$pwd_reset.do">Forgot password?</a>
+        </div>
+
+        <button class="sucm-primary"
+                type="button"
+                ng-click="c.login()"
+                ng-disabled="c.loginLoading">
+          {{c.loginLoading ? 'SIGNING IN...' : 'SIGN IN'}}
+        </button>
+
+        <p class="sucm-bottom">
+          New to SUCM?
+          <a href="javascript:void(0)" ng-click="c.setTab('register')">Create New Account</a>
+        </p>
+      </div>
+
+      <!-- REGISTRATION -->
+      <div ng-show="c.activeTab === 'register'">
+        <h1>Create Citizen Account</h1>
+        <p class="sucm-subtitle">Register to access city services.</p>
+
+        <div class="sucm-section-title">Personal Information</div>
+
+        <div class="sucm-grid">
+          <div class="sucm-field full">
+            <label>Full Name *</label>
+            <input type="text" ng-model="c.form.full_name" placeholder="Enter your full name">
+          </div>
+
+          <div class="sucm-field">
+            <label>Email Address *</label>
+            <input type="email" ng-model="c.form.email" placeholder="you@example.com">
+          </div>
+
+          <div class="sucm-field">
+            <label>Mobile Number *</label>
+            <input type="tel" maxlength="10" ng-model="c.form.mobile" placeholder="10-digit mobile">
+          </div>
+
+          <div class="sucm-field">
+            <label>Ward Number *</label>
+            <input type="text" ng-model="c.form.ward" placeholder="Ward number">
+          </div>
+
+          <div class="sucm-field">
+            <label>Landmark</label>
+            <input type="text" ng-model="c.form.landmark" placeholder="Optional">
+          </div>
+
+          <div class="sucm-field full">
+            <label>Address *</label>
+            <input type="text" ng-model="c.form.address" placeholder="House number, street and area">
+          </div>
+
+          <div class="sucm-field">
+            <label>City *</label>
+            <input type="text" ng-model="c.form.city" placeholder="City">
+          </div>
+
+          <div class="sucm-field">
+            <label>State *</label>
+            <input type="text" ng-model="c.form.state" placeholder="State">
+          </div>
+
+          <div class="sucm-field">
+            <label>Pincode *</label>
+            <input type="text" maxlength="6" ng-model="c.form.pincode" placeholder="6-digit pincode">
+          </div>
+        </div>
+
+        <div class="sucm-section-title">Account Security</div>
+
+        <div class="sucm-grid">
+          <div class="sucm-field">
+            <label>Password *</label>
+            <div class="sucm-password">
+              <input ng-attr-type="{{c.showRegisterPassword ? 'text' : 'password'}}"
+                     ng-model="c.form.password"
+                     autocomplete="new-password"
+                     placeholder="Create a password">
+              <button type="button" ng-click="c.showRegisterPassword = !c.showRegisterPassword">
+                {{c.showRegisterPassword ? 'Hide' : 'Show'}}
+              </button>
+            </div>
+            <small>Minimum 8 characters with upper, lower, number and special character.</small>
+          </div>
+
+          <div class="sucm-field">
+            <label>Confirm Password *</label>
+            <div class="sucm-password">
+              <input ng-attr-type="{{c.showConfirmPassword ? 'text' : 'password'}}"
+                     ng-model="c.form.confirm_password"
+                     autocomplete="new-password"
+                     placeholder="Re-enter password">
+              <button type="button" ng-click="c.showConfirmPassword = !c.showConfirmPassword">
+                {{c.showConfirmPassword ? 'Hide' : 'Show'}}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="sucm-primary"
+                type="button"
+                ng-click="c.register()"
+                ng-disabled="c.registerLoading">
+          {{c.registerLoading ? 'CREATING ACCOUNT...' : 'CREATE CITIZEN ACCOUNT'}}
+        </button>
+
+        <p class="sucm-bottom">
+          Already registered?
+          <a href="javascript:void(0)" ng-click="c.setTab('login')">Sign in</a>
+        </p>
+      </div>
+
+      <div class="sucm-message"
+           ng-if="c.message"
+           ng-class="c.messageType">
+        {{c.message}}
+      </div>
+
+      <div class="sucm-message success" ng-if="c.data.state === 'admin' || c.data.state === 'citizen'">
+        You are already signed in.
+        <a href="javascript:void(0)" ng-click="c.continueToPortal()">Continue to your portal</a>
+      </div>
+
+    </div>
+  </main>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

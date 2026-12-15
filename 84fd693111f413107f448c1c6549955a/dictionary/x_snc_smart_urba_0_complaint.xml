@@ -1,28 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
     <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="c6dcbd7511b813107f448c1c654995f5" label="Complaint" max_length="40" name="x_snc_smart_urba_0_complaint" type="collection">
+        <element choice="1" default="not_escalated" label="Escalation Status" max_length="40" name="escalation_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Not Escalated" sequence="0" value="not_escalated"/>
+                <element inactive_on_update="false" label="Escalated" sequence="1" value="escalated"/>
+            </choice>
+        </element>
+        <element label="Crew Assigned On" max_length="40" name="crew_assigned_on" type="glide_date_time"/>
         <element label="Resolution Notes" max_length="4000" name="resolution_notes" type="string"/>
-        <element label="Complaint Number" max_length="40" name="complaint_number" type="string"/>
+        <element default="javascript:global.getNextObjNumberPadded();" label="Complaint Number" max_length="40" name="complaint_number" type="string"/>
+        <element label="Feedback Comments" max_length="100" name="feedback_comments" type="string"/>
         <element label="Location" max_length="255" name="location" type="string"/>
         <element label="City Asset" max_length="32" name="city_asset" reference="x_snc_smart_urba_0_city_asset" type="reference"/>
         <element label="SLA Resolution Due" max_length="40" name="sla_resolution_due" type="glide_date_time"/>
-        <element label="Citizen" max_length="32" name="citizen" reference="x_snc_smart_urba_0_citizen" type="reference"/>
+        <element display="true" label="Citizen" max_length="32" name="citizen" reference="x_snc_smart_urba_0_citizen" type="reference"/>
         <element label="Ward Number" max_length="40" name="ward_numbe0" type="string"/>
         <element label="Reported Date" max_length="40" name="reported_date" type="glide_date_time"/>
         <element label="Ward Number" max_length="50" name="ward_number" type="string"/>
         <element active="false" label="Description" max_length="400" name="description" type="string"/>
         <element choice="1" label="Issue Type" max_length="40" name="issue_type" type="choice">
             <choice>
-                <element inactive_on_update="false" label="Transformer Fault" sequence="3" value="transformer_fault"/>
-                <element inactive_on_update="false" label="Garbage" value="garbage"/>
-                <element inactive_on_update="false" label="Power Failure" sequence="2" value="power_failure"/>
-                <element inactive_on_update="false" label="Waterlogging" sequence="6" value="waterlogging"/>
-                <element inactive_on_update="false" label="Drainage" value="drainage"/>
-                <element inactive_on_update="false" label="Water Shortage" sequence="1" value="water_shortage"/>
-                <element inactive_on_update="false" label="Road Damage" sequence="5" value="road_damage"/>
-                <element inactive_on_update="false" label="Public Cleanliness" value="public_cleanliness"/>
-                <element inactive_on_update="false" label="Streetlight" value="streetlight"/>
-                <element inactive_on_update="false" label="Water Leakage" sequence="0" value="water_leakage"/>
-                <element inactive_on_update="false" label="Pothole" sequence="4" value="pothole"/>
+                <element inactive_on_update="false" label="transformer fault" sequence="7" value="transformer_fault"/>
+                <element inactive_on_update="false" label="electric pole damage" sequence="21" value="electric_pole_damage"/>
+                <element inactive_on_update="false" label="water quality issue" sequence="18" value="water_quality_issue"/>
+                <element inactive_on_update="false" label="signboard damage" sequence="38" value="signboard_damage"/>
+                <element inactive_on_update="false" label="water logging" sequence="22" value="water_logging"/>
+                <element inactive_on_update="false" label="mosquito problem" sequence="30" value="mosquito_problem"/>
+                <element inactive_on_update="false" label="waste dumping" sequence="45" value="waste_dumping"/>
+                <element inactive_on_update="false" label="footpath damage" sequence="36" value="footpath_damage"/>
+                <element inactive_on_update="false" label="unauthorized tree cutting" sequence="44" value="unauthorized_tree_cutting"/>
+                <element inactive_on_update="false" label="sewage overflow" sequence="28" value="sewage_overflow"/>
+                <element inactive_on_update="false" label="damaged park equipment" sequence="34" value="damaged_park_equipment"/>
+                <element inactive_on_update="false" label="air pollution" sequence="42" value="air_pollution"/>
+                <element inactive_on_update="false" label="public clenliness" sequence="26" value="public_clenliness"/>
+                <element inactive_on_update="false" label="animal nuisance" sequence="32" value="animal_nuisance"/>
+                <element inactive_on_update="false" label="building  damage" sequence="40" value="building_damage"/>
+                <element inactive_on_update="false" label="garbage collection" sequence="24" value="garbage_collection"/>
+                <element inactive_on_update="false" label="Garbage" sequence="1" value="garbage"/>
+                <element inactive_on_update="false" label="Building" sequence="15" value="building"/>
+                <element inactive_on_update="false" label="power failure" sequence="6" value="power_failure"/>
+                <element inactive_on_update="false" label="Waterlogging" sequence="10" value="waterlogging"/>
+                <element inactive_on_update="false" label="water shoratge" sequence="17" value="water_shoratge"/>
+                <element inactive_on_update="false" label="Drainage" sequence="0" value="drainage"/>
+                <element inactive_on_update="false" label="Environment" sequence="16" value="environment"/>
+                <element inactive_on_update="false" label="Health" sequence="12" value="health"/>
+                <element inactive_on_update="false" label="water shortage" sequence="5" value="water_shortage"/>
+                <element inactive_on_update="false" label="pipeline damage" sequence="19" value="pipeline_damage"/>
+                <element inactive_on_update="false" label="road damage" sequence="9" value="road_damage"/>
+                <element inactive_on_update="false" label="streetlight failure" sequence="20" value="streetlight_failure"/>
+                <element inactive_on_update="false" label="Public Cleanliness" sequence="2" value="public_cleanliness"/>
+                <element inactive_on_update="false" label="park maintenance" sequence="33" value="park_maintenance"/>
+                <element inactive_on_update="false" label="town planning issue" sequence="41" value="town_planning_issue"/>
+                <element inactive_on_update="false" label="illegal waste dumping" sequence="25" value="illegal_waste_dumping"/>
+                <element inactive_on_update="false" label="Streetlight" sequence="3" value="streetlight"/>
+                <element inactive_on_update="false" label="public health risk" sequence="31" value="public_health_risk"/>
+                <element inactive_on_update="false" label="illegal  construction" sequence="39" value="illegal_construction"/>
+                <element inactive_on_update="false" label="traffic signal issue" sequence="23" value="traffic_signal_issue"/>
+                <element inactive_on_update="false" label="public facility damage" sequence="37" value="public_facility_damage"/>
+                <element inactive_on_update="false" label="drain damage" sequence="29" value="drain_damage"/>
+                <element inactive_on_update="false" label="tree related issue" sequence="35" value="tree_related_issue"/>
+                <element inactive_on_update="false" label="noise pollution" sequence="43" value="noise_pollution"/>
+                <element inactive_on_update="false" label="drain blockage" sequence="27" value="drain_blockage"/>
+                <element inactive_on_update="false" label="Sanitation" sequence="11" value="sanitation"/>
+                <element inactive_on_update="false" label="Parks" sequence="13" value="parks"/>
+                <element inactive_on_update="false" label="Water leakage" sequence="4" value="water_leakage"/>
+                <element inactive_on_update="false" label="pothole" sequence="8" value="pothole"/>
+                <element inactive_on_update="false" label="Street" sequence="14" value="street"/>
             </choice>
         </element>
         <element choice="1" label="Complaint Category" max_length="255" name="complaint_category" type="choice">
@@ -36,6 +79,7 @@
                 <element inactive_on_update="false" label="Garbage Collection" sequence="3" value="garbage_collection"/>
             </choice>
         </element>
+        <element label="Feedback Rating" max_length="100" name="feedback_rating" type="integer"/>
         <element label="Longitude" max_length="40" name="longitude" type="decimal"/>
         <element label="GPS Captured" max_length="40" name="gps_captured" type="boolean"/>
         <element label="Related Asset" max_length="32" name="related_asset" reference="x_snc_smart_urba_0_city_asset" type="reference"/>
@@ -47,9 +91,12 @@
             </choice>
         </element>
         <element label="Department" max_length="32" name="department" reference="x_snc_smart_urba_0_department" type="reference"/>
+        <element label="Asset" max_length="32" name="asset" reference="x_snc_smart_urba_0_infrastructure_asset" type="reference"/>
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
         <element label="Latitude" max_length="40" name="latitude" type="decimal"/>
         <element label="SLA Response Due" max_length="40" name="sla_response_due" type="glide_date_time"/>
         <element label="Descrption" max_length="4000" name="descrption" type="string"/>
+        <element label="Is Duplicate" max_length="100" name="is_duplicate" type="boolean"/>
         <element choice="1" label="Priority" max_length="40" name="priority" type="choice">
             <choice>
                 <element inactive_on_update="false" label="Critical" sequence="3" value="critical"/>
@@ -58,7 +105,15 @@
                 <element inactive_on_update="false" label="Medium" sequence="1" value="medium"/>
             </choice>
         </element>
-        <element label="SLA Status" max_length="40" name="sla_status" type="string"/>
+        <element choice="1" label="SLA Status" max_length="40" name="sla_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Not Started" sequence="0" value="not_started"/>
+                <element inactive_on_update="false" label="Breached" sequence="3" value="breached"/>
+                <element inactive_on_update="false" label="In Progress" sequence="1" value="in_progress"/>
+                <element inactive_on_update="false" label="Met" sequence="2" value="met"/>
+            </choice>
+        </element>
+        <element label="Assigned Crew" max_length="32" name="assigned_crew" reference="x_snc_smart_urba_0_field_crew" type="reference"/>
         <element label="Assigned Worker" max_length="32" name="assigned_worker" reference="x_snc_smart_urba_0_field_worker" type="reference"/>
         <element choice="1" label="status" max_length="40" name="status" type="choice">
             <choice>
@@ -72,18 +127,24 @@
         </element>
         <element label="Description" max_length="4000" name="descriptio0" type="string"/>
         <index name="index">
-            <element name="assigned_worker"/>
+            <element name="asset"/>
         </index>
         <index name="index2">
-            <element name="city_asset"/>
+            <element name="assigned_worker"/>
         </index>
         <index name="index3">
-            <element name="citizen"/>
+            <element name="assigned_crew"/>
         </index>
         <index name="index4">
-            <element name="department"/>
+            <element name="city_asset"/>
         </index>
         <index name="index5">
+            <element name="citizen"/>
+        </index>
+        <index name="index6">
+            <element name="department"/>
+        </index>
+        <index name="index7">
             <element name="related_asset"/>
         </index>
     </element>

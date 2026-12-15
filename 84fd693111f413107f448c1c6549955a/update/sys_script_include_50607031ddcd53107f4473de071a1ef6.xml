@@ -1,0 +1,967 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_smart_urba_0.SUCMCitizenComplaintAjax</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>SUCMCitizenComplaintAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var SUCMCitizenComplaintAjax = Class.create();
+
+SUCMCitizenComplaintAjax.prototype = Object.extendsObject(
+    global.AbstractAjaxProcessor, {
+
+        // 1. TEST CONNECTION
+        testConnection: function() {
+            gs.info("SUCM: testConnection reached");
+            return "SUCCESS";
+        },
+
+
+        // 2. DEBUG SUBMIT
+        debugSubmit: function() {
+            gs.info("SUCM: debugSubmit reached");
+
+            return JSON.stringify({
+                success: true,
+                message: "Ajax connection successful"
+            });
+        },
+
+
+        // 3. SUBMIT COMPLAINT
+
+// submitComplaint: function() {
+
+//     try {
+
+//         gs.info("SUCM SUBMIT: Function started");
+
+//         // GET FORM PARAMETERS
+//         var citizenName = this.getParameter("sysparm_citizen_name") || "";
+//         var phone = this.getParameter("sysparm_phone") || "";
+//         var issueType = this.getParameter("sysparm_issue_type") || "";
+//         var priority = this.getParameter("sysparm_priority") || "3";
+//         var ward = this.getParameter("sysparm_ward") || "";
+//         var location = this.getParameter("sysparm_location") || "";
+//         var description = this.getParameter("sysparm_description") || "";
+
+//         var latitude = this.getParameter("sysparm_latitude") || "";
+//         var longitude = this.getParameter("sysparm_longitude") || "";
+//         var gpsCaptured = this.getParameter("sysparm_gps_captured") || "";
+
+//         phone = phone.replace(/\D/g, "");
+
+//         gs.info("SUCM SUBMIT: Phone received, issue=" + issueType);
+
+//         // VALIDATION
+//         if (!citizenName || !phone || !issueType || !location) {
+//             return JSON.stringify({
+//                 success: false,
+//                 message: "Please fill all required fields."
+//             });
+//         }
+
+//         if (phone.length != 10) {
+//             return JSON.stringify({
+//                 success: false,
+//                 message: "Enter a valid 10-digit mobile number."
+//             });
+//         }
+
+//         // FIND DEPARTMENT
+//         var departmentName = "";
+
+//         if (issueType == "water_leakage" ||
+//             issueType == "water_shortage") {
+
+//             departmentName = "water";
+
+//         } else if (issueType == "power_failure" ||
+//                    issueType == "transformer_fault") {
+
+//             departmentName = "power";
+
+//         } else if (issueType == "pothole" ||
+//                    issueType == "road_damage" ||
+//                    issueType == "waterlogging") {
+
+//             departmentName = "roads";
+//         }
+
+//         var departmentId = "";
+
+//         if (departmentName) {
+
+//             var dept = new GlideRecord(
+//                 "x_snc_smart_urba_0_department"
+//             );
+
+//             dept.addQuery("department_name", departmentName);
+//             dept.setLimit(1);
+//             dept.query();
+
+//             if (dept.next()) {
+//                 departmentId = dept.getUniqueValue();
+//             }
+//         }
+
+//         // FIND EXISTING CITIZEN USING ACTUAL FIELD NAME
+//         var citizen = new GlideRecord(
+//             "x_snc_smart_urba_0_citizen"
+//         );
+
+//         citizen.addQuery("mobile_number", phone);
+//         citizen.setLimit(1);
+//         citizen.query();
+
+//         var citizenId = "";
+
+//         if (citizen.next()) {
+
+//             citizenId = citizen.getUniqueValue();
+
+//             citizen.setValue("full_name", citizenName);
+
+//             if (ward) {
+//                 citizen.setValue("ward_number", ward);
+//             }
+
+//             // LINK TO CURRENT SERVICE NOW USER
+//             if (citizen.isValidField("user") && gs.isLoggedIn()) {
+
+//                 var existingUser = citizen.getValue("user");
+
+//                 if (!existingUser) {
+//                     citizen.setValue("user", gs.getUserID());
+//                 } else if (existingUser != gs.getUserID()) {
+//                     return JSON.stringify({
+//                         success: false,
+//                         message: "This mobile number is linked to another login. Please check your Citizen profile."
+//                     });
+//                 }
+//             }
+
+//             citizen.update();
+
+//         } else {
+
+//             // CREATE NEW CITIZEN
+//             citizen.initialize();
+
+//             citizen.setValue("full_name", citizenName);
+//             citizen.setValue("mobile_number", phone);
+
+//             if (ward) {
+//                 citizen.setValue("ward_number", ward);
+//             }
+
+//             if (citizen.isValidField("user") && gs.isLoggedIn()) {
+//                 citizen.setValue("user", gs.getUserID());
+//             }
+
+//             citizenId = citizen.insert();
+//         }
+
+//         if (!citizenId) {
+
+//             return JSON.stringify({
+//                 success: false,
+//                 message: "Unable to create or retrieve citizen profile."
+//             });
+//         }
+
+//         gs.info("SUCM SUBMIT: Citizen found " + citizenId);
+
+//         // CREATE COMPLAINT
+//         var complaint = new GlideRecord(
+//             "x_snc_smart_urba_0_complaint"
+//         );
+
+//         complaint.initialize();
+
+//         var complaintNumber =
+//             "SUCM-" + gs.generateGUID().substring(0, 8).toUpperCase();
+
+//         complaint.setValue("complaint_number", complaintNumber);
+//         complaint.setValue("citizen", citizenId);
+//         complaint.setValue("issue_type", issueType);
+//         complaint.setValue("priority", priority);
+//         complaint.setValue("location", location);
+//         complaint.setValue("ward_number", ward);
+//         complaint.setValue("reported_date", new GlideDateTime());
+//         complaint.setValue("status", "new");
+//         complaint.setValue("source", "portal");
+
+//         if (description) {
+//             complaint.setValue("description", description);
+//         }
+
+//         if (departmentId) {
+//             complaint.setValue("department", departmentId);
+//         }
+
+//         if (latitude && longitude) {
+//             complaint.setValue("latitude", latitude);
+//             complaint.setValue("longitude", longitude);
+//         }
+
+//         if (gpsCaptured) {
+//             complaint.setValue("gps_captured", gpsCaptured);
+//         }
+
+//         var complaintId = complaint.insert();
+
+//         if (!complaintId) {
+
+//             gs.error("SUCM SUBMIT: Complaint insert failed");
+
+//             return JSON.stringify({
+//                 success: false,
+//                 message: "Complaint submission failed."
+//             });
+//         }
+
+//         gs.info(
+//             "SUCM SUBMIT SUCCESS: " +
+//             complaintNumber +
+//             " | Citizen: " +
+//             citizenId
+//         );
+
+//         return JSON.stringify({
+//             success: true,
+//             message: "Complaint submitted successfully.",
+//             complaint_number: complaintNumber,
+//             complaint_id: complaintId
+//         });
+
+//     } catch (e) {
+
+//         gs.error("SUCM SUBMIT ERROR: " + e.message);
+
+//         return JSON.stringify({
+//             success: false,
+//             message: "Error submitting complaint: " + e.message
+//         });
+//     }
+// },
+
+ submitComplaint: function() {
+
+    try {
+        gs.info("SUCM SUBMIT: started. Logged in = " + gs.isLoggedIn());
+
+        var citizenName = this.getParameter("sysparm_citizen_name") || "";
+        var phone = (this.getParameter("sysparm_phone") || "").replace(/\D/g, "");
+        var email = this.getParameter("sysparm_email") || "";
+        var service = this.getParameter("sysparm_service") || "";
+        var issueType = this.getParameter("sysparm_issue_type") || "";
+        var priorityIn = this.getParameter("sysparm_priority") || "medium";
+        var ward = this.getParameter("sysparm_ward") || "";
+        var location = this.getParameter("sysparm_location") || "";
+        var description = this.getParameter("sysparm_description") || "";
+        var latitude = this.getParameter("sysparm_latitude") || "";
+        var longitude = this.getParameter("sysparm_longitude") || "";
+        var gpsCaptured = this.getParameter("sysparm_gps_captured") || "";
+
+        if (!citizenName || !phone || !issueType || !location) {
+            return this._fail("Please fill all required fields.");
+        }
+        if (phone.length != 10) {
+            return this._fail("Enter a valid 10-digit mobile number.");
+        }
+
+        // ---- citizen ----
+        // 
+		// ---- citizen (real field names) ----
+var F = { name: "citizen_name", phone: "phone", email: "emai0", ward: "ward_number", user: "user" };
+
+var loggedIn = gs.isLoggedIn();
+var userId = gs.getUserID();
+
+var citizen = new GlideRecord("x_snc_smart_urba_0_citizen");
+if (!citizen.isValidField(F.phone)) {
+    return this._fail("Citizen table is missing the phone field.");
+}
+
+citizen.addQuery(F.phone, phone);
+citizen.setLimit(1);
+citizen.query();
+
+var citizenId = "";
+
+if (citizen.next()) {
+    citizenId = citizen.getUniqueValue();
+    var linkedUser = citizen.getValue(F.user) || "";
+
+    if (loggedIn) {
+        if (linkedUser && linkedUser != userId) {
+            return this._fail("This mobile number is linked to another citizen account.");
+        }
+        citizen.setValue(F.name, citizenName);
+        if (ward) { citizen.setValue(F.ward, ward); }
+        if (email && !citizen.getValue(F.email)) { citizen.setValue(F.email, email); }
+        if (!linkedUser) { citizen.setValue(F.user, userId); }
+        citizen.update();
+    }
+    // guests reuse the record and never change it
+
+} else {
+    citizen.initialize();
+    citizen.setValue(F.name, citizenName);
+    citizen.setValue(F.phone, phone);
+    if (ward) { citizen.setValue(F.ward, ward); }
+    if (email) { citizen.setValue(F.email, email); }
+    if (loggedIn) { citizen.setValue(F.user, userId); }
+    citizenId = citizen.insert();
+}
+
+if (!citizenId) { return this._fail("Unable to create or retrieve citizen profile."); }
+
+        // ---- department from the chosen service category ----
+        var labels = { power: "Electricity", infrastructure: "Street" };
+        var departmentId = "";
+        if (service) {
+            var dept = new GlideRecord("x_snc_smart_urba_0_department");
+            var q = dept.addQuery("department_name", service);
+            q.addOrCondition("department_name", labels[service] || service);
+            dept.setLimit(1);
+            dept.query();
+            if (dept.next()) { departmentId = dept.getUniqueValue(); }
+        }
+
+        // ---- priority (adjust the right-hand values to your choice list) ----
+        var priorityMap = { critical: "1", high: "2", medium: "3", low: "4" };
+        var priority = priorityMap[priorityIn] || "3";
+
+        // ---- complaint ----
+        var complaint = new GlideRecord("x_snc_smart_urba_0_complaint");
+        complaint.initialize();
+
+        var complaintNumber = "SUCM-" + gs.generateGUID().substring(0, 8).toUpperCase();
+
+        complaint.setValue("complaint_number", complaintNumber);
+        complaint.setValue("citizen", citizenId);
+        complaint.setValue("issue_type", issueType);
+        complaint.setValue("priority", priority);
+        complaint.setValue("location", location);
+        complaint.setValue("description", description);
+        complaint.setValue("ward_number", ward);
+        complaint.setValue("reported_date", new GlideDateTime());
+        complaint.setValue("status", "new");
+        complaint.setValue("source", "portal");
+        if (departmentId) { complaint.setValue("department", departmentId); }
+        if (latitude && longitude) {
+            complaint.setValue("latitude", latitude);
+            complaint.setValue("longitude", longitude);
+        }
+        if (gpsCaptured) { complaint.setValue("gps_captured", gpsCaptured); }
+
+        var complaintId = complaint.insert();
+
+        if (!complaintId) {
+            gs.error("SUCM SUBMIT: complaint insert failed (check ACLs / mandatory fields)");
+            return this._fail("Complaint submission failed.");
+        }
+
+        gs.info("SUCM SUBMIT SUCCESS: " + complaintNumber);
+
+        return JSON.stringify({
+            success: true,
+            message: "Complaint submitted successfully.",
+            complaint_number: complaintNumber,
+            complaint_id: complaintId
+        });
+
+    } catch (e) {
+        gs.error("SUCM SUBMIT ERROR: " + e.message);
+        return this._fail("Error submitting complaint: " + e.message);
+    }
+},
+
+
+        // 4. ATTACH COMPLAINT PHOTO
+        attachComplaintPhoto: function() {
+
+            try {
+                var complaintId = this.getParameter("sysparm_complaint_id");
+                var fileName = this.getParameter("sysparm_file_name");
+                var contentType = this.getParameter("sysparm_content_type");
+                var fileData = this.getParameter("sysparm_file_data");
+
+                if (!complaintId || !fileName || !fileData) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Missing attachment information."
+                    });
+                }
+
+                var complaint = new GlideRecord(
+                    "x_snc_smart_urba_0_complaint"
+                );
+
+                if (!complaint.get(complaintId)) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Complaint not found."
+                    });
+                }
+
+                var attachment = new GlideSysAttachment();
+
+                var attachmentId = attachment.writeBase64(
+                    complaint,
+                    fileName,
+                    contentType || "application/octet-stream",
+                    fileData
+                );
+
+                if (!attachmentId) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Photo attachment failed."
+                    });
+                }
+
+                return JSON.stringify({
+                    success: true,
+                    message: "Photo attached successfully.",
+                    attachment_id: attachmentId
+                });
+
+            }
+            catch (e) {
+                gs.error("SUCM PHOTO ERROR: " + e.message);
+
+                return JSON.stringify({
+                    success: false,
+                    message: e.message
+                });
+            }
+        },
+
+
+        // // 5. GET MY COMPLAINTS
+        // getMyComplaints: function() {
+
+        //     try {
+        //         var phone = this.getParameter("sysparm_phone") ||
+        //                     this.getParameter("sysparm_mobile_number");
+
+        //         if (!phone) {
+        //             return JSON.stringify({
+        //                 success: false,
+        //                 message: "Mobile number is required.",
+        //                 complaints: []
+        //             });
+        //         }
+
+        //         phone = phone.replace(/\D/g, "");
+
+        //         if (phone.length !== 10) {
+        //             return JSON.stringify({
+        //                 success: false,
+        //                 message: "Enter a valid 10-digit mobile number.",
+        //                 complaints: []
+        //             });
+        //         }
+
+        //         var citizen = new GlideRecord(
+        //             "x_snc_smart_urba_0_citizen"
+        //         );
+
+        //         citizen.addQuery("phone", phone);
+        //         citizen.setLimit(1);
+        //         citizen.query();
+
+        //         if (!citizen.next()) {
+        //             return JSON.stringify({
+        //                 success: false,
+        //                 message: "Citizen profile not found.",
+        //                 complaints: []
+        //             });
+        //         }
+
+        //         var citizenId = citizen.getUniqueValue();
+
+        //         var result = {
+        //             success: true,
+        //             citizen_name: citizen.getValue("citizen_name") || "",
+        //             complaints: []
+        //         };
+
+        //         var gr = new GlideRecord(
+        //             "x_snc_smart_urba_0_complaint"
+        //         );
+
+        //         gr.addQuery("citizen", citizenId);
+        //         gr.orderByDesc("reported_date");
+        //         gr.query();
+
+        //         while (gr.next()) {
+
+        //             result.complaints.push({
+        //                 sys_id: gr.getUniqueValue(),
+        //                 complaint_number: gr.getValue("complaint_number") || "",
+        //                 issue_type: gr.getDisplayValue("issue_type") || "",
+        //                 department: gr.getDisplayValue("department") || "",
+        //                 description: gr.getValue("description") || "",
+        //                 location: gr.getValue("location") || "",
+        //                 ward_number: gr.getValue("ward_number") || "",
+        //                 priority: gr.getDisplayValue("priority") || "",
+        //                 status: gr.getDisplayValue("status") || "",
+        //                 reported_date: gr.getDisplayValue("reported_date") || "",
+        //                 assigned_worker: gr.getDisplayValue("assigned_worker") || "",
+        //                 resolution_notes: gr.getValue("resolution_notes") || ""
+        //             });
+        //         }
+
+        //         return JSON.stringify(result);
+
+        //     }
+        //     catch (e) {
+        //         gs.error("SUCM MY COMPLAINTS ERROR: " + e.message);
+
+        //         return JSON.stringify({
+        //             success: false,
+        //             message: e.message,
+        //             complaints: []
+        //         });
+        //     }
+        // },
+
+
+        // 6. TRACK COMPLAINT
+        trackComplaint: function() {
+
+            try {
+                gs.info("SUCM TRACK: Function called");
+
+                var complaintNumber = this.getParameter(
+                    "sysparm_complaint_number"
+                );
+
+                if (!complaintNumber) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Please enter a complaint number."
+                    });
+                }
+
+                complaintNumber = complaintNumber.trim().toUpperCase();
+
+                gs.info("SUCM TRACK: Searching " + complaintNumber);
+
+                var gr = new GlideRecord(
+                    "x_snc_smart_urba_0_complaint"
+                );
+
+                gr.addQuery("complaint_number", complaintNumber);
+                gr.setLimit(1);
+                gr.query();
+
+                if (!gr.next()) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Complaint not found."
+                    });
+                }
+
+                return JSON.stringify({
+                    success: true,
+                    complaint_number: gr.getValue("complaint_number") || "",
+                    issue_type: gr.getDisplayValue("issue_type") || "",
+                    department: gr.getDisplayValue("department") || "",
+                    location: gr.getValue("location") || "",
+                    ward_number: gr.getValue("ward_number") || "",
+					ward: gr.getValue("ward_number") || "",
+                    priority: gr.getDisplayValue("priority") || "",
+                    reported_date: gr.getDisplayValue("reported_date") || "",
+                    status: gr.getDisplayValue("status") || "",
+                    resolution_notes: gr.getValue("resolution_notes") || ""
+                });
+
+            }
+            catch (e) {
+                gs.error("SUCM TRACK ERROR: " + e.message);
+
+                return JSON.stringify({
+                    success: false,
+                    message: "Tracking error: " + e.message
+                });
+            }
+        },
+
+
+        // 7. GET ASSIGNED CREW DETAILS
+        getAssignedCrewDetails: function() {
+
+            try {
+                var complaintId = this.getParameter(
+                    "sysparm_complaint_id"
+                );
+
+                if (!complaintId) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Complaint ID is required."
+                    });
+                }
+
+                var workOrder = new GlideRecord(
+                    "x_snc_smart_urba_0_work_order"
+                );
+
+                workOrder.addQuery("complaint", complaintId);
+                workOrder.orderByDesc("sys_created_on");
+                workOrder.setLimit(1);
+                workOrder.query();
+
+                if (!workOrder.next()) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "No work order found."
+                    });
+                }
+
+                var crewId = workOrder.getValue("field_crew");
+
+                if (!crewId) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "No field crew assigned."
+                    });
+                }
+
+                var crew = new GlideRecord(
+                    "x_snc_smart_urba_0_field_crew"
+                );
+
+                if (!crew.get(crewId)) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Field crew record not found."
+                    });
+                }
+
+                return JSON.stringify({
+                    success: true,
+                    crew: {
+                        name: crew.getValue("name") || "",
+                        availability: crew.getDisplayValue("availability") || "",
+                        zone: crew.getValue("zone") || "",
+                        department: crew.getDisplayValue("department") || ""
+                    }
+                });
+
+            }
+            catch (e) {
+                gs.error("SUCM CREW ERROR: " + e.message);
+
+                return JSON.stringify({
+                    success: false,
+                    message: e.message
+                });
+            }
+        },
+
+
+        // 8. GET ALL COMPLAINTS - ADMIN ONLY
+//         getAllComplaints: function() {
+
+//             try {
+//                 if (!gs.hasRole("admin") &&
+//                     !gs.hasRole("x_snc_smart_urba_0.admin")) {
+
+//                     return JSON.stringify({
+//                         success: false,
+//                         message: "Access denied."
+//                     });
+//                 }
+
+//                 var result = [];
+
+//                 var gr = new GlideRecord(
+//                     "x_snc_smart_urba_0_complaint"
+//                 );
+
+//                 gr.orderByDesc("reported_date");
+//                 gr.query();
+
+//                 while (gr.next()) {
+
+//                     result.push({
+//                         sys_id: gr.getUniqueValue(),
+//                         complaint_number: gr.getValue("complaint_number") || "",
+//                         issue_type: gr.getDisplayValue("issue_type") || "",
+//                         department: gr.getDisplayValue("department") || "",
+//                         description: gr.getValue("description") || "",
+//                         location: gr.getValue("location") || "",
+//                         ward_number: gr.getValue("ward_number") || "",
+//                         priority: gr.getDisplayValue("priority") || "",
+//                         status: gr.getDisplayValue("status") || "",
+//                         reported_date: gr.getDisplayValue("reported_date") || ""
+//                     });
+//                 }
+
+//                 return JSON.stringify({
+//                     success: true,
+//                     complaints: result
+//                 });
+
+//             }
+//             catch (e) {
+//                 gs.error("SUCM ALL COMPLAINTS ERROR: " + e.message);
+
+//                 return JSON.stringify({
+//                     success: false,
+//                     message: e.message,
+//                     complaints: []
+//                 });
+//             }
+//         },
+// 		_profileFields: [
+//     "full_name",
+//     "email",
+//     "mobile_number",
+//     "ward_number",
+//     "address",
+//     "landmark",
+//     "city",
+//     "state",
+//     "pincode"
+// ],
+// _textTypes: ["string", "email", "phone_number", "integer", "decimal", "url"],
+// _citizenTable: "x_snc_smart_urba_0_citizen",
+
+// // reference field on the citizen table that points to the logged-in user (if any)
+// _linkField: function (gr) {
+//     var names = ["user", "sys_user", "citizen_user"];
+//     for (var i = 0; i != names.length; i++) {
+//         if (gr.isValidField(names[i])) { return names[i]; }
+//     }
+//     return "";
+// },
+// 8. GET ALL COMPLAINTS - ADMIN ONLY
+getAllComplaints: function() {
+
+    try {
+
+        gs.info("SUCM LIST: getAllComplaints called");
+        gs.info("SUCM LIST: Current user = " + gs.getUserName());
+
+        var isAdmin =
+            gs.hasRole("admin") ||
+            gs.hasRole("x_snc_smart_urba_0.admin") ||
+            gs.hasRole("x_snc_smart_urba_0.sucm_admin");
+
+        if (!isAdmin) {
+
+            gs.info("SUCM LIST: Access denied for " + gs.getUserName());
+
+            return JSON.stringify({
+                success: false,
+                message: "Access denied. Admin role required.",
+                complaints: []
+            });
+        }
+
+        var result = [];
+
+        var gr = new GlideRecord(
+            "x_snc_smart_urba_0_complaint"
+        );
+
+        gr.orderByDesc("reported_date");
+        gr.query();
+
+        while (gr.next()) {
+
+            result.push({
+
+                sys_id: gr.getUniqueValue(),
+
+                complaint_number:
+                    gr.getValue("complaint_number") || "",
+
+                citizen_name:
+                    gr.getDisplayValue("citizen") || "",
+
+                issue_type:
+                    gr.getDisplayValue("issue_type") || "",
+
+                department:
+                    gr.getDisplayValue("department") || "",
+
+                description:
+                    gr.getValue("description") || "",
+
+                location:
+                    gr.getValue("location") || "",
+
+                ward_number:
+                    gr.getValue("ward_number") || "",
+
+                priority:
+                    gr.getDisplayValue("priority") || "",
+
+                status:
+                    gr.getDisplayValue("status") || "",
+
+                reported_date:
+                    gr.getDisplayValue("reported_date") || ""
+
+            });
+        }
+
+        gs.info("SUCM LIST: Total complaints fetched = " + result.length);
+
+        return JSON.stringify({
+            success: true,
+            complaints: result
+        });
+
+    } catch (e) {
+
+        gs.error("SUCM ALL COMPLAINTS ERROR: " + e.message);
+
+        return JSON.stringify({
+            success: false,
+            message: e.message,
+            complaints: []
+        });
+    }
+},
+_findCitizen: function () {
+
+    if (!gs.isLoggedIn()) {
+        return null;
+    }
+
+    var userId = gs.getUserID();
+    var userEmail = gs.getUser().getEmail();
+
+    // First: Find by logged-in ServiceNow user reference
+    var gr = new GlideRecord(this._citizenTable);
+
+    if (gr.isValidField("user")) {
+        gr.addQuery("user", userId);
+        gr.setLimit(1);
+        gr.query();
+
+        if (gr.next()) {
+            return gr;
+        }
+    }
+
+    // Second: Find by logged-in user's email
+    if (userEmail && gr.isValidField("email")) {
+
+        gr = new GlideRecord(this._citizenTable);
+        gr.addQuery("email", userEmail);
+        gr.setLimit(1);
+        gr.query();
+
+        if (gr.next()) {
+            return gr;
+        }
+    }
+
+    gs.info("SUCM PROFILE: No citizen found for user: " + userId);
+
+    return null;
+},
+_profile: function (gr) {
+    var self = this, out = [];
+    var linked = this._linkField(gr) != "";
+    this._profileFields.forEach(function (f) {
+        if (!gr.isValidField(f)) { return; }
+        var el = gr.getElement(f);
+        var type = String(el.getED().getInternalType());
+        var editable = self._textTypes.indexOf(type) != -1;
+        if (f == "email" && !linked) { editable = false; }   // email is the lookup key when no user link exists
+        out.push({
+            name: f,
+            label: String(el.getLabel()),
+            value: gr.getDisplayValue(f) || "",
+            editable: editable
+        });
+    });
+    return out;
+},
+
+getMyProfile: function () {
+    var gr = this._findCitizen();
+    if (!gr) {
+        return JSON.stringify({ success: false, message: "No citizen profile is linked to your login." });
+    }
+    return JSON.stringify({ success: true, fields: this._profile(gr) });
+},
+
+updateMyProfile: function () {
+    try {
+        var gr = this._findCitizen();
+        if (!gr) { return this._fail("No citizen profile is linked to your login."); }
+
+        var changes = JSON.parse(this.getParameter("sysparm_changes") || "{}");
+        var editable = {};
+        this._profile(gr).forEach(function (p) { if (p.editable) { editable[p.name] = true; } });
+
+        for (var name in changes) {
+            if (!editable[name]) { return this._fail("This field cannot be edited: " + name); }
+            var val = String(changes[name]).trim();
+
+            if (name == "citizen_name" && !val) { return this._fail("Name cannot be empty."); }
+
+            if (name == "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+                return this._fail("Enter a valid email address.");
+            }
+
+            if (name == "phone" || name == "mobile_number") {
+                val = val.replace(/\D/g, "");
+                if (val.length != 10) { return this._fail("Phone number must be 10 digits."); }
+                var dup = new GlideRecord(this._citizenTable);
+                dup.addQuery(name, val);
+                dup.addQuery("sys_id", "!=", gr.getUniqueValue());
+                dup.setLimit(1);
+                dup.query();
+                if (dup.hasNext()) { return this._fail("This phone number is already registered."); }
+            }
+            gr.setValue(name, val);
+        }
+
+        if (!gr.update()) { return this._fail("Unable to save changes."); }
+        return JSON.stringify({ success: true, fields: this._profile(gr) });
+
+    } catch (e) {
+        gs.error("SUCM PROFILE ERROR: " + e.message);
+        return this._fail("Update error: " + e.message);
+    }
+},
+
+_fail: function (msg) {
+    return JSON.stringify({ success: false, message: msg });
+},
+
+        type: "SUCMCitizenComplaintAjax"
+    }
+);
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 16:28:25</sys_created_on>
+        <sys_id>50607031ddcd53107f4473de071a1ef6</sys_id>
+        <sys_mod_count>10</sys_mod_count>
+        <sys_name>SUCMCitizenComplaintAjax</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_include_50607031ddcd53107f4473de071a1ef6</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 16:25:08</sys_updated_on>
+    </sys_script_include>
+</record_update>

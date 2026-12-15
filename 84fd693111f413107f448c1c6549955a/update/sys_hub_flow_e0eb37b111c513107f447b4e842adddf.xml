@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_flow">
+    <sys_hub_flow action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,timeFromCreateToActivate=447000,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Automatically updates SLA status when complaint SLA deadline is crossed.</description>
+        <display_name_after_preview/>
+        <flow_priority>MEDIUM</flow_priority>
+        <generation_source/>
+        <internal_name>sucm__sla_breach_status_update</internal_name>
+        <label_cache>[{"name":"a219db51-cf08-4539-8aec-ec778a14ccdd.item","label":"2 - For Each➛Complaint Record","reference":"x_snc_smart_urba_0_complaint","reference_display":"Complaint","type":"reference","base_type":"reference","usedInstances":{"80a57a82-7a1e-49c1-922e-b95bbe04a0b2":["record"]},"attributes":{"pills_draggable_inside_block":"true","pills_draggable_outside_block":"false"}},{"name":"9a96b7a7-1509-49e2-9fa5-f49cad241398.Records","label":"1 - Look Up Records➛Complaint Records","reference":"x_snc_smart_urba_0_complaint","reference_display":"Complaint","type":"records","base_type":"records","usedInstances":{"a219db51-cf08-4539-8aec-ec778a14ccdd":["items"]},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Repeat_1.run_start_date_time","label":"Trigger - Repeat ➛Run Start Date/Time","type":"glide_date_time","base_type":"glide_date_time","usedInstances":{"9a96b7a7-1509-49e2-9fa5-f49cad241398":[null]},"attributes":{"test_input_hidden":"true"}}]</label_cache>
+        <master_snapshot>fd9d3f7511c513107f447b4e842addf9</master_snapshot>
+        <master_snapshot_digest/>
+        <name>SUCM - SLA Breach Status Update</name>
+        <natlang/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <remote_trigger_id>069d7f7511c513107f447b4e842add62</remote_trigger_id>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <show_draft_actions>false</show_draft_actions>
+        <show_triggered_flows>false</show_triggered_flows>
+        <status>published</status>
+        <substatus/>
+        <sys_class_name>sys_hub_flow</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:16:06</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e0eb37b111c513107f447b4e842adddf</sys_id>
+        <sys_mod_count>16</sys_mod_count>
+        <sys_name>SUCM - SLA Breach Status Update</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_hub_flow_e0eb37b111c513107f447b4e842adddf</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <type>flow</type>
+        <updation_source/>
+        <version>2</version>
+        <version_record>d69d7f7511c513107f447b4e842addcc</version_record>
+    </sys_hub_flow>
+    <sys_translated_text action="delete_multiple" query="documentkey=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_variable_value action="delete_multiple" query="document_key=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_flow_timer_trigger action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <day_of_month>1</day_of_month>
+        <day_of_week/>
+        <name/>
+        <published_version/>
+        <run_period>1970-01-01 00:15:01</run_period>
+        <run_start>2026-12-10 07:23:34</run_start>
+        <sys_class_name>sys_flow_timer_trigger</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>069d7f7511c513107f447b4e842add62</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <time/>
+        <timer_type>1</timer_type>
+        <trigger_definition display_value="Repeat">f63f0d94c32222002841b63b12d3aeed</trigger_definition>
+    </sys_flow_timer_trigger>
+    <sys_flow_trigger_auto_script action="delete_multiple" query="name=Trigger:069d7f7511c513107f447b4e842add62^sys_idNOT IN4e9d7f7511c513107f447b4e842add62"/>
+    <sys_flow_trigger_auto_script action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <business_calendar/>
+        <condition/>
+        <conditional>false</conditional>
+        <entered_run_end/>
+        <entered_run_start/>
+        <entered_time/>
+        <max_drift/>
+        <name>Trigger:069d7f7511c513107f447b4e842add62</name>
+        <offset/>
+        <offset_type>0</offset_type>
+        <repeat_every/>
+        <run_as display_value="System Administrator">6816f79cc0a8016401c5a33be04be441</run_as>
+        <run_as_tz/>
+        <run_dayofmonth>1</run_dayofmonth>
+        <run_dayofweek/>
+        <run_daysofweek/>
+        <run_end/>
+        <run_month/>
+        <run_period>1970-01-01 00:15:01</run_period>
+        <run_start>2026-12-10 07:38:35</run_start>
+        <run_time/>
+        <run_type>periodically</run_type>
+        <run_weekinmonth/>
+        <script><![CDATA[sn_flow_trigger.FlowTriggerAPI.fireTimerTrigger('069d7f7511c513107f447b4e842add62');]]></script>
+        <sys_class_name>sys_flow_trigger_auto_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_id>4e9d7f7511c513107f447b4e842add62</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <time_zone/>
+        <trigger display_value="">069d7f7511c513107f447b4e842add62</trigger>
+        <upgrade_safe>true</upgrade_safe>
+    </sys_flow_trigger_auto_script>
+    <sys_trigger_runner_mapping action="delete_multiple" query="identifier=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=e0eb37b111c513107f447b4e842adddf^sys_idNOT INeceb37b111c513107f447b4e842adddf"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>e0eb37b111c513107f447b4e842adddf</id>
+        <name>SUCM - SLA Breach Status Update</name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:16:06</sys_created_on>
+        <sys_id>eceb37b111c513107f447b4e842adddf</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:16:06</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=eceb37b111c513107f447b4e842adddf"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=e0eb37b111c513107f447b4e842adddf^sys_idNOT INae4cf3f111c513107f447b4e842addd2"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="SUCM - SLA Breach Status Update">e0eb37b111c513107f447b4e842adddf</flow>
+        <generation_source/>
+        <name>Repeat</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:17:53</sys_created_on>
+        <sys_id>ae4cf3f111c513107f447b4e842addd2</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:33</sys_updated_on>
+        <trigger_definition display_value="Repeat">f63f0d94c32222002841b63b12d3aeed</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/3VSy07DMBD8FeRziZy2vHJDQpU4QKWCuCAUbexNa2n9wHEKAfHvbB6tEIgoF894Z2dGfv4UBBWSKMQGA0ISM2FcwuiAHruAjG/JaCx1GyEZ75i34DQkHztRpNjiTNTR20e0gSDxQA3UMOijxiiKXMqZ2AO1+NA1t5r1WMGB7ZXjYePAM5BfXchTmfN/ImWRnxUyZ1btDOmIThTPLzMRIPJ06rU/f1Gml8/VWb3UV0u1mPMn5fxymVfniyqf6wVgtWDBP4l/+0n/JP+ZCd8TOo36GPhPLRFBrx11xxs7bnYswMJ7Yz5wkopYI4dQOJLHY6lNw6V2I6x23ihch8HLgCSoaJpRnlrr7sccfNZYQ0vpaSqWkbZhPQ7InnsXk6X6YeffNoeFK+OGgBNJXgEdT5BSNFWbsOmbR0LLQqWFEIzbliH6vRmG2YvNhuqymvwbL23M1mWgeuMZVwTZivGbAX6CaPoUdyzDw19D+vK17feOOSbH5RiaL0ylrAzS9JwaFU1I17xgf3h/Xy/fGTAE89oCAAA=</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>repeat</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=e0eb37b111c513107f447b4e842adddf^sys_idNOT IN2f6c3bf111c513107f447b4e842add51,647df77511c513107f447b4e842addc1"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Look Up Records">43400a1587003300663ca1bb36cb0b4b</action_type>
+        <action_type_parent display_value="Look Up Records">d1c56ec50b30030085c083eb37673a50</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>43400a1587003300663ca1bb36cb0b4b</compiled_snapshot>
+        <display_text/>
+        <flow display_value="SUCM - SLA Breach Status Update">e0eb37b111c513107f447b4e842adddf</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:18:30</sys_created_on>
+        <sys_id>2f6c3bf111c513107f447b4e842add51</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:38:40</sys_updated_on>
+        <ui_id>9a96b7a7-1509-49e2-9fa5-f49cad241398</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VX227iMBD9FZRnhJJCaZe3FVWllXqR2qov3a41cRyw1nGytsOliH/fcZyECNIuSCC12jc8M/acmTnHMS8rj0feyLuMB74Pwfnlhe/3+74/HPYpBGHYH9LQDweh1/UkJAwjDYSC4XIGIrfrBdGSEp2AMiRXIRCf0DTJBHBpMCziGn8vn8voccNFp1xEiklv9PLa9TJQmMAw5Y1WW659EQoImcDQpxLiFmKzzOolKXzOdtPc1rlzjlRFForf9djCMBkxxBCD0KzrJSAjMKla1hbFILqXYmOY2gpHnmeDF5q/Yd5L38bFDKuizPnqJSm75MzxFRh4NCqnJldlKJ2mnDLt+hGxGHJhxk2bC7jPDE+l2+LKdrtTkSfyzrXDqw+ohoKWXCMIltlCLfKyjPhxms4fKpTXXBY9KZ0ipSDqFRijeJgbi2flMcESPIgkkGVcTkim0hkvNiOWpDcRuOjFIp1jUs0nsgfUAu9hX6F3jfarwvwMitsqbvEY3IyAuECGEDdCneaqaOWMUJHrwqFAaneWt+56eqnHArTeVI4tJ39yi9v1oayYuKbZLVTxzHzHI2asLG7d3Usk5/6GcjSVEbcodEMpWgDRBkyuf+Z4QMSl7ctEMa1/WR/+wDnZXSTKWRFDV6sHxAiGBD2VS7sdZYZdYsTwhK3Xuwo7UZZjirXoVCXWcbNVbe0rZbtju2k7oJRtcDTZYh1fSbiY/PPp9nAluhb8Q4704kOSnW/4pFPks+tlQ4+72jmY53tAqHh+b5nZCZfvoSppHnMmorav07V1bH2dzv7Pr9OnJDkCioibHpeCy+KpgUBPxX7/4yv22xbPCno1vkXWBpruagA6Ju28HayEPeBUSnjE3J0nh6cFYnXfF5TZvusrYymA/tEE0D87jgBWdZl1I1t6Xr0u7TSr+DcbD9vxSMHGhmDdJrCDcgaH5jxb7wq4f5CCm2Rznqt3OHfkZ+g7iuye8gqY4tYyH3H6JXMeTZjZZK+iotTMQfxu85eMI9WgivJO8KQdfCjbYbCRKCrFvh1xeM03bYDPo907JOg682FXyB5YqnbcwqLzUINpRVheI6h0Nilm07xHftTWkuSDIz4YP+2XtBpWqwarmX2Jf4LHE8LrXw9r8qQCEQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=2f6c3bf111c513107f447b4e842add51"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="SUCM - SLA Breach Status Update">e0eb37b111c513107f447b4e842adddf</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>a219db51-cf08-4539-8aec-ec778a14ccdd</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:22:56</sys_created_on>
+        <sys_id>647df77511c513107f447b4e842addc1</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:38:40</sys_updated_on>
+        <ui_id>80a57a82-7a1e-49c1-922e-b95bbe04a0b2</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVTU/jMBD9K8jntkqaFtreVq2QVmJBghUXFlkTe0ItOR9rO0C36n/fceK0EaAuSFzQ9jZf9nvP85q7LVOSLdgEZRTP41ORxEkyjqLxbBKnp0kaj2UCiDEbsAJypE6DojSS4kfQtU9stzCO5zKdxkORRbPhZJrMhzNAMURxdjaDeCKElCPlMN/taE4qW2nY3IZxyoi10tJgwRZ39wNWgaGbHBq22L4ovReqhhQ1tV53WF9id5vKx7IUdY6F46pLXoTJVaicfF9RhYY8nDgaMHx2WEgkIBloiwOWQyHBlWbDFs7UlDAI8qrQm33HWhWuJZrDs1V/6OZJ5PsyJGYiiLAPeRCoTWcrcHBDJwtXm71epRJoW00kZlBrt+zn2oaryqmyaEccpLqbLnWdF5etImx/QO89aksgsPI8PfKWVnazLp+uO5DnqmgkCRR1KUDvI3DOqLR2Hs6WocZG4xyqShUPvDLlo2qGCUo+etAUjDJdPtGdVj0UIxAe94hUhdE55VdN+haM8iR+0DE0vBswu7FLDdYeqJCG/HftkbTEAgXeqNBIwJtN8MPCqMp9o6seMQDfDYIZ0umxDRPzw0L1zjwY4pnbQnCbg3G8NinwiBNRelK/B6/2f9krfcwI74DZGeFn8/xvww5eeJW76M+eXLaF4ITppzlh9pWcEGh8eSv8ywDR+OhfbG+Tmp23veW3Grh14Gr7q46iRKa0BGKN8vXiH+n8mA/egbbzwblCLe0b8DsToDejQ97SeWGEUDy5DcX9Z+HT3BCfRs3vC3niv/k63P8FuAouYiwJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=647df77511c513107f447b4e842addc1"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=e0eb37b111c513107f447b4e842adddf^sys_idNOT IN3afc3b3511c513107f447b4e842add85"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">1c9dfb7511c513107f447b4e842adda5</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="SUCM - SLA Breach Status Update">e0eb37b111c513107f447b4e842adddf</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="For Each">098e1dc5c3e232002841b63b12d3ae33</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:20:53</sys_created_on>
+        <sys_id>3afc3b3511c513107f447b4e842add85</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:33</sys_updated_on>
+        <ui_id>a219db51-cf08-4539-8aec-ec778a14ccdd</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/51STW/bMAz9Lzonhj/StMqtwFCgh65AV/QyFAYt0YlQWdIkOaln+L+Pip1s6HEnm4/k43siR2b76PoYXu19CGpv2O7n+4opkzD6H5mBDtmOqYhdYCt2BN2neBw58G1zC7fr4ibn6w3Hcs1buFm3Gy5Alpui4nfZCwrrZZgmapUqOA3D2/8ziIPS0uMi0oEnbRE9241fUnFwWGtoUNOghYH6laSw4LLlRc5FVW6rMs/Lu03RbKumKGUFKLdUd+l8XEx/eYPETqG/8tInqSjzFcPPiEYiDWpBB1yxDoyEaP3AdtH3BHgE+Wz0cK04KBOJjqXaz6B+E3eR56mwRXIkcE5ew3p5yBkWB6sEPruorJmRCI1eeoTVfWe+z/LTCrCFXsfLCgjpA/GhS5qTikVS++NgTy+XgQ/KnP0tSW0F6GsEMXrV9BFDWgNq7Iio7sA5Zfa18/aozs2kpcv2moKs1fZEQ9O5ZSCS8IyeCLIHwr+d4TfwKrl4Ihpqns7u6199mjv7WBTXs2kqCMIrF++J7oiLuOk93evMFObDkChUoIGvCXu8XHlKDLRkJf6FTtZ/JKl/sekPvUP19C8DAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=e0eb37b111c513107f447b4e842adddf"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_e0eb37b111c513107f447b4e842adddf"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_e0eb37b111c513107f447b4e842adddf"/>
+    <sys_hub_flow_snapshot action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Automatically updates SLA status when complaint SLA deadline is crossed.</description>
+        <flow_priority>MEDIUM</flow_priority>
+        <internal_name>sucm__sla_breach_status_update</internal_name>
+        <label_cache>[{"name":"a219db51-cf08-4539-8aec-ec778a14ccdd.item","label":"2 - For Each➛Complaint Record","reference":"x_snc_smart_urba_0_complaint","reference_display":"Complaint","type":"reference","base_type":"reference","usedInstances":{"80a57a82-7a1e-49c1-922e-b95bbe04a0b2":["record"]},"attributes":{"pills_draggable_inside_block":"true","pills_draggable_outside_block":"false"}},{"name":"9a96b7a7-1509-49e2-9fa5-f49cad241398.Records","label":"1 - Look Up Records➛Complaint Records","reference":"x_snc_smart_urba_0_complaint","reference_display":"Complaint","type":"records","base_type":"records","usedInstances":{"a219db51-cf08-4539-8aec-ec778a14ccdd":["items"]},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Repeat_1.run_start_date_time","label":"Trigger - Repeat ➛Run Start Date/Time","type":"glide_date_time","base_type":"glide_date_time","usedInstances":{"9a96b7a7-1509-49e2-9fa5-f49cad241398":[null]},"attributes":{"test_input_hidden":"true"}}]</label_cache>
+        <master>true</master>
+        <name>SUCM - SLA Breach Status Update</name>
+        <natlang/>
+        <outputs/>
+        <parent_flow display_value="SUCM - SLA Breach Status Update">e0eb37b111c513107f447b4e842adddf</parent_flow>
+        <remote_trigger_id/>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <status>published</status>
+        <sys_class_name>sys_hub_flow_snapshot</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>fd9d3f7511c513107f447b4e842addf9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <type>flow</type>
+        <version>2</version>
+    </sys_hub_flow_snapshot>
+    <sys_translated_text action="delete_multiple" query="documentkey=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_variable_value action="delete_multiple" query="document_key=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=fd9d3f7511c513107f447b4e842addf9^sys_idNOT IN7d9d3f7511c513107f447b4e842addfa"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>fd9d3f7511c513107f447b4e842addf9</id>
+        <name>SUCM - SLA Breach Status Update</name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_id>7d9d3f7511c513107f447b4e842addfa</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=7d9d3f7511c513107f447b4e842addfa"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=fd9d3f7511c513107f447b4e842addf9^sys_idNOT INb59d7f7511c513107f447b4e842add51"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="SUCM - SLA Breach Status Update">fd9d3f7511c513107f447b4e842addf9</flow>
+        <generation_source/>
+        <name>Repeat</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_id>b59d7f7511c513107f447b4e842add51</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <trigger_definition display_value="Repeat">f63f0d94c32222002841b63b12d3aeed</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/3VSy07DMBD8FeRziZy2vHJDQpU4QKWCuCAUbexNa2n9wHEKAfHvbB6tEIgoF894Z2dGfv4UBBWSKMQGA0ISM2FcwuiAHruAjG/JaCx1GyEZ75i34DQkHztRpNjiTNTR20e0gSDxQA3UMOijxiiKXMqZ2AO1+NA1t5r1WMGB7ZXjYePAM5BfXchTmfN/ImWRnxUyZ1btDOmIThTPLzMRIPJ06rU/f1Gml8/VWb3UV0u1mPMn5fxymVfniyqf6wVgtWDBP4l/+0n/JP+ZCd8TOo36GPhPLRFBrx11xxs7bnYswMJ7Yz5wkopYI4dQOJLHY6lNw6V2I6x23ihch8HLgCSoaJpRnlrr7sccfNZYQ0vpaSqWkbZhPQ7InnsXk6X6YeffNoeFK+OGgBNJXgEdT5BSNFWbsOmbR0LLQqWFEIzbliH6vRmG2YvNhuqymvwbL23M1mWgeuMZVwTZivGbAX6CaPoUdyzDw19D+vK17feOOSbH5RiaL0ylrAzS9JwaFU1I17xgf3h/Xy/fGTAE89oCAAA=</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>repeat</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=fd9d3f7511c513107f447b4e842addf9^sys_idNOT INf99d7f7511c513107f447b4e842add4f,f59d7f7511c513107f447b4e842add50"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Look Up Records">43400a1587003300663ca1bb36cb0b4b</action_type>
+        <action_type_parent display_value="Look Up Records">d1c56ec50b30030085c083eb37673a50</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>43400a1587003300663ca1bb36cb0b4b</compiled_snapshot>
+        <display_text/>
+        <flow display_value="SUCM - SLA Breach Status Update">fd9d3f7511c513107f447b4e842addf9</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_id>f99d7f7511c513107f447b4e842add4f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <ui_id>9a96b7a7-1509-49e2-9fa5-f49cad241398</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VX227iMBD9FZRnhJJCaZe3FVWllXqR2qov3a41cRyw1nGytsOliH/fcZyECNIuSCC12jc8M/acmTnHMS8rj0feyLuMB74Pwfnlhe/3+74/HPYpBGHYH9LQDweh1/UkJAwjDYSC4XIGIrfrBdGSEp2AMiRXIRCf0DTJBHBpMCziGn8vn8voccNFp1xEiklv9PLa9TJQmMAw5Y1WW659EQoImcDQpxLiFmKzzOolKXzOdtPc1rlzjlRFForf9djCMBkxxBCD0KzrJSAjMKla1hbFILqXYmOY2gpHnmeDF5q/Yd5L38bFDKuizPnqJSm75MzxFRh4NCqnJldlKJ2mnDLt+hGxGHJhxk2bC7jPDE+l2+LKdrtTkSfyzrXDqw+ohoKWXCMIltlCLfKyjPhxms4fKpTXXBY9KZ0ipSDqFRijeJgbi2flMcESPIgkkGVcTkim0hkvNiOWpDcRuOjFIp1jUs0nsgfUAu9hX6F3jfarwvwMitsqbvEY3IyAuECGEDdCneaqaOWMUJHrwqFAaneWt+56eqnHArTeVI4tJ39yi9v1oayYuKbZLVTxzHzHI2asLG7d3Usk5/6GcjSVEbcodEMpWgDRBkyuf+Z4QMSl7ctEMa1/WR/+wDnZXSTKWRFDV6sHxAiGBD2VS7sdZYZdYsTwhK3Xuwo7UZZjirXoVCXWcbNVbe0rZbtju2k7oJRtcDTZYh1fSbiY/PPp9nAluhb8Q4704kOSnW/4pFPks+tlQ4+72jmY53tAqHh+b5nZCZfvoSppHnMmorav07V1bH2dzv7Pr9OnJDkCioibHpeCy+KpgUBPxX7/4yv22xbPCno1vkXWBpruagA6Ju28HayEPeBUSnjE3J0nh6cFYnXfF5TZvusrYymA/tEE0D87jgBWdZl1I1t6Xr0u7TSr+DcbD9vxSMHGhmDdJrCDcgaH5jxb7wq4f5CCm2Rznqt3OHfkZ+g7iuye8gqY4tYyH3H6JXMeTZjZZK+iotTMQfxu85eMI9WgivJO8KQdfCjbYbCRKCrFvh1xeM03bYDPo907JOg682FXyB5YqnbcwqLzUINpRVheI6h0Nilm07xHftTWkuSDIz4YP+2XtBpWqwarmX2Jf4LHE8LrXw9r8qQCEQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f99d7f7511c513107f447b4e842add4f"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="SUCM - SLA Breach Status Update">fd9d3f7511c513107f447b4e842addf9</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>a219db51-cf08-4539-8aec-ec778a14ccdd</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_id>f59d7f7511c513107f447b4e842add50</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <ui_id>80a57a82-7a1e-49c1-922e-b95bbe04a0b2</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVTU/jMBD9K8jntkqaFtreVq2QVmJBghUXFlkTe0ItOR9rO0C36n/fceK0EaAuSFzQ9jZf9nvP85q7LVOSLdgEZRTP41ORxEkyjqLxbBKnp0kaj2UCiDEbsAJypE6DojSS4kfQtU9stzCO5zKdxkORRbPhZJrMhzNAMURxdjaDeCKElCPlMN/taE4qW2nY3IZxyoi10tJgwRZ39wNWgaGbHBq22L4ovReqhhQ1tV53WF9id5vKx7IUdY6F46pLXoTJVaicfF9RhYY8nDgaMHx2WEgkIBloiwOWQyHBlWbDFs7UlDAI8qrQm33HWhWuJZrDs1V/6OZJ5PsyJGYiiLAPeRCoTWcrcHBDJwtXm71epRJoW00kZlBrt+zn2oaryqmyaEccpLqbLnWdF5etImx/QO89aksgsPI8PfKWVnazLp+uO5DnqmgkCRR1KUDvI3DOqLR2Hs6WocZG4xyqShUPvDLlo2qGCUo+etAUjDJdPtGdVj0UIxAe94hUhdE55VdN+haM8iR+0DE0vBswu7FLDdYeqJCG/HftkbTEAgXeqNBIwJtN8MPCqMp9o6seMQDfDYIZ0umxDRPzw0L1zjwY4pnbQnCbg3G8NinwiBNRelK/B6/2f9krfcwI74DZGeFn8/xvww5eeJW76M+eXLaF4ITppzlh9pWcEGh8eSv8ywDR+OhfbG+Tmp23veW3Grh14Gr7q46iRKa0BGKN8vXiH+n8mA/egbbzwblCLe0b8DsToDejQ97SeWGEUDy5DcX9Z+HT3BCfRs3vC3niv/k63P8FuAouYiwJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f59d7f7511c513107f447b4e842add50"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=fd9d3f7511c513107f447b4e842addf9^sys_idNOT IN759d7f7511c513107f447b4e842add4e"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">1c9dfb7511c513107f447b4e842adda5</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="SUCM - SLA Breach Status Update">fd9d3f7511c513107f447b4e842addf9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="For Each">098e1dc5c3e232002841b63b12d3ae33</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_id>759d7f7511c513107f447b4e842add4e</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <ui_id>a219db51-cf08-4539-8aec-ec778a14ccdd</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/51TXW+jMBD8L34miI80LXmrWlWqdHeV0qovpwot9pJYZ2zONkk5xH+/dSC06mOfYMe7szODGZjpfNt592JunZN7zba/3yImdcDofWAaGmRbJj02jkXsCKoL9TAUUGyqa7hepVdJsVoXmK2KGq5W9brgILJ1mhc38Q65scKNI40K6VoF/ev3GfhBKmFxFtmCJW0eLdsOX46koAVpIeoiTQqeZ5s8S5LsZp1Wm7xKM5EDig0RKqhQUevj7O6LWd+3obSThBn4Mc/sFpQeQUSWRAzfPWqBtL4G5TBiDWgB3tiebb3tCLAI4kmrfuk4SO2JjoXedyf/0cY0SUJjjWSI43S4lOWc4wTX9+Dhmai57+zcyg9GcnRTFAJr6JS/+4xNDU+tl0ZPIx4qdZk2qmv0rykJthBcPhshnSMR2AajQfrso34+mNPuovJB6nMo86EyHNRSgfdWVp0PegaGChsiKhtoW6n3ZWvNUZ6HSUsT7xUVca3MiZaGKxoDD8JjyhXiB8Lvz/ArWBlc/CQaGh4j5np3p8C5Dy8UYvm3C0omZ7OHcoohjHArW39LC444yx3fwq2fuJdMuXQk4SVgj5d/JRz0dIMk/wydjP0TxH9g438FV8r3dQMAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_fd9d3f7511c513107f447b4e842addf9"/>
+    <sys_hub_flow action="UPDATE">
+        <sys_id>e0eb37b111c513107f447b4e842adddf</sys_id>
+        <latest_snapshot>fd9d3f7511c513107f447b4e842addf9</latest_snapshot>
+        <compiler_build>glide-australia-02-11-2026__patch3-hotfix1-06-18-2026_06-19-2026_0938.zip</compiler_build>
+        <version_record/>
+    </sys_hub_flow>
+    <sys_flow_trigger_plan action="delete_multiple" query="plan_id=e0eb37b111c513107f447b4e842adddf^sys_idNOT IN429d7f7511c513107f447b4e842add65"/>
+    <sys_flow_trigger_plan action="INSERT_OR_UPDATE">
+        <binding_strategy>com.snc.process_flow.engine.binding.RunAlways</binding_strategy>
+        <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_flow_trigger_plan","id":"429d7f7511c513107f447b4e842add65","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
+        <plan_id>e0eb37b111c513107f447b4e842adddf</plan_id>
+        <snapshot>8b01c40e11c513107f447b4e842addc0</snapshot>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 07:23:34</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>429d7f7511c513107f447b4e842add65</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:23:34</sys_updated_on>
+        <trigger display_value="">069d7f7511c513107f447b4e842add62</trigger>
+    </sys_flow_trigger_plan>
+    <sys_flow_subflow_plan action="delete_multiple" query="plan_id=e0eb37b111c513107f447b4e842adddf"/>
+</record_update>

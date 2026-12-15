@@ -2,18 +2,33 @@
     <sys_ui_list parent="" relationship="" sys_domain="global" table="x_snc_smart_urba_0_department" version="2" view="sys_ref_list">
         <sys_ui_list_element action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
-            <element>sys_id</element>
-            <list_id display_value="x_snc_smart_urba_0_department" element="NULL" name="x_snc_smart_urba_0_department" parent="NULL" relationship="NULL" sys_domain="global" view="09f22e33292103107f44f3a98c182477">d04b12b111bc13107f448c1c654995a0</list_id>
+            <element>department_name</element>
+            <list_id display_value="x_snc_smart_urba_0_department" element="NULL" name="x_snc_smart_urba_0_department" parent="NULL" relationship="NULL" sys_domain="global" view="09f22e33292103107f44f3a98c182477">ba172591e08913107f4427b9a35099bf</list_id>
             <max_value>false</max_value>
             <min_value>false</min_value>
             <position>0</position>
             <sum>false</sum>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:58:12</sys_created_on>
-            <sys_id>104b12b111bc13107f448c1c654995a1</sys_id>
+            <sys_created_on>2026-12-08 07:09:07</sys_created_on>
+            <sys_id>b6172591e08913107f4427b9a35099c0</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:58:12</sys_updated_on>
+            <sys_updated_on>2026-12-08 07:09:07</sys_updated_on>
+        </sys_ui_list_element>
+        <sys_ui_list_element action="INSERT_OR_UPDATE">
+            <average_value>false</average_value>
+            <element>active</element>
+            <list_id display_value="x_snc_smart_urba_0_department" element="NULL" name="x_snc_smart_urba_0_department" parent="NULL" relationship="NULL" sys_domain="global" view="09f22e33292103107f44f3a98c182477">ba172591e08913107f4427b9a35099bf</list_id>
+            <max_value>false</max_value>
+            <min_value>false</min_value>
+            <position>1</position>
+            <sum>false</sum>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-08 07:09:07</sys_created_on>
+            <sys_id>3e172591e08913107f4427b9a35099c0</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-08 07:09:07</sys_updated_on>
         </sys_ui_list_element>
         <sys_ui_list action="INSERT_OR_UPDATE">
             <average_value>false</average_value>
@@ -27,10 +42,10 @@
             <sum>false</sum>
             <sys_class_name>sys_ui_list</sys_class_name>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-27 13:58:12</sys_created_on>
+            <sys_created_on>2026-12-08 07:09:07</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>d04b12b111bc13107f448c1c654995a0</sys_id>
+            <sys_id>ba172591e08913107f4427b9a35099bf</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_name>x_snc_smart_urba_0_department</sys_name>
             <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
@@ -38,7 +53,7 @@
             <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
             <sys_update_name>sys_ui_list_x_snc_smart_urba_0_department_sys_ref_list</sys_update_name>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 13:58:12</sys_updated_on>
+            <sys_updated_on>2026-12-08 07:09:07</sys_updated_on>
             <sys_user/>
             <view display_value="Reference List" name="sys_ref_list">09f22e33292103107f44f3a98c182477</view>
             <view_name/>

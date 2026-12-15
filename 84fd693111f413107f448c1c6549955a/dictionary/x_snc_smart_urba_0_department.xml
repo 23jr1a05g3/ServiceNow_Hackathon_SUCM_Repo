@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
     <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="c72b3d7111b813107f448c1c654995b7" label="Department" max_length="40" name="x_snc_smart_urba_0_department" type="collection">
-        <element label="Department Description" max_length="40" name="department_description" type="string"/>
+        <element label="working_hours" max_length="40" name="working_hour0" type="string"/>
+        <element label="Department Description" max_length="4000" name="department_description" type="string"/>
         <element choice="1" display="true" label="Department Name" max_length="40" name="department_name" type="choice">
             <choice>
-                <element inactive_on_update="false" label="Power" sequence="1" value="power"/>
-                <element inactive_on_update="false" label="Roads" sequence="2" value="roads"/>
-                <element inactive_on_update="false" label="Water" sequence="0" value="water"/>
+                <element inactive_on_update="false" label="Drainage" sequence="1" value="drainage"/>
+                <element inactive_on_update="false" label="Environment" sequence="2" value="environment"/>
+                <element inactive_on_update="false" label="Power" sequence="8" value="power"/>
+                <element inactive_on_update="false" label="Roads" sequence="9" value="roads"/>
+                <element inactive_on_update="false" label="Health" sequence="3" value="health"/>
+                <element inactive_on_update="false" label="Water" sequence="7" value="water"/>
+                <element inactive_on_update="false" label="Street" sequence="6" value="street"/>
+                <element inactive_on_update="false" label="Parks" sequence="4" value="parks"/>
+                <element inactive_on_update="false" label="Sanitation" sequence="5" value="sanitation"/>
+                <element inactive_on_update="false" label="Street Light" sequence="10" value="street_light"/>
+                <element inactive_on_update="false" label="Building" sequence="0" value="building"/>
             </choice>
         </element>
         <element label="Contact Number" max_length="40" name="contact_number" type="integer"/>
-        <element label="Working Hours" max_length="40" name="working_hours" type="integer"/>
+        <element active="false" label="Working_hours" max_length="40" name="working_hours" type="integer"/>
         <element label="Department Head" max_length="32" name="department_head" reference="sys_user" type="reference"/>
         <element label="Active" max_length="40" name="active" type="boolean"/>
         <element label="Department Code" max_length="40" name="department_code" type="string"/>

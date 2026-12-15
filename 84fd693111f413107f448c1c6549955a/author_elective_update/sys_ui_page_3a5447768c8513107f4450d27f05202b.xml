@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="DELETE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_dasboard.do</endpoint>
+        <html><![CDATA[<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+  <script>
+    window.location.replace("https://sya-nov-9578-0001.lab.service-now.com/now/platform-analytics-workspace/dashboards/params/edit/false/sys-id/29807fe7647413107f44ffe30ec0e88b");
+  </script>
+</j:jelly>]]></html>
+        <name>dasboard</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 05:49:17</sys_created_on>
+        <sys_id>3a5447768c8513107f4450d27f05202b</sys_id>
+        <sys_mod_count>23</sys_mod_count>
+        <sys_name>dasboard</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_3a5447768c8513107f4450d27f05202b</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 06:27:43</sys_updated_on>
+    </sys_ui_page>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_ui_page_3a5447768c8513107f4450d27f05202b</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ui_page"&gt;&lt;sys_ui_page action="INSERT_OR_UPDATE"&gt;&lt;category&gt;general&lt;/category&gt;&lt;client_script/&gt;&lt;description/&gt;&lt;direct&gt;false&lt;/direct&gt;&lt;endpoint&gt;x_snc_smart_urba_0_dasboard.do&lt;/endpoint&gt;&lt;html&gt;&lt;![CDATA[&lt;?xml version="1.0" encoding="utf-8" ?&gt;
+&lt;j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null"&gt;
+  &lt;script&gt;
+    window.location.replace("https://sya-nov-9578-0001.lab.service-now.com/now/platform-analytics-workspace/dashboards/params/edit/false/sys-id/29807fe7647413107f44ffe30ec0e88b");
+  &lt;/script&gt;
+&lt;/j:jelly&gt;]]&gt;&lt;/html&gt;&lt;name&gt;dasboard&lt;/name&gt;&lt;processing_script/&gt;&lt;sys_class_name&gt;sys_ui_page&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-13 05:49:17&lt;/sys_created_on&gt;&lt;sys_id&gt;3a5447768c8513107f4450d27f05202b&lt;/sys_id&gt;&lt;sys_mod_count&gt;23&lt;/sys_mod_count&gt;&lt;sys_name&gt;dasboard&lt;/sys_name&gt;&lt;sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Smart Urban Corporation Management"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ui_page_3a5447768c8513107f4450d27f05202b&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-13 06:27:43&lt;/sys_updated_on&gt;&lt;/sys_ui_page&gt;&lt;/record_update&gt;</payload>
+        <payload_hash>-1614808940</payload_hash>
+        <record_name>dasboard</record_name>
+        <reverted_from/>
+        <source>9c61eb6b64f013107f44ffe30ec0e80a</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 06:27:43</sys_created_on>
+        <sys_id>419dc77a8cc513107f4450d27f052024</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a26e15f7e20000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 06:27:43</sys_updated_on>
+        <type>UI Page</type>
+        <update_guid>459dc77ad0c5131038a09386ce876423</update_guid>
+        <update_guid_history>459dc77ad0c5131038a09386ce876423:-1614808940,406d037ab2c51310ae3d35d5a8550485:-1061992234,442d0b3a67c51310347344bfa8328103:-863945500,73dc0ff6cec51310943d6ec4983ee6b1:1584973536,849c4fb655c5131062ba14dccc731ad6:746387518,d27ccbb618c51310013708add608960e:1697897216,b26c4bb680c5131096250833f783c65a:2082626780,e3fb4b7613c513103fd5e4ff809f92dc:1460777110,33db03765ec5131024d0569c1e286e6a:-1453433164,137b0336b1c51310d971cbaa0bda37ff:-1281135765,506bcbf290c5131070c5e848f772ceac:-834468834,003b47f2a4c51310ab7e4ef984af64c4:-128431416,ff0b03f22ac5131059022174dfb5ca02:1457678862,3fea4fb209c51310524f14d54c25e999:-1855147842,487a8f7244c51310186e0c130aa57e8b:1222081761,73a90b3282c5131089a5ac38e032ba63:-1005912696,cf9947324cc51310c57727897f75e67b:-1261092698,8d390bfe928513107b3c7c055b1ad192:410316673,ff8847be8e8513100b75ea2cc39ade97:2133134319,23d70f3e0685131050b007b72d1389e7:443897452,5b0703fa528513102b8e7658e51eee38:2015781331,7966c77a13851310bbee74dc35af049b:-1891262542,9d36c37a7c851310a70b9a58cf610444:-1892645239,e2c407b6e68513101ef55e2fa963fde4:-1327235047</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 06:28:09</sys_created_on>
+        <sys_db_object display_value="" name="sys_ui_page">sys_ui_page</sys_db_object>
+        <sys_id>76a4a4f7f3e846568d423141b597dc91</sys_id>
+        <sys_metadata>3a5447768c8513107f4450d27f05202b</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>dasboard</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_ui_page_3a5447768c8513107f4450d27f05202b</sys_update_name>
+        <sys_update_version display_value="sys_ui_page_3a5447768c8513107f4450d27f05202b">419dc77a8cc513107f4450d27f052024</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 06:28:09</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

@@ -67,6 +67,43 @@
         }
     }
 
+    // Populate Sensor Reference
+    if (history.isValidField('sensor') &&
+        !gs.nil(current.getValue('sensor_id'))) {
+
+        var sensorGR = new GlideRecord(
+            'x_snc_smart_urba_0_sensor'
+        );
+
+        sensorGR.addQuery(
+            'sensor_id',
+            current.getValue('sensor_id')
+        );
+
+        sensorGR.setLimit(1);
+        sensorGR.query();
+
+        if (sensorGR.next()) {
+
+            history.setValue(
+                'sensor',
+                sensorGR.getUniqueValue()
+            );
+
+            gs.info(
+                'SUCM: Historical Sensor reference populated: ' +
+                current.getValue('sensor_id')
+            );
+
+        } else {
+
+            gs.error(
+                'SUCM: Sensor not found: ' +
+                current.getValue('sensor_id')
+            );
+        }
+    }
+
     // Recorded At
     if (history.isValidField('recorded_at')) {
 
@@ -74,7 +111,7 @@
 
         history.setValue(
             'recorded_at',
-            received || gs.nowDateTime()
+            received || new GlideDateTime().getValue()
         );
     }
 
@@ -87,12 +124,22 @@
         );
     }
 
-    // Insert historical record
+    // Insert Historical Sensor Data
     var historyID = history.insert();
 
-    gs.info(
-        'SUCM Historical Sensor Data created: ' + historyID
-    );
+    if (historyID) {
+
+        gs.info(
+            'SUCM Historical Sensor Data created successfully: ' +
+            historyID
+        );
+
+    } else {
+
+        gs.error(
+            'SUCM: Historical Sensor Data insertion failed'
+        );
+    }
 
 })(current, previous);
 ]]></script>
@@ -102,7 +149,7 @@
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>31806e9318f013107f4402bc0d722a7f</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>2</sys_mod_count>
         <sys_name>SUCM Historical Sensor Data Capture</sys_name>
         <sys_overrides/>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
@@ -110,7 +157,7 @@
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_script_31806e9318f013107f4402bc0d722a7f</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-02 06:13:57</sys_updated_on>
+        <sys_updated_on>2026-12-09 07:56:53</sys_updated_on>
         <template/>
         <when>after</when>
     </sys_script>

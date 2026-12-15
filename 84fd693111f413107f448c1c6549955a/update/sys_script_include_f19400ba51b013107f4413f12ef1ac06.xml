@@ -10,159 +10,475 @@
         <name>SUCMCitizenRegistrationAjax</name>
         <sandbox_callable>false</sandbox_callable>
         <script><![CDATA[
+// // var SUCMCitizenRegistrationAjax = Class.create();
+
+// // SUCMCitizenRegistrationAjax.prototype = Object.extendsObject(
+// //     global.AbstractAjaxProcessor,
+// //     {
+
+// //         registerCitizen: function() {
+
+// //             function response(success, message, sysId) {
+// //                 return JSON.stringify({
+// //                     success: success,
+// //                     message: message,
+// //                     sys_id: sysId || ""
+// //                 });
+// //             }
+
+// //             try {
+
+// //                 var name = (this.getParameter("sysparm_name_value") || "").trim();
+// //                 var email = (this.getParameter("sysparm_email") || "").trim().toLowerCase();
+// //                 var phone = (this.getParameter("sysparm_phone") || "").trim();
+// //                 var ward = (this.getParameter("sysparm_ward") || "").trim();
+// //                 var address = (this.getParameter("sysparm_address") || "").trim();
+// //                 var landmark = (this.getParameter("sysparm_landmark") || "").trim();
+// //                 var city = (this.getParameter("sysparm_city") || "").trim();
+// //                 var state = (this.getParameter("sysparm_state") || "").trim();
+// //                 var pincode = (this.getParameter("sysparm_pincode") || "").trim();
+
+// //                 // Required field validation
+// //                 if (!name || !email || !phone || !ward ||
+// //                     !address || !city || !state || !pincode) {
+
+// //                     return response(
+// //                         false,
+// //                         "Please fill all required fields."
+// //                     );
+// //                 }
+
+// //                 // Email validation
+// //                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+// //                     return response(false, "Invalid email address.");
+// //                 }
+
+// //                 // Mobile validation
+// //                 if (!/^[0-9]{10}$/.test(phone)) {
+// //                     return response(false, "Enter a valid 10-digit mobile number.");
+// //                 }
+
+// //                 // Pincode validation
+// //                 if (!/^[0-9]{6}$/.test(pincode)) {
+// //                     return response(false, "Enter a valid 6-digit pincode.");
+// //                 }
+
+// //                 // Check duplicate email
+// //                 var emailCheck = new GlideRecord(
+// //                     "x_snc_smart_urba_0_citizen"
+// //                 );
+
+// //                 emailCheck.addQuery("emai0", email);
+// //                 emailCheck.setLimit(1);
+// //                 emailCheck.query();
+
+// //                 if (emailCheck.next()) {
+// //                     return response(
+// //                         false,
+// //                         "This email is already registered."
+// //                     );
+// //                 }
+
+// //                 // Check duplicate mobile
+// //                 var phoneCheck = new GlideRecord(
+// //                     "x_snc_smart_urba_0_citizen"
+// //                 );
+
+// //                 phoneCheck.addQuery("phone", phone);
+// //                 phoneCheck.setLimit(1);
+// //                 phoneCheck.query();
+
+// //                 if (phoneCheck.next()) {
+// //                     return response(
+// //                         false,
+// //                         "This mobile number is already registered."
+// //                     );
+// //                 }
+
+// //                 // Insert citizen record
+// //                 var citizen = new GlideRecord(
+// //                     "x_snc_smart_urba_0_citizen"
+// //                 );
+
+// //                 citizen.initialize();
+
+// //                 citizen.setValue("citizen_name", name);
+// //                 citizen.setValue("emai0", email);
+// //                 citizen.setValue("phone", phone);
+// //                 citizen.setValue("ward_number", ward);
+// //                 citizen.setValue("address", address);
+// //                 citizen.setValue("landmark", landmark);
+// //                 citizen.setValue("city", city);
+// //                 citizen.setValue("state", state);
+// //                 citizen.setValue("pincode", parseInt(pincode, 10));
+
+// //                 var newId = citizen.insert();
+
+// //                 if (!newId) {
+// //                     gs.error(
+// //                         "SUCM Citizen Registration: Citizen insert failed."
+// //                     );
+
+// //                     return response(
+// //                         false,
+// //                         "Citizen details could not be saved. Please check table permissions and field configuration."
+// //                     );
+// //                 }
+
+// //                 gs.info(
+// //                     "SUCM: Citizen profile created. Record ID: " + newId
+// //                 );
+
+// //                 return response(
+// //                     true,
+// //                     "Citizen details saved successfully.",
+// //                     newId.toString()
+// //                 );
+
+// //             } catch (e) {
+
+// //                 gs.error(
+// //                     "SUCM Citizen Registration Error: " + e.message
+// //                 );
+
+// //                 return response(
+// //                     false,
+// //                     "Server error while saving citizen details. Check the ServiceNow system logs."
+// //                 );
+// //             }
+// //         },
+
+// //         type: "SUCMCitizenRegistrationAjax"
+// //     }
+// // );
+
+
+
+
+// var SUCMRegistrationAjax = Class.create();
+
+// SUCMRegistrationAjax.prototype = Object.extendsObject(
+//     global.AbstractAjaxProcessor, {
+
+//         registerCitizen: function() {
+//             var name = (this.getParameter("sysparm_name") || "").trim();
+//             var email = (this.getParameter("sysparm_email") || "")
+//                 .trim().toLowerCase();
+//             var phone = (this.getParameter("sysparm_phone") || "").trim();
+//             var ward = (this.getParameter("sysparm_ward") || "").trim();
+//             var address = (this.getParameter("sysparm_address") || "").trim();
+//             var landmark = (this.getParameter("sysparm_landmark") || "").trim();
+//             var city = (this.getParameter("sysparm_city") || "").trim();
+//             var state = (this.getParameter("sysparm_state") || "").trim();
+//             var pincode = (this.getParameter("sysparm_pincode") || "").trim();
+//             var password = this.getParameter("sysparm_password") || "";
+
+//             if (!name || !email || !phone || !password) {
+//                 return JSON.stringify({
+//                     success: false,
+//                     message: "Please fill all required fields."
+//                 });
+//             }
+
+//             if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+//                 return JSON.stringify({
+//                     success: false,
+//                     message: "Enter a valid email address."
+//                 });
+//             }
+
+//             if (!/^[0-9]{10}$/.test(phone)) {
+//                 return JSON.stringify({
+//                     success: false,
+//                     message: "Enter a valid 10-digit phone number."
+//                 });
+//             }
+
+//             if (password.length < 12) {
+//                 return JSON.stringify({
+//                     success: false,
+//                     message: "Password must contain at least 12 characters."
+//                 });
+//             }
+
+//             // Check for an existing ServiceNow account
+//             var existing = new GlideRecord("sys_user");
+//             existing.addQuery("user_name", email);
+//             existing.setLimit(1);
+//             existing.query();
+
+//             if (existing.next()) {
+//                 return JSON.stringify({
+//                     success: false,
+//                     message: "This email is already registered. Please sign in."
+//                 });
+//             }
+
+//             var parts = name.split(/\s+/);
+//             var firstName = parts.shift();
+//             var lastName = parts.join(" ") || firstName;
+
+//             // Create the ServiceNow user
+//             var user = new GlideRecord("sys_user");
+//             user.initialize();
+//             user.setValue("user_name", email);
+//             user.setValue("first_name", firstName);
+//             user.setValue("last_name", lastName);
+//             user.setValue("name", name);
+//             user.setValue("email", email);
+//             user.setValue("mobile_phone", phone);
+//             user.setValue("active", true);
+
+//             // ServiceNow password field: use setDisplayValue
+//             user.user_password.setDisplayValue(password);
+
+//             var userId = user.insert();
+
+//             if (!userId) {
+//                 return JSON.stringify({
+//                     success: false,
+//                     message: "Unable to create your account. Please try again."
+//                 });
+//             }
+
+//             // Create the linked SUCM Citizen profile
+//             var citizen = new GlideRecord(
+//                 "x_snc_smart_urba_0_citizen"
+//             );
+
+//             citizen.initialize();
+//             citizen.setValue("citizen_name", name);
+//             citizen.setValue("emai0", email);
+//             citizen.setValue("phone", phone);
+//             citizen.setValue("ward_number", ward);
+//             citizen.setValue("address", address);
+//             citizen.setValue("landmark", landmark);
+//             citizen.setValue("city", city);
+//             citizen.setValue("state", state);
+//             citizen.setValue("pincode", pincode);
+//             citizen.setValue("user", userId);
+
+//             var citizenId = citizen.insert();
+
+//             if (!citizenId) {
+//                 // Avoid leaving an orphan user account
+//                 var rollbackUser = new GlideRecord("sys_user");
+//                 if (rollbackUser.get(userId)) {
+//                     rollbackUser.deleteRecord();
+//                 }
+
+//                 return JSON.stringify({
+//                     success: false,
+//                     message: "Citizen profile creation failed. Please contact support."
+//                 });
+//             }
+
+//             gs.info("SUCM: Citizen registered. User: " + userId);
+
+//             return JSON.stringify({
+//                 success: true,
+//                 message: "Registration successful. You can now sign in.",
+//                 citizenId: citizenId
+//             });
+//         },
+
+//         type: "SUCMRegistrationAjax"
+//     }
+// );
+
+
+
+/* Script Include
+ * Name: SUCMCitizenRegistrationAjax
+ * Client callable: true
+ * Accessible from: All application scopes
+ */
 var SUCMCitizenRegistrationAjax = Class.create();
+SUCMCitizenRegistrationAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
 
-SUCMCitizenRegistrationAjax.prototype = Object.extendsObject(
-    global.AbstractAjaxProcessor,
-    {
+    // ---- CONFIG: adjust to your real names ---------------------------
+    CITIZEN_TABLE: 'x_snc_smart_urba_0_citizen',
+    CITIZEN_ROLE:  'x_snc_smart_urba_0.citizen',   // sys_user_role.name
+    FIELD: {
+        full_name: 'full_name',
+        email:     'email',
+        mobile:    'mobile_number',
+        ward:      'ward_number',
+        address:   'address',
+        landmark:  'landmark',
+        city:      'city',
+        state:     'state',
+        pincode:   'pincode',
+        user:      'user'
+    },
+    // -------------------------------------------------------------------
 
-        registerCitizen: function() {
+    registerCitizen: function () {
+        var result = { success: false, message: '', errors: {} };
+        var data;
+        try {
+            data = JSON.parse(this.getParameter('sysparm_payload') || '{}');
+        } catch (e) {
+            result.message = 'Invalid request.';
+            return JSON.stringify(result);
+        }
 
-            function response(success, message, sysId) {
-                return JSON.stringify({
-                    success: success,
-                    message: message,
-                    sys_id: sysId || ""
-                });
-            }
+        data = this._clean(data);
 
-            try {
+        var errors = this._validate(data);
+        if (Object.keys(errors).length) {
+            result.message = 'Please correct the highlighted fields.';
+            result.errors = errors;
+            return JSON.stringify(result);
+        }
 
-                var name = (this.getParameter("sysparm_name_value") || "").trim();
-                var email = (this.getParameter("sysparm_email") || "").trim().toLowerCase();
-                var phone = (this.getParameter("sysparm_phone") || "").trim();
-                var ward = (this.getParameter("sysparm_ward") || "").trim();
-                var address = (this.getParameter("sysparm_address") || "").trim();
-                var landmark = (this.getParameter("sysparm_landmark") || "").trim();
-                var city = (this.getParameter("sysparm_city") || "").trim();
-                var state = (this.getParameter("sysparm_state") || "").trim();
-                var pincode = (this.getParameter("sysparm_pincode") || "").trim();
+        if (this._emailExists(data.email)) {
+            result.errors.email = 'This email is already registered.';
+            result.message = 'This email is already registered.';
+            return JSON.stringify(result);
+        }
 
-                // Required field validation
-                if (!name || !email || !phone || !ward ||
-                    !address || !city || !state || !pincode) {
+        var userSysId = null;
+        try {
+            userSysId = this._createUser(data);
+            if (!userSysId) throw 'User creation failed';
 
-                    return response(
-                        false,
-                        "Please fill all required fields."
-                    );
-                }
+            this._grantRole(userSysId, this.CITIZEN_ROLE);
 
-                // Email validation
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                    return response(false, "Invalid email address.");
-                }
+            var citizenSysId = this._createCitizen(data, userSysId);
+            if (!citizenSysId) throw 'Citizen creation failed';
 
-                // Mobile validation
-                if (!/^[0-9]{10}$/.test(phone)) {
-                    return response(false, "Enter a valid 10-digit mobile number.");
-                }
+            result.success = true;
+            result.message = 'Registration successful. Please log in.';
+        } catch (ex) {
+            gs.error('SUCM registration failed for ' + data.email + ': ' + ex);
+            this._rollback(userSysId);
+            result.success = false;
+            result.message = 'Registration could not be completed. Please try again.';
+        }
+        return JSON.stringify(result);
+    },
 
-                // Pincode validation
-                if (!/^[0-9]{6}$/.test(pincode)) {
-                    return response(false, "Enter a valid 6-digit pincode.");
-                }
+    checkEmail: function () {
+        var email = (this.getParameter('sysparm_email') || '').trim().toLowerCase();
+        return this._emailExists(email) ? 'true' : 'false';
+    },
 
-                // Check duplicate email
-                var emailCheck = new GlideRecord(
-                    "x_snc_smart_urba_0_citizen"
-                );
+    _clean: function (d) {
+        var out = {};
+        ['full_name', 'email', 'mobile', 'ward', 'address', 'landmark',
+         'city', 'state', 'pincode', 'password', 'confirm_password'].forEach(function (k) {
+            out[k] = (d[k] === undefined || d[k] === null) ? '' : String(d[k]).trim();
+        });
+        out.email = out.email.toLowerCase();
+        out.mobile = out.mobile.replace(/[\s\-]/g, '').replace(/^(\+91|91)(?=\d{10}$)/, '');
+        return out;
+    },
 
-                emailCheck.addQuery("emai0", email);
-                emailCheck.setLimit(1);
-                emailCheck.query();
+    _validate: function (d) {
+        var e = {};
+        var req = ['full_name', 'email', 'mobile', 'ward', 'address', 'city', 'state', 'pincode', 'password', 'confirm_password'];
+        req.forEach(function (k) { if (!d[k]) e[k] = 'This field is required.'; });
 
-                if (emailCheck.next()) {
-                    return response(
-                        false,
-                        "This email is already registered."
-                    );
-                }
+        if (!e.full_name && !/^[A-Za-z][A-Za-z .'\-]{1,99}$/.test(d.full_name))
+            e.full_name = 'Enter a valid name.';
+        if (!e.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))
+            e.email = 'Enter a valid email address.';
+        if (!e.mobile && !/^[6-9]\d{9}$/.test(d.mobile))
+            e.mobile = 'Enter a valid 10-digit mobile number.';
+        if (!e.pincode && !/^\d{6}$/.test(d.pincode))
+            e.pincode = 'Enter a valid 6-digit pincode.';
 
-                // Check duplicate mobile
-                var phoneCheck = new GlideRecord(
-                    "x_snc_smart_urba_0_citizen"
-                );
+        if (!e.password) {
+            var p = d.password;
+            if (p.length < 8 || !/[a-z]/.test(p) || !/[A-Z]/.test(p) || !/\d/.test(p) || !/[^A-Za-z0-9]/.test(p))
+                e.password = 'Min 8 chars with upper, lower, number and special character.';
+        }
+        if (!e.confirm_password && d.password !== d.confirm_password)
+            e.confirm_password = 'Passwords do not match.';
+        return e;
+    },
 
-                phoneCheck.addQuery("phone", phone);
-                phoneCheck.setLimit(1);
-                phoneCheck.query();
+    _emailExists: function (email) {
+        if (!email) return false;
+        var gr = new GlideRecord('sys_user');
+        var qc = gr.addQuery('user_name', email);
+        qc.addOrCondition('email', email);
+        gr.setLimit(1);
+        gr.query();
+        return gr.hasNext();
+    },
 
-                if (phoneCheck.next()) {
-                    return response(
-                        false,
-                        "This mobile number is already registered."
-                    );
-                }
+    _createUser: function (d) {
+        var parts = d.full_name.split(' ');
+        var gr = new GlideRecord('sys_user');
+        gr.initialize();
+        gr.setValue('user_name', d.email);
+        gr.setValue('first_name', parts[0]);
+        gr.setValue('last_name', parts.length > 1 ? parts.slice(1).join(' ') : '.');
+        gr.setValue('email', d.email);
+        gr.setValue('mobile_phone', d.mobile);
+        gr.setValue('active', true);
+        gr.setValue('password_needs_reset', false);
+        gr.setValue('web_service_access_only', false);
+        gr.user_password.setDisplayValue(d.password);   // platform hashes it
+        return gr.insert();
+    },
 
-                // Insert citizen record
-                var citizen = new GlideRecord(
-                    "x_snc_smart_urba_0_citizen"
-                );
+    _grantRole: function (userSysId, roleName) {
+        var role = new GlideRecord('sys_user_role');
+        role.addQuery('name', roleName);
+        role.setLimit(1);
+        role.query();
+        if (!role.next()) throw 'Role not found: ' + roleName;
 
-                citizen.initialize();
+        var m = new GlideRecord('sys_user_has_role');
+        m.initialize();
+        m.setValue('user', userSysId);
+        m.setValue('role', role.getUniqueValue());
+        if (!m.insert()) throw 'Role grant failed';
+    },
 
-                citizen.setValue("citizen_name", name);
-                citizen.setValue("emai0", email);
-                citizen.setValue("phone", phone);
-                citizen.setValue("ward_number", ward);
-                citizen.setValue("address", address);
-                citizen.setValue("landmark", landmark);
-                citizen.setValue("city", city);
-                citizen.setValue("state", state);
-                citizen.setValue("pincode", parseInt(pincode, 10));
+    _createCitizen: function (d, userSysId) {
+        var F = this.FIELD;
+        var gr = new GlideRecord(this.CITIZEN_TABLE);
+        gr.initialize();
+        gr.setValue(F.full_name, d.full_name);
+        gr.setValue(F.email, d.email);
+        gr.setValue(F.mobile, d.mobile);
+        gr.setValue(F.ward, d.ward);      // if Ward is a Reference, pass its sys_id
+        gr.setValue(F.address, d.address);
+        gr.setValue(F.landmark, d.landmark);
+        gr.setValue(F.city, d.city);
+        gr.setValue(F.state, d.state);
+        gr.setValue(F.pincode, d.pincode);
+        gr.setValue(F.user, userSysId);
+        return gr.insert();
+    },
 
-                var newId = citizen.insert();
+    _rollback: function (userSysId) {
+        if (!userSysId) return;
+        var roles = new GlideRecord('sys_user_has_role');
+        roles.addQuery('user', userSysId);
+        roles.deleteMultiple();
+        var u = new GlideRecord('sys_user');
+        if (u.get(userSysId)) u.deleteRecord();
+    },
 
-                if (!newId) {
-                    gs.error(
-                        "SUCM Citizen Registration: Citizen insert failed."
-                    );
-
-                    return response(
-                        false,
-                        "Citizen details could not be saved. Please check table permissions and field configuration."
-                    );
-                }
-
-                gs.info(
-                    "SUCM: Citizen profile created. Record ID: " + newId
-                );
-
-                return response(
-                    true,
-                    "Citizen details saved successfully.",
-                    newId.toString()
-                );
-
-            } catch (e) {
-
-                gs.error(
-                    "SUCM Citizen Registration Error: " + e.message
-                );
-
-                return response(
-                    false,
-                    "Server error while saving citizen details. Check the ServiceNow system logs."
-                );
-            }
-        },
-
-        type: "SUCMCitizenRegistrationAjax"
-    }
-);
+    type: 'SUCMCitizenRegistrationAjax'
+});
 ]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-30 05:34:39</sys_created_on>
         <sys_id>f19400ba51b013107f4413f12ef1ac06</sys_id>
-        <sys_mod_count>5</sys_mod_count>
+        <sys_mod_count>7</sys_mod_count>
         <sys_name>SUCMCitizenRegistrationAjax</sys_name>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_script_include_f19400ba51b013107f4413f12ef1ac06</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-30 09:36:04</sys_updated_on>
+        <sys_updated_on>2026-12-03 12:25:59</sys_updated_on>
     </sys_script_include>
 </record_update>
