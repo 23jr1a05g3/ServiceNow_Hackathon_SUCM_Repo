@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_smart_urba_0.	SUCMReportsAjax</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>	SUCMReportsAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var SUCMReportsAjax = Class.create();
+SUCMReportsAjax.prototype = {
+
+    initialize: function () {
+        this.P = 'x_snc_smart_urba_0_';
+    },
+
+    // each column: [label, [candidate field names]]
+    _configs: function () {
+        return {
+            complaints: {
+                table: 'complaint', title: 'Complaint Summary Report',
+                dateFields: ['reported_date', 'sys_created_on'], deptFields: ['department'],
+                columns: [
+                    ['Complaint Number', ['complaint_number', 'number']],
+                    ['Department', ['department']],
+                    ['Issue Type', ['issue_type', 'category']],
+                    ['Priority', ['priority']],
+                    ['Status', ['status', 'state']],
+                    ['Ward Number', ['ward_number', 'ward']],
+                    ['Location', ['location']],
+                    ['Reported Date', ['reported_date', 'sys_created_on']]
+                ]
+            },
+            work_orders: {
+                table: 'work_order', title: 'Work Order Report',
+                dateFields: ['start_date', 'sys_created_on'], deptFields: ['department'],
+                columns: [
+                    ['Work Order Number', ['work_order_number', 'number']],
+                    ['Department', ['department']],
+                    ['Assigned Worker', ['assigned_worker', 'assigned_to']],
+                    ['Priority', ['priority']],
+                    ['Status', ['status', 'state']],
+                    ['Start Date', ['start_date']],
+                    ['Completion Date', ['completion_date']],
+                    ['Work Description', ['work_description', 'description']]
+                ]
+            },
+            city_assets: {
+                table: 'city_asset', title: 'City Asset Report',
+                dateFields: ['installation_date', 'sys_created_on'], deptFields: ['department'],
+                columns: [
+                    ['Asset Name', ['asset_name', 'name']],
+                    ['Asset Type', ['asset_type']],
+                    ['Asset Status', ['asset_status', 'status']],
+                    ['Department', ['department']],
+                    ['Location', ['location']],
+                    ['Installation Date', ['installation_date']]
+                ]
+            },
+            field_workers: {
+                table: 'field_crew', title: 'Field Crew Report',
+                dateFields: ['sys_created_on'], deptFields: ['department'],
+                columns: [
+                    ['Worker ID', ['worker_id']],
+                    ['Worker Name', ['worker_name', 'name']],
+                    ['Department', ['department']],
+                    ['Zone', ['zone']],
+                    ['Skill', ['skill']],
+                    ['Shift', ['shift']],
+                    ['Availability', ['availability']],
+                    ['Crew Status', ['crew_status', 'status']]
+                ]
+            },
+            sensor_alerts: {
+                table: 'sensor_event', title: 'Sensor Alert Report',
+                dateFields: ['received_date', 'sys_created_on'], deptFields: ['department'],
+                columns: [
+                    ['Sensor ID', ['sensor_id']],
+                    ['Sensor Type', ['sensor_type']],
+                    ['Department', ['department']],
+                    ['Reading', ['reading']],
+                    ['Threshold', ['threshold']],
+                    ['Event Status', ['event_status', 'status']],
+                    ['Location', ['location']],
+                    ['Received Date', ['received_date', 'sys_created_on']]
+                ]
+            },
+            departments: {
+                table: 'department', title: 'Department Report',
+                dateFields: ['sys_created_on'], deptFields: [],
+                columns: [
+                    ['Department Name', ['department_name', 'name']],
+                    ['Department Code', ['department_code', 'code']],
+                    ['Department Head', ['department_head', 'head']],
+                    ['Active', ['active']],
+                    ['Contact Number', ['contact_number', 'phone']],
+                    ['Working Hours', ['working_hours']]
+                ]
+            }
+        };
+    },
+
+    _pick: function (gr, names) {
+        for (var i = 0; i !== names.length; i++) {
+            if (gr.isValidField(names[i])) return names[i];
+        }
+        return '';
+    },
+
+    // JSON that is safe to place inside a <textarea> / Jelly
+    _encode: function (obj) {
+        return JSON.stringify(obj)
+            .replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
+            .replace(/&/g, '\\u0026').replace(/\$/g, '\\u0024')
+            .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    },
+
+    getDepartments: function () {
+        var list = [];
+        try {
+            var gr = new GlideRecord(this.P + 'department');
+            if (!gr.isValid()) return list;
+            var nameField = this._pick(gr, ['department_name', 'name']);
+            if (!nameField) return list;
+            if (gr.isValidField('active')) gr.addQuery('active', true);
+            gr.orderBy(nameField);
+            gr.query();
+            while (gr.next()) {
+                list.push({ id: gr.getUniqueValue(), name: gr.getDisplayValue(nameField) });
+            }
+        } catch (e) {
+            gs.error('SUCM Reports - departments: ' + e.message);
+        }
+        return list;
+    },
+
+    // returns a JSON string: { departments, filters, report }
+    run: function (category, fromDate, toDate, dept) {
+        var out = {
+            departments: [],
+            filters: { category: category || '', from: fromDate || '', to: toDate || '', dept: dept || '' },
+            report: null
+        };
+
+        try {
+            if (!gs.isLoggedIn()) {
+                out.report = { success: false, message: 'Please sign in to view reports.' };
+                return this._encode(out);
+            }
+
+            out.departments = this.getDepartments();
+
+            if (!category) return this._encode(out);   // first page load, nothing requested
+
+            var cfg = this._configs()[category];
+            if (!cfg) {
+                out.report = { success: false, message: 'Invalid report category.' };
+                return this._encode(out);
+            }
+            if (fromDate && toDate && fromDate > toDate) {
+                out.report = { success: false, message: 'From Date cannot be later than To Date.' };
+                return this._encode(out);
+            }
+
+            var gr = new GlideRecord(this.P + cfg.table);
+            if (!gr.isValid()) {
+                out.report = { success: false, message: 'Table not found: ' + this.P + cfg.table };
+                return this._encode(out);
+            }
+
+            // resolve columns that really exist
+            var cols = [], skipped = [];
+            for (var c = 0; c !== cfg.columns.length; c++) {
+                var f = this._pick(gr, cfg.columns[c][1]);
+                if (f) cols.push({ field: f, label: cfg.columns[c][0] });
+                else skipped.push(cfg.columns[c][0]);
+            }
+
+            // date filter
+            var dateField = this._pick(gr, cfg.dateFields) || 'sys_created_on';
+            var dateOnly = gr.getElement(dateField).getED().getInternalType() === 'glide_date';
+            if (fromDate) gr.addQuery(dateField, '>=', dateOnly ? fromDate : fromDate + ' 00:00:00');
+            if (toDate)   gr.addQuery(dateField, '<=', dateOnly ? toDate : toDate + ' 23:59:59');
+
+            // department filter (works for reference or plain text columns)
+            var deptField = cfg.deptFields.length ? this._pick(gr, cfg.deptFields) : '';
+            if (dept && deptField) {
+                var type = gr.getElement(deptField).getED().getInternalType();
+                if (type === 'reference') {
+                    gr.addQuery(deptField, dept);
+                } else {
+                    var d = new GlideRecord(this.P + 'department');
+                    if (d.get(dept)) {
+                        var dn = this._pick(d, ['department_name', 'name']);
+                        gr.addQuery(deptField, d.getValue(dn));
+                    }
+                }
+            }
+
+            gr.orderByDesc(dateField);
+            gr.setLimit(1000);
+            gr.query();
+
+            var rows = [];
+            while (gr.next()) {
+                var row = {};
+                for (var i = 0; i !== cols.length; i++) {
+                    row[cols[i].field] = gr.getDisplayValue(cols[i].field) || '';
+                }
+                rows.push(row);
+            }
+
+            var msg = rows.length + ' record(s) retrieved.';
+            if (rows.length === 1000) msg += ' Showing the latest 1000 records only.';
+            if (skipped.length) msg += ' Columns not found in the table and skipped: ' + skipped.join(', ') + '.';
+
+            out.report = { success: true, title: cfg.title, columns: cols, rows: rows, message: msg };
+
+        } catch (e) {
+            gs.error('SUCM Reports error: ' + e.message);
+            out.report = { success: false, message: 'Report generation failed: ' + e.message };
+        }
+        return this._encode(out);
+    },
+
+    type: 'SUCMReportsAjax'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 07:42:36</sys_created_on>
+        <sys_id>742edb7e8c4913107f4450d27f0520d9</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>	SUCMReportsAjax</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_include_742edb7e8c4913107f4450d27f0520d9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 09:13:52</sys_updated_on>
+    </sys_script_include>
+</record_update>

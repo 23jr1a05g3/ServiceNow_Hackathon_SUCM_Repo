@@ -4,968 +4,404 @@
         <client_script/>
         <description>City Command Centre Dashborad</description>
         <direct>false</direct>
-        <endpoint>x_snc_smart_urba_0_SUCM_dashboard.do</endpoint>
-        <html><![CDATA[
-<j:jelly trim="false"
-         xmlns:j="jelly:core"
-         xmlns:g="glide">
+        <endpoint>x_snc_smart_urba_0_SUCM_admin_dashboard.do</endpoint>
+        <html><![CDATA[<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<g:evaluate var="jvar_ok" jelly="true">
+    (gs.isLoggedIn() &amp;&amp;
+     gs.hasRole("x_snc_smart_urba_0.sucm_admin"))
+    ? "true" : "false";
+</g:evaluate>
+<j:if test="${jvar_ok != 'true'}">
+    <script>window.location.replace("/x_snc_smart_urba_0_SUCM_Login.do?error=1");</script>
+</j:if>
+
+<html>
+<head>
+<title>SUCM | Admin Command Centre</title>
 
 <style>
-/* =========================================
-   GLOBAL STYLING
-========================================= */
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+:root{
+  --sidebar-bg:#2F3640; --sidebar-hover:#33373D; --sidebar-active:#2E7D5B;
+  --page-bg:#F5F6F7; --surface:#FFFFFF;
+  --primary:#2B2F36; --secondary:#5F6670; --muted:#8B929B;
+  --accent:#2E7D5B; --accent-light:#E8F3ED;
+  --border:#E4E6E9; --text:#2B3036;
+  --success:#3B8F4F; --warning:#C58A2B; --danger:#C64D4D;
+  --shadow:0 2px 8px rgba(20,22,26,.05);
 }
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--page-bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.app{display:flex;min-height:100vh}
 
-html, body {
-    min-height: 100%;
+/* sidebar */
+.sidebar{width:258px;min-width:258px;background:var(--sidebar-bg);color:#ECEEF0;height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;z-index:1000}
+.brand{padding:26px 22px 24px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand h2{margin:0;font-size:21px;font-weight:700;letter-spacing:1.3px;color:#fff}
+.brand p{margin:8px 0 0;color:#A4AAB2;font-size:11px;letter-spacing:1.1px;text-transform:uppercase}
+.nav{padding:22px 13px;flex:1;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:13px;padding:12px 14px;margin-bottom:5px;border-radius:5px;color:#C4C8CD;cursor:pointer;font-size:13px;font-weight:500;transition:background .2s,color .2s;border-left:3px solid transparent}
+.nav-item:hover{background:var(--sidebar-hover);color:#fff}
+.nav-item.active{background:rgba(46,125,91,.22);color:#fff;font-weight:600;border-left-color:#4CAF7D}
+.nav-icon{width:22px;min-width:22px;text-align:center;font-size:16px}
+.sidebar-footer{padding:17px 20px;border-top:1px solid rgba(255,255,255,.09);color:#8E949C;font-size:11px}
+
+/* header */
+.main{margin-left:258px;width:calc(100% - 258px);min-height:100vh;display:flex;flex-direction:column}
+.header{height:68px;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border)}
+.header h3{margin:0;font-size:16px;font-weight:650;color:#24292E}
+.header-right{display:flex;align-items:center;gap:14px}
+.clock{font-size:12px;color:var(--muted)}
+.admin-label{font-size:12px;color:#555C66;font-weight:600;background:#F0F1F3;padding:8px 13px;border-radius:4px}
+.bell{position:relative;background:#F0F1F3;border:1px solid var(--border);border-radius:5px;width:38px;height:38px;cursor:pointer;font-size:16px}
+.bell .dot{position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;font-size:10px;border-radius:99px;padding:2px 6px}
+.notif-panel{display:none;position:absolute;right:30px;top:62px;width:330px;background:#fff;border:1px solid var(--border);border-radius:7px;box-shadow:0 7px 18px rgba(20,22,26,.12);max-height:360px;overflow:auto}
+.notif-panel.open{display:block}
+.notif-panel div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px}
+
+/* content */
+.content{padding:30px;flex:1}
+.page-heading{margin-bottom:25px}
+.page-heading h1{color:#24292E;font-size:24px;font-weight:700;letter-spacing:-.4px;margin:0}
+.page-heading p{color:#7A818A;font-size:13px;margin:8px 0 0;line-height:1.6}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi-card{position:relative;background:var(--surface);border-radius:7px;padding:21px 22px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.kpi-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary)}
+.kpi-card.danger::before{background:var(--danger)}
+.kpi-card.success::before{background:var(--success)}
+.kpi-card.warning::before{background:var(--warning)}
+.kpi-card p{color:#7A818A;font-size:12px;font-weight:600;margin:0 0 13px;letter-spacing:.3px}
+.kpi-card h2{color:#24292E;font-size:29px;font-weight:700;margin:0;letter-spacing:-.7px}
+.kpi-card small{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+.info-card{background:#fff;padding:23px 25px;border-radius:7px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.info-card h3{color:#24292E;margin:0 0 16px;font-size:16px;font-weight:650;display:flex;justify-content:space-between;align-items:center}
+.section{margin-top:22px}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart-grid canvas{width:100%;height:220px;display:block}
+.two-col{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.quick-item{border:1px solid var(--border);border-radius:7px;padding:18px 12px;text-align:center;font-size:13px;font-weight:600;color:#24292E;cursor:pointer}
+.quick-item:hover{border-color:var(--accent);background:var(--accent-light)}
+.quick-item span{display:block;font-size:24px;margin-bottom:6px}
+
+/* table + controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+input,select{padding:9px 12px;border:1px solid var(--border);border-radius:5px;font-size:13px;background:#fff;color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--accent-light);border-color:var(--accent)}
+.btn{padding:8px 15px;border-radius:5px;border:none;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:var(--accent-light);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--secondary);font-weight:600;padding:10px;border-bottom:2px solid var(--border);cursor:pointer;white-space:nowrap;user-select:none}
+th:hover{color:var(--accent)}
+td{padding:10px;border-bottom:1px solid var(--border);white-space:nowrap}
+tr:hover td{background:#F8F9FA}
+.badge{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;display:inline-block}
+.b-ok{background:#E1F1E4;color:var(--success)}.b-warn{background:#F8EDD9;color:var(--warning)}
+.b-bad{background:#F6E1E1;color:var(--danger)}.b-info{background:var(--accent-light);color:var(--accent)}
+.b-neu{background:#EEF0F2;color:var(--secondary)}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--secondary)}
+.pager button{margin-left:6px}
+.alert-item{padding:12px 14px;border-radius:5px;margin-bottom:10px;border-left:3px solid var(--danger);background:#FAF0F0}
+.alert-item b{display:block;font-size:13px;color:#24292E}
+.alert-item small{color:var(--secondary);font-size:12px}
+.empty{color:var(--muted);font-size:13px}
+
+/* embedded pages + footer + modal */
+.frame-container{display:none;height:calc(100vh - 68px);background:var(--page-bg)}
+.frame-container iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.footer{padding:16px 30px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:#fff;text-align:center}
+.modal{display:none;position:fixed;inset:0;background:rgba(20,22,26,.55);z-index:2000;place-items:center;padding:20px}
+.modal.open{display:grid}
+.modal-box{background:#fff;border-radius:7px;padding:26px;max-width:500px;width:100%;position:relative;max-height:85vh;overflow:auto}
+.modal-box h3{margin:0 0 4px;color:#24292E}
+.modal-box .close{position:absolute;top:12px;right:12px;border:none;background:none;font-size:18px;cursor:pointer;color:var(--secondary)}
+.detail{display:grid;grid-template-columns:130px 1fr;gap:8px;font-size:13px;margin-top:14px}.detail dt{color:var(--muted)}.detail dd{margin:0}
+
+@media(max-width:1100px){
+  .sidebar{width:230px;min-width:230px}.main{margin-left:230px;width:calc(100% - 230px)}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:23px}.two-col{grid-template-columns:1fr}
 }
-
-body {
-    font-family: Arial, sans-serif;
-    background: #E8F0FA;
-    color: #243746;
+@media(max-width:700px){
+  .sidebar{width:65px;min-width:65px}
+  .brand h2,.brand p,.nav-label,.sidebar-footer,.clock{display:none}
+  .brand{padding:20px 10px}.nav{padding:18px 7px}.nav-item{justify-content:center;padding:13px 5px}
+  .main{margin-left:65px;width:calc(100% - 65px)}
+  .header{height:62px;padding:0 15px}.header h3{font-size:14px}.content{padding:16px}
+  .kpi-grid,.chart-grid{grid-template-columns:1fr}.frame-container{height:calc(100vh - 62px)}
 }
-
-/* =========================================
-   APP LAYOUT
-========================================= */
-
-.app {
-    display: flex;
-    min-height: 100vh;
-    width: 100%;
-}
-
-/* =========================================
-   SIDEBAR
-========================================= */
-.sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 13px 16px;
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 300px;
-    height: 100vh;
-
-    background: linear-gradient(
-        180deg,
-        #071B35 0%,
-        #102F52 100%
-    );
-
-    padding: 30px 20px;
-    overflow-y: auto;
-    overflow-x: hidden;
-
-    box-shadow: 5px 0 20px rgba(0,0,0,0.25);
-    z-index: 1000;
-}
-
-.sidebar-menu {
-    width: 100%;
-}
-
-.menu-heading {
-    color: #55C7F2;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    margin: 28px 0 14px 5px;
-    text-transform: uppercase;
-}
-
-.sidebar-menu a {
-    display: block;
-    width: 100%;
-
-    color: #FFFFFF;
-    font-size: 15px;
-    font-weight: 600;
-
-    text-decoration: none;
-    padding: 14px 16px;
-    margin: 7px 0;
-
-    border-radius: 9px;
-    transition: all 0.3s ease;
-}
-
-.sidebar-menu a:hover {
-    background: #1C4C75;
-    color: #FFFFFF;
-    padding-left: 23px;
-}
-
-.sidebar-menu a.active {
-    background: linear-gradient(
-        90deg,
-        #087E8B,
-        #12A6B5
-    );
-
-    color: #FFFFFF;
-    box-shadow: 0 4px 12px rgba(18,166,181,0.35);
-}
-
-/* =========================================
-   MAIN CONTENT
-========================================= */
-
-.main-content {
-    margin-left: 300px;
-    width: calc(100% - 300px);
-
-    min-height: 100vh;
-
-    background: #E8F0FA;
-    color: #172B4D;
-}
-
-/* =========================================
-   TOP NAVIGATION
-========================================= */
-
-.topbar {
-    height: 70px;
-
-    background: #FFFFFF;
-    color: #102F52;
-
-    border-bottom: 1px solid #D5E1EF;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 0 30px;
-}
-
-.topbar strong {
-    color: #102F52;
-}
-
-.topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-
-    font-size: 13px;
-    color: #52677D;
-}
-
-/* =========================================
-   DASHBOARD CONTENT
-========================================= */
-
-.content {
-    background: #E8F0FA;
-    padding: 28px;
-}
-
-.page-title {
-    font-size: 25px;
-    font-weight: bold;
-    color: #102F52;
-}
-
-.subtitle {
-    color: #52677D;
-    margin-top: 8px;
-    font-size: 13px;
-}
-
-.section-title {
-    font-size: 17px;
-    font-weight: bold;
-    margin: 28px 0 16px;
-    color: #102F52;
-}
-
-/* =========================================
-   KPI CARDS
-========================================= */
-
-.kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 17px;
-    margin-top: 25px;
-}
-
-.kpi-card {
-    background: #FFFFFF;
-    border-radius: 12px;
-    padding: 22px;
-
-    border: 1px solid #D5E1EF;
-
-    box-shadow: 0 4px 12px rgba(15,40,70,0.08);
-
-    transition: transform 0.2s ease,
-                box-shadow 0.2s ease;
-}
-
-.kpi-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 7px 18px rgba(15,40,70,0.12);
-}
-
-.kpi-label {
-    color: #52677D;
-    font-size: 13px;
-}
-
-.kpi-value {
-    font-size: 29px;
-    font-weight: bold;
-    margin: 13px 0 5px;
-    color: #102F52;
-}
-
-.kpi-note {
-    color: #718398;
-    font-size: 11px;
-}
-
-.kpi-icon {
-    font-size: 23px;
-}
-
-/* =========================================
-   CONTENT GRID AND PANELS
-========================================= */
-
-.two-column {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-.panel {
-    background: #FFFFFF;
-    border: 1px solid #D5E1EF;
-    border-radius: 12px;
-
-    padding: 22px;
-    margin-bottom: 20px;
-
-    box-shadow: 0 4px 12px rgba(15,40,70,0.08);
-}
-
-.panel h3 {
-    font-size: 16px;
-    margin-bottom: 20px;
-    color: #102F52;
-}
-
-.panel p {
-    color: #52677D;
-}
-
-/* =========================================
-   DEPARTMENT PERFORMANCE
-========================================= */
-
-.department {
-    margin-bottom: 20px;
-}
-
-.department-head {
-    display: flex;
-    justify-content: space-between;
-
-    font-size: 13px;
-    color: #344B63;
-
-    margin-bottom: 9px;
-}
-
-.bar {
-    height: 9px;
-    background: #DCE8F5;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.bar-fill {
-    height: 100%;
-
-    background: linear-gradient(
-        90deg,
-        #087E8B,
-        #16B5A5
-    );
-
-    border-radius: 10px;
-}
-
-/* =========================================
-   TABLE
-========================================= */
-
-.table-wrap {
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    background: #FFFFFF;
-}
-
-th {
-    background: #DCE8F5;
-    color: #173B63;
-
-    text-align: left;
-    padding: 13px;
-    font-weight: 700;
-}
-
-td {
-    padding: 14px 13px;
-    border-bottom: 1px solid #E5ECF4;
-    color: #243746;
-}
-
-tbody tr:hover {
-    background: #F3F7FC;
-}
-
-/* =========================================
-   STATUS LABELS
-========================================= */
-
-.status {
-    display: inline-block;
-
-    padding: 5px 9px;
-    border-radius: 20px;
-
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.critical {
-    background: #FDE9E7;
-    color: #BF4037;
-}
-
-.high {
-    background: #FFF1DC;
-    color: #A76B12;
-}
-
-.pending {
-    background: #EAF2FA;
-    color: #386A9A;
-}
-
-/* =========================================
-   FOOTER
-========================================= */
-
-.footer {
-    text-align: center;
-    padding: 20px;
-
-    color: #718398;
-    font-size: 11px;
-
-    background: #E8F0FA;
-}
-
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
-
-@media(max-width: 1000px) {
-
-    .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .sidebar {
-        width: 240px;
-    }
-
-    .main-content {
-        margin-left: 240px;
-        width: calc(100% - 240px);
-    }
-}
-
-@media(max-width: 800px) {
-
-    .sidebar {
-        width: 200px;
-        padding: 20px 12px;
-    }
-
-    .sidebar-menu a {
-        font-size: 13px;
-        padding: 12px 10px;
-    }
-
-    .menu-heading {
-        font-size: 11px;
-    }
-
-    .main-content {
-        margin-left: 200px;
-        width: calc(100% - 200px);
-    }
-
-    .two-column {
-        grid-template-columns: 1fr;
-    }
-
-    .content {
-        padding: 18px;
-    }
-
-    .topbar {
-        padding: 0 18px;
-    }
-}
-
-@media(max-width: 550px) {
-
-    .sidebar {
-        width: 165px;
-        padding: 18px 9px;
-    }
-
-    .sidebar-menu a {
-        font-size: 12px;
-        padding: 11px 8px;
-    }
-
-    .menu-heading {
-        font-size: 10px;
-        letter-spacing: 1px;
-    }
-
-    .main-content {
-        margin-left: 165px;
-        width: calc(100% - 165px);
-    }
-
-    .content {
-        padding: 12px;
-    }
-
-    .topbar {
-        padding: 0 12px;
-        font-size: 12px;
-    }
-
-    .kpi-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .page-title {
-        font-size: 20px;
-    }
-}
+/* remove the empty white top bar */
+.header { display: none; }
+
+/* the embedded page no longer needs to leave room for it */
+.frame-container { height: 100vh; }
+@media (max-width: 700px) { .frame-container { height: 100vh; } }
+
+/* remove the thin grey strip above it */
+html, body { margin: 0; padding: 0; }
+.main { padding-top: 0; }
+/* one light colour for every layer */
+html, body { margin:0; padding:0; background:#F5F6F7; min-height:100vh; }
+.app, .main, .content, .frame-container { background:#F5F6F7; }
+
+/* make the content area fill the screen so no white shows at the bottom */
+.main { display:flex; flex-direction:column; min-height:100vh; }
+.content { flex:1; }
+.frame-container { flex:1; height:auto; min-height:calc(100vh - 68px); }
+.frame-container iframe { height:100%; min-height:calc(100vh - 68px); background:#F5F6F7; }
+
+/* footer matches instead of a white strip */
+.footer { background:#F5F6F7; border-top:1px solid #E4E6E9; }
+.header { display:flex; }                 /* undo the earlier "display:none" if you added it */
+.header-right { display:flex; align-items:center; gap:18px; }
+.clock { font-size:13px; color:var(--secondary); white-space:nowrap; }
+
+.bell { position:relative; width:42px; height:42px; border-radius:10px; background:#F0F1F3; border:1px solid var(--border); cursor:pointer; font-size:18px; }
+.bell .dot { position:absolute; top:-7px; right:-7px; min-width:22px; height:22px; padding:0 6px; border-radius:99px; background:var(--danger); color:#fff; font-size:11px; font-weight:700; display:grid; place-items:center; }
+
+.profile { display:flex; align-items:center; gap:12px; }
+.avatar { width:44px; height:44px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; }
+.profile-text b { display:block; font-size:15px; color:#24292E; line-height:1.2; }
+.profile-text small { display:block; font-size:12px; color:var(--secondary); }
+
+@media (max-width:700px) { .clock, .profile-text { display:none; } }
+.header-brand { display:flex; align-items:center; gap:14px; min-width:0; }
+
+.brand-mark { width:42px; height:42px; border-radius:10px; background:var(--accent); color:#fff;
+  display:grid; place-items:center; font-weight:800; font-size:20px; flex-shrink:0; }
+
+.brand-name { font-size:25px; font-weight:800; letter-spacing:1.5px; color:#24292E; line-height:1.2;white-space:nowrap; }
+
+.brand-tagline { font-size:12px; font-style:italic; color:var(--accent); margin-top:2px; }
+
+.brand-divider { width:1px; height:30px; background:var(--border); margin:0 6px; }
+.page-crumb { font-size:14px; font-weight:600; color:var(--secondary); white-space:nowrap; }
+@media (max-width:1100px) { .brand-divider { display:none; } .brand-name { font-size:15px; } }
+@media (max-width:700px)  { .brand-tagline, .page-crumb { display:none; } }
 </style>
-<g:evaluate var="jvar_complaint_total" jelly="true">
-    var count = 0;
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_complaint');
-    gr.query();
 
-    while (gr.next()) {
-        count++;
+<script>
+var SUCM_PAGES = {
+	  overview: {
+        title: "City Overview",
+        url: "x_snc_smart_urba_0_City%20Overview.do"
+    },
+    complaints: {
+        title: "Complaint Management",
+        url: "x_snc_smart_urba_0_Complaint Management.do"
+    },
+
+    workorders: {
+    title: "Work Order Management",
+    url: "x_snc_smart_urba_0_work_orders.do"
+},
+
+    departments: {
+        title: "Department Management",
+        url: "x_snc_smart_urba_0_Department.do"
+    },
+
+    crews: {
+        title: "Field Crew Management",
+        url: "x_snc_smart_urba_0_Field%20Crew%20Management.do"
+    },
+	sensor:{
+		title:"Sensor Monitoring",
+		url:"x_snc_smart_urba_0_sucm_integrated_sensor_monitoring.do"
+	},
+    risks: {
+        title: "Utility Risk Alerts",
+        url: "x_snc_smart_urba_0_Risk%20n%20%20Analytics.do"
+    },
+
+    citizens: {
+        title: "Citizen Management",
+        url: "x_snc_smart_urba_0_Citizen%20Management.do"
+    },
+
+    reports: {
+        title: "Reports &amp; Analytics",
+        url: "x_snc_smart_urba_0_Reports.do"
     }
 
-    count;
-</g:evaluate>
-<g:evaluate var="jvar_open_complaints" jelly="true">
-    var count = 0;
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_complaint');
-    gr.query();
+};
+var NAV_ITEMS = [
 
-    while (gr.next()) {
-        var status = gr.getDisplayValue('status').toLowerCase();
+    {id:"overview", icon:"▦", label:"City Overview"},
 
-        if (status != 'resolved' &amp;&amp;
-            status != 'closed' &amp;&amp;
-            status != 'completed') {
-            count++;
+    {id:"complaints", icon:"☷", label:"Complaint Management"},
+
+    {id:"workorders", icon:"⚒", label:"Work Order Management"},
+
+    {id:"departments", icon:"⚑", label:"Department Management"},
+
+    {id:"crews", icon:"♙", label:"Field Crew Management"},
+
+   
+
+    {id:"risks", icon:"⚠", label:"Utility Risk Alerts"},
+
+    {id:"sensor", icon:"◷", label:"Sensor Monitoring"},
+
+    {id:"citizens", icon:"★", label:"Citizen Management"},
+
+    {id:"reports", icon:"↗", label:"Reports &amp; Analytics"}
+
+];
+var currentPage = "overview";
+   //3. BUILD SIDEBAR
+function buildSidebar() {
+    var nav = document.getElementById("sidebarNav");
+    if (!nav) return;
+    nav.innerHTML = "";
+    NAV_ITEMS.forEach(function(item) {
+      var link = document.createElement("div");
+        link.className = "nav-item";
+        if (item.id === currentPage) {
+            link.className += " active";
         }
+        link.innerHTML =
+            '<span class="nav-icon">' +
+            item.icon +
+            '</span>' +
+            '<span class="nav-label">' +
+            item.label +
+            '</span>';
+
+        link.onclick = function() {
+            openModule(item.id);
+        };
+
+        nav.appendChild(link);
+    });
+}
+/* =====================================================
+   4. OPEN MODULE
+   Loads the selected UI Page inside the main iframe.
+===================================================== */
+
+function openModule(pageId) {
+
+    var page = SUCM_PAGES[pageId];
+
+    if (!page) {
+        alert("Page configuration not found.");
+        return;
     }
 
-    count;
-</g:evaluate>
-<g:evaluate var="jvar_resolved_complaints" jelly="true">
-    var count = 0;
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_complaint');
-    gr.query();
-
-    while (gr.next()) {
-        var status = gr.getDisplayValue('status').toLowerCase();
-
-        if (status == 'resolved' ||
-            status == 'closed' ||
-            status == 'completed') {
-            count++;
-        }
+    if (!page.url || page.url.indexOf("/YOUR_") !== -1) {
+        alert("Configure the page URL for " + page.title);
+        return;
     }
 
-    count;
-</g:evaluate>
-<g:evaluate var="jvar_total_workers" jelly="true">
-    var count = 0;
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_field_worker');
-    gr.query();
+    currentPage = pageId;
 
-    while (gr.next()) {
-        count++;
-    }
+    buildSidebar();
 
-    count;
-</g:evaluate>
+    //document.getElementById("headerTitle").innerText = page.title;
 
-<g:evaluate var="jvar_available_workers" jelly="true">
-    var count = 0;
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_field_worker');
-    gr.addQuery('active', true);
-    gr.addQuery('availability', 'available');
-    gr.query();
+    var frameContainer =
+        document.getElementById("frameContainer");
 
-    while (gr.next()) {
-        count++;
-    }
+    var iframe =
+        document.getElementById("moduleFrame");
 
-    count;
-</g:evaluate>
+    frameContainer.style.display = "block";
 
-<g:evaluate var="jvar_assigned_workers" jelly="true">
-    var count = 0;
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_field_worker');
-    gr.addQuery('availability', 'assigned');
-    gr.query();
+    iframe.src = page.url;
+}
 
-    while (gr.next()) {
-        count++;
-    }
+function logoutUser() {
+    window.location.href = 'x_snc_smart_urba_0_SUCM_Login.do';
+}
+document.addEventListener("DOMContentLoaded", function() {
 
-    count;
-</g:evaluate>
-<g:evaluate var="jvar_pending_orders" jelly="true">
-    var count = 0;
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_work_order');
-    gr.query();
+    buildSidebar();
 
-    while (gr.next()) {
-        var status = gr.getDisplayValue('status').toLowerCase();
-
-        if (status != 'completed' &amp;&amp;
-            status != 'cancelled' &amp;&amp;
-            status != 'closed') {
-            count++;
-        }
-    }
-
-    count;
-</g:evaluate>
-<g:evaluate var="jvar_critical_events" jelly="true">
-    var count = 0;
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_sensor_event');
-    gr.query();
-
-    while (gr.next()) {
-        if (gr.getDisplayValue('event_status').toLowerCase() == 'critical') {
-            count++;
-        }
-    }
-
-    count;
-</g:evaluate>
-<g:evaluate var="jvar_incidents" object="true" jelly="true">
-    var gr = new GlideRecordSecure('x_snc_smart_urba_0_complaint');
-    gr.orderByDesc('reported_date');
-    gr.setLimit(10);
-    gr.query();
-    gr;
-</g:evaluate>
-
-<!-- =====================================
-     MAIN APPLICATION
-===================================== -->
+    openModule("overview");
+});
+</script>
+</head>
+<body>
 
 <div class="app">
 
     <!-- SIDEBAR -->
+
     <aside class="sidebar">
+        <div class="brand">
 
-       
-            
+            <h2>SUCM</h2>
+            <p>SMART URBAN CORPORATION MANAGEMENT</p>
+        </div>
 
-<nav class="sidebar-menu">
+        <nav class="nav" id="sidebarNav"></nav>
 
-    <a href="/x_snc_smart_urba_0_City Command Centre.do" class="sidebar-link">
-        <span>⌂</span> City Command Centre
-    </a>
+        <div class="sidebar-footer">
 
-    <a href="/x_snc_smart_urba_0_Complaints.do" class="sidebar-link">
-        <span>▤</span> Complaints
-    </a>
+            Municipal Administration System<br/>
+            SUCM Admin Console
 
-    <a href="/x_snc_smart_urba_0_Work Orders.do" class="sidebar-link">
-        <span>⚙</span> Work Orders
-    </a>
-
-    <a href="/x_snc_smart_urba_0_City Asset Management.do" class="sidebar-link">
-        <span>▣</span> City Assets
-    </a>
-
-    <a href="/x_snc_smart_urba_0_Field Worker Management.do" class="sidebar-link">
-        <span>♙</span> Field Workers
-    </a>
-
-    <a href="/x_snc_smart_urba_0_Sensor Monitoring.do" class="sidebar-link">
-        <span>◉</span> Sensor Monitoring
-    </a>
-
-    <a href="/x_snc_smart_urba_0_Departments.do" class="sidebar-link">
-        <span>▥</span> Departments
-    </a>
-
-    <a href="/x_snc_smart_urba_0_City Analytics.do" class="sidebar-link">
-        <span>▦</span> Analytics
-    </a>
-
-    <a href="/x_snc_smart_urba_0_Reports.do" class="sidebar-link">
-        <span>▧</span> Reports
-    </a>
-
-</nav>
-
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-
-        <!-- TOP BAR -->
-        <header class="topbar">
-
-            <strong>Municipal Administration</strong>
-
-            <div class="topbar-right">
-                <span>]]>🔔<![CDATA[ Notifications</span>
-                <strong>Administrator</strong>
-            </div>
-
-        </header>
-
-        <!-- DASHBOARD OVERVIEW -->
-        <div class="content" id="overview">
-
-            <div class="page-title">
-                City Command Centre
-            </div>
-
-            <div class="subtitle">
-                Centralized monitoring of city operations,
-                infrastructure and public services.
-            </div>
-
-            <!-- KPI CARDS -->
-            <div class="kpi-grid">
-
-                <div class="kpi-card">
-                    <div class="kpi-icon">]]>📋<![CDATA[</div>
-                    <div class="kpi-label">Total Complaints</div>
-                    <div class="kpi-value" id="totalComplaints"> ${jvar_complaint_total}</div>
-                    <div class="kpi-note">Registered civic issues</div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-icon">⏳</div>
-                    <div class="kpi-label">Open Complaints</div>
-                    <div class="kpi-value" id="openComplaints">${jvar_open_complaints}</div>
-<div class="kpi-note">Awaiting resolution</div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-icon">✓</div>
-                    <div class="kpi-label">Resolved Complaints</div>
-                   <div class="kpi-value" id="resolvedComplaints">${jvar_resolved_complaints}</div>
-<div class="kpi-note">Successfully completed</div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-icon">⚠</div>
-                    <div class="kpi-label">Critical Incidents</div>
-                   <div class="kpi-value" id="criticalIncidents">${jvar_critical_events}</div>
-<div class="kpi-note">Require immediate attention</div>
-                </div>
+            <div style="margin-top:15px;cursor:pointer;color:white;"
+                 onclick="logoutUser()">
+                ↪ Logout
 
             </div>
-
-            <!-- DEPARTMENT PERFORMANCE -->
-            <div class="section-title" id="departments">
-                Department Performance
-            </div>
-
-            <div class="two-column">
-
-                <section class="panel">
-
-                    <h3>Department Overview</h3>
-
-                    <div class="department">
-
-                        <div class="department-head">
-                            <span>Water Department</span>
-                            <strong>—</strong>
-                        </div>
-
-                        <div class="bar">
-                            <div class="bar-fill" style="width:0%"></div>
-                        </div>
-
-                    </div>
-
-                    <div class="department">
-
-                        <div class="department-head">
-                            <span>Electricity Department</span>
-                            <strong>—</strong>
-                        </div>
-
-                        <div class="bar">
-                            <div class="bar-fill" style="width:0%"></div>
-                        </div>
-
-                    </div>
-
-                    <div class="department">
-
-                        <div class="department-head">
-                            <span>Roads Department</span>
-                            <strong>—</strong>
-                        </div>
-
-                        <div class="bar">
-                            <div class="bar-fill" style="width:0%"></div>
-                        </div>
-
-                    </div>
-
-                    <div class="department">
-
-                        <div class="department-head">
-                            <span>Sanitation Department</span>
-                            <strong>—</strong>
-                        </div>
-
-                        <div class="bar">
-                            <div class="bar-fill" style="width:0%"></div>
-                        </div>
-
-                    </div>
-
-                </section>
-
-                <!-- WORKFORCE MONITORING -->
-                <section class="panel" id="workforce">
-
-                    <h3>Workforce Monitoring</h3>
-
-                    <div class="kpi-grid"
-                         style="grid-template-columns:repeat(2,1fr);margin-top:0">
-
-                        <div class="kpi-card">
-                            <div class="kpi-label">Total Workers</div>
-                            <div class="kpi-value" id="totalWorkers">—</div>
-                        </div>
-
-                        <div class="kpi-card">
-                            <div class="kpi-label">Available Workers</div>
-                            <div class="kpi-value" id="availableWorkers">—</div>
-                        </div>
-
-                        <div class="kpi-card">
-                            <div class="kpi-label">Assigned Workers</div>
-                            <div class="kpi-value" id="assignedWorkers">—</div>
-                        </div>
-
-                        <div class="kpi-card">
-                            <div class="kpi-label">Pending Work Orders</div>
-                            <div class="kpi-value" id="pendingOrders">—</div>
-                        </div>
-
-                    </div>
-
-                </section>
-
-            </div>
-
-            <!-- INCIDENT TABLE -->
-            <div class="section-title" id="complaints">
-                Live Incident Monitoring
-            </div>
-
-            <section class="panel">
-
-                <div class="table-wrap">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Incident ID</th>
-                                <th>Issue</th>
-                                <th>Ward</th>
-                                <th>Department</th>
-                                <th>Priority</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="incidentTable">
-
-    <j:while test="${jvar_incidents.next()}">
-
-        <tr>
-            <td>
-                <j:out value="${jvar_incidents.getValue('complaint_number')}"/>
-            </td>
-
-            <td>
-                <j:out value="${jvar_incidents.getDisplayValue('issue_type')}"/>
-            </td>
-
-            <td>
-                <j:out value="${jvar_incidents.getValue('ward_number')}"/>
-            </td>
-
-            <td>
-                <j:out value="${jvar_incidents.getDisplayValue('department')}"/>
-            </td>
-
-            <td>
-                <j:out value="${jvar_incidents.getDisplayValue('priority')}"/>
-            </td>
-
-            <td>
-                <j:out value="${jvar_incidents.getDisplayValue('status')}"/>
-            </td>
-        </tr>
-
-    </j:while>
-
-</tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
-            <!-- INFRASTRUCTURE MONITORING -->
-            <div class="section-title" id="infrastructure">
-                Infrastructure Monitoring
-            </div>
-
-            <div class="two-column">
-
-                <section class="panel">
-
-                    <h3>Infrastructure Assets</h3>
-
-                    <p class="subtitle">
-                        Asset health and maintenance status
-                        will be displayed here.
-                    </p>
-
-                </section>
-
-                <section class="panel" id="alerts">
-
-                    <h3>Critical Risk Alerts</h3>
-
-                    <p class="subtitle">
-                        Sensor events and utility risk alerts
-                        will be displayed here.
-                    </p>
-
-                </section>
-
-            </div>
-
-            <!-- SLA MONITORING -->
-            <div class="section-title" id="sla">
-                SLA Monitoring
-            </div>
-
-            <section class="panel">
-
-                <div class="two-column">
-
-                    <div>
-                        <h3>Approaching Deadline</h3>
-                        <div class="kpi-value">—</div>
-                    </div>
-
-                    <div>
-                        <h3>SLA Breached</h3>
-                        <div class="kpi-value">—</div>
-                    </div>
-
-                </div>
-
-            </section>
 
         </div>
 
-        <!-- FOOTER -->
-        <footer class="footer" id="reports">
+    </aside>
+    <!-- MAIN AREA -->
 
-            SUCM | Smart Urban Corporation Management
-            | Municipal Operations Platform
+  <main class="main">
 
-        </footer>
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text">
+        <div class="brand-name">Smart Urban Corporation Management</div>
+        <div class="brand-tagline">Every ward. Every complaint. One command centre.</div>
+      </div>
+      <span class="brand-divider"></span>
+      <!-- <span class="page-crumb" id="pageTitle">City Overview</span> -->
+    </div>
 
-    </main>
+    <div class="header-right">
+      <span class="clock" id="clock"></span>
+      <button class="bell" id="notifBtn" aria-label="Notifications">&#128276;<span class="dot" id="notifCount">0</span></button>
+      <div class="profile">
+        <div class="avatar">AD</div>
+        <div class="profile-text"><b>Admin</b><small>City Administrator</small></div>
+      </div>
+    </div>
+  </header>
 
+  <!-- OTHER UI PAGES -->
+  <section class="frame-container" id="frameContainer">
+    <iframe id="moduleFrame" title="SUCM Administration Module" src="about:blank"></iframe>
+  </section>
+
+</main>
 </div>
 
-</j:jelly>
-]]></html>
-        <name>SUCM_dashboard</name>
+</body>
+
+</html>
+</j:jelly>]]></html>
+        <name>SUCM_admin_dashboard</name>
         <processing_script/>
         <sys_class_name>sys_ui_page</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-27 11:27:43</sys_created_on>
         <sys_id>9648b13d117813107f448c1c6549954a</sys_id>
-        <sys_mod_count>19</sys_mod_count>
-        <sys_name>SUCM_dashboard</sys_name>
+        <sys_mod_count>90</sys_mod_count>
+        <sys_name>SUCM_admin_dashboard</sys_name>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_ui_page_9648b13d117813107f448c1c6549954a</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-28 05:29:58</sys_updated_on>
+        <sys_updated_on>2026-12-13 11:43:42</sys_updated_on>
     </sys_ui_page>
 </record_update>

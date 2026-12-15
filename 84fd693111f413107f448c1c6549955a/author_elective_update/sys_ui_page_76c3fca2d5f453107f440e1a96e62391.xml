@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="DELETE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_Reported_Complaints.do</endpoint>
+        <html><![CDATA[<j:jelly xmlns:j="jelly:core" xmlns:g="glide" trim="false">
+<html>
+<head>
+<title>SUCM - Track Complaint</title>
+<style> * { box-sizing: border-box; } body { margin: 0; padding: 0; font-family: Arial, sans-serif; background: #f2f6fa; color: #24364b; }  .container { max-width: 1000px; margin: 35px auto; padding: 0 20px; } .search-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 25px; } .search-card h3 { margin: 0 0 8px; color: #102b46; } .search-card p { color: #6b7b8d; font-size: 14px; } .search-row { display: flex; gap: 12px; margin-top: 18px; } .search-row input { flex: 1; padding: 13px; border: 1px solid #ccd6e0; border-radius: 7px; font-size: 14px; outline: none; } .search-row input:focus { border-color: #087f8c; } .search-row button { background: #087f8c; color: white; border: none; padding: 0 25px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: bold; } .search-row button:hover { background: #066873; } .message { display: none; margin-top: 15px; padding: 12px; border-radius: 7px; font-size: 14px; } .result { display: none; } .summary-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 22px; border-left: 5px solid #087f8c; } .summary-top { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; } .summary-card h3 { margin: 0; color: #102b46; font-size: 19px; } .complaint-number { color: #087f8c; font-weight: bold; margin-top: 9px; font-size: 14px; } .status-badge { padding: 9px 16px; border-radius: 20px; font-size: 12px; font-weight: bold; background: #fff3d6; color: #946200; text-transform: uppercase; } .section-title { color: #102b46; font-size: 17px; margin: 0 0 17px; } .details-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 22px; } .details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; } .detail-item { border-bottom: 1px solid #edf0f4; padding-bottom: 12px; } .detail-label { color: #8190a0; font-size: 12px; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.4px; } .detail-value { color: #263b50; font-size: 15px; font-weight: bold; overflow-wrap: anywhere; } .progress-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 22px; } .progress-track { display: flex; justify-content: space-between; position: relative; margin: 35px 5px 10px; } .progress-track:before { content: ""; position: absolute; height: 4px; background: #dce5eb; top: 13px; left: 8%; right: 8%; z-index: 0; } .progress-line { position: absolute; height: 4px; background: #087f8c; top: 13px; left: 8%; width: 0; z-index: 1; transition: width 0.3s; } .step { position: relative; z-index: 2; text-align: center; width: 20%; } .step-circle { width: 29px; height: 29px; border-radius: 50%; background: #dce5eb; color: #607386; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; } .step.completed .step-circle, .step.current .step-circle { background: #087f8c; color: white; } .step-label { font-size: 11px; color: #718196; line-height: 1.4; } .step.completed .step-label, .step.current .step-label { color: #087f8c; font-weight: bold; } .notes-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 22px; } .notes-content { background: #f5f8fb; border-radius: 7px; padding: 15px; color: #42566b; font-size: 14px; line-height: 1.6; } .back-button { display: inline-block; background: #102b46; color: white; border: none; padding: 12px 20px; border-radius: 7px; cursor: pointer; margin-bottom: 30px; } /* REPORTED COMPLAINTS */ .list-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 25px; } .list-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; } .list-header h3 { margin: 0; color: #102b46; font-size: 20px; } .list-header p { font-size: 13px; color: #718196; margin-top: 7px; } .refresh-button { background: #102b46; color: white; border: none; padding: 11px 18px; border-radius: 7px; cursor: pointer; } .list-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; margin: 22px 0; } .stat-box { background: #f3f7fb; padding: 17px; border-radius: 8px; } .stat-box span { display: block; font-size: 12px; color: #718196; } .stat-box strong { display: block; color: #102b46; font-size: 23px; margin-top: 8px; } .filter-row { display: flex; gap: 12px; margin-bottom: 20px; } .filter-row input, .filter-row select { padding: 12px; border: 1px solid #ccd6e0; border-radius: 7px; font-size: 13px; outline: none; } .filter-row input { flex: 1; min-width: 150px; } .filter-row select { min-width: 150px; } .filter-row input:focus, .filter-row select:focus { border-color: #087f8c; } .table-wrapper { width: 100%; overflow-x: auto; } .complaint-table { width: 100%; border-collapse: collapse; min-width: 950px; } .complaint-table th { background: #102b46; color: white; text-align: left; padding: 14px 12px; font-size: 12px; white-space: nowrap; } .complaint-table td { padding: 14px 12px; border-bottom: 1px solid #edf0f4; font-size: 12px; color: #42566b; } .complaint-table tbody tr:hover { background: #f4f8fb; } .complaint-id { color: #087f8c; font-weight: bold; } .track-button { background: #087f8c; color: white; border: none; padding: 8px 13px; border-radius: 6px; cursor: pointer; font-size: 12px; } .track-button:hover { background: #066873; } .priority-label, .table-status { display: inline-block; padding: 6px 9px; border-radius: 20px; font-size: 10px; font-weight: bold; text-transform: uppercase; white-space: nowrap; } .priority-critical { background: #fde8e8; color: #b42318; } .priority-high { background: #fff0df; color: #b45b00; } .priority-medium { background: #fff5d8; color: #946200; } .priority-low { background: #e5f6ee; color: #187344; } .status-new { background: #e9f0ff; color: #315da8; } .status-assigned { background: #e7f3ff; color: #1765a0; } .status-in-progress { background: #fff2dc; color: #a35c00; } .status-on-hold { background: #f0eaff; color: #6845a5; } .status-resolved, .status-closed { background: #e5f6ee; color: #187344; } .list-message { padding: 15px; color: #718196; font-size: 13px; } @media(max-width:600px) { .search-row { flex-direction: column; } .search-row button { padding: 13px; } .details-grid { grid-template-columns: 1fr; } .step-label { font-size: 9px; } .summary-card, .details-card, .progress-card, .notes-card, .list-card { padding: 18px; } .list-stats { grid-template-columns: 1fr; } .filter-row { flex-direction: column; } } </style>
+</head>
+<body>
+<div class="header">
+<!-- <h2>SUCM | Complaint Tracking</h2>
+<p>Smart Urban Corporation Management - Citizen Portal</p> -->
+</div>
+<div class="container">
+<!--  REPORTED COMPLAINTS LIST  -->
+<div class="list-card">
+<div class="list-header">
+<div>
+<h3>Reported Complaints</h3>
+<p>View complaints previously reported through the portal.</p>
+</div>
+<button type="button" class="refresh-button" onclick="refreshList()"> ↻ Refresh </button>
+</div>
+<!--  Shown to non-admin users: look up history by registered phone number  -->
+<div id="phoneLookup" class="search-row" style="margin:18px 0 0;display:none;">
+<input type="text" id="phoneNumber" maxlength="10" placeholder="Enter your 10-digit registered phone number"/>
+<button type="button" class="track-button" style="padding:0 22px;font-size:14px;" onclick="loadMyComplaints()">View My Complaints</button>
+</div>
+<div class="list-stats">
+<div class="stat-box">
+<span>Total Complaints</span>
+<strong id="listTotal">0</strong>
+</div>
+<div class="stat-box">
+<span>Open Complaints</span>
+<strong id="listOpen">0</strong>
+</div>
+<div class="stat-box">
+<span>Resolved</span>
+<strong id="listResolved">0</strong>
+</div>
+</div>
+<div class="filter-row">
+<input type="text" id="complaintFilter" placeholder="Search complaint number, issue, ward or citizen..." onkeyup="filterComplaints()"/>
+<select id="statusFilter" onchange="filterComplaints()">
+<option value="">All Statuses</option>
+<option value="new">New</option>
+<option value="assigned">Assigned</option>
+<option value="in progress">In Progress</option>
+<option value="on hold">On Hold</option>
+<option value="resolved">Resolved</option>
+<option value="closed">Closed</option>
+</select>
+</div>
+<div id="complaintListMessage" class="list-message"> Loading complaints... </div>
+<div class="table-wrapper">
+<table class="complaint-table">
+<thead>
+<tr>
+<th>Complaint ID</th>
+<th>Citizen</th>
+<th>Issue</th>
+<th>Department</th>
+<th>Ward</th>
+<th>Priority</th>
+<th>Reported Date</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="complaintTableBody"> </tbody>
+</table>
+</div>
+</div>
+<!--  TRACK COMPLAINT  -->
+<div class="search-card">
+<h3>Track Your Complaint</h3>
+<p>Enter your complaint reference number to view its latest status and details.</p>
+<div class="search-row">
+<input type="text" id="complaintNumber" placeholder="Example: SUCM-079328E2"/>
+<button type="button" onclick="testTracking()"> Search Complaint </button>
+</div>
+<div id="trackingMessage" class="message"/>
+</div>
+<div id="trackingResult" class="result">
+<div class="summary-card">
+<div class="summary-top">
+<div>
+<h3>Complaint Overview</h3>
+<div id="resultNumber" class="complaint-number"/>
+</div>
+<div id="statusBadge" class="status-badge"/>
+</div>
+</div>
+<div class="details-card">
+<h3 class="section-title">Complaint Information</h3>
+<div class="details-grid">
+<div class="detail-item">
+<div class="detail-label">Issue Type</div>
+<div class="detail-value" id="issueType"/>
+</div>
+<div class="detail-item">
+<div class="detail-label">Department</div>
+<div class="detail-value" id="department"/>
+</div>
+<div class="detail-item">
+<div class="detail-label">Location</div>
+<div class="detail-value" id="location"/>
+</div>
+<div class="detail-item">
+<div class="detail-label">Ward Number</div>
+<div class="detail-value" id="ward"/>
+</div>
+<div class="detail-item">
+<div class="detail-label">Priority</div>
+<div class="detail-value" id="priority"/>
+</div>
+<div class="detail-item">
+<div class="detail-label">Reported Date</div>
+<div class="detail-value" id="reportedDate"/>
+</div>
+</div>
+</div>
+<div class="progress-card">
+<h3 class="section-title">Complaint Progress</h3>
+<div class="progress-track">
+<div id="progressLine" class="progress-line"/>
+<div class="step" id="step0">
+<div class="step-circle">1</div>
+<div class="step-label">Submitted</div>
+</div>
+<div class="step" id="step1">
+<div class="step-circle">2</div>
+<div class="step-label">Assigned</div>
+</div>
+<div class="step" id="step2">
+<div class="step-circle">3</div>
+<div class="step-label">In Progress</div>
+</div>
+<div class="step" id="step3">
+<div class="step-circle">4</div>
+<div class="step-label">Resolved</div>
+</div>
+<div class="step" id="step4">
+<div class="step-circle">5</div>
+<div class="step-label">Closed</div>
+</div>
+</div>
+</div>
+<div class="notes-card">
+<h3 class="section-title">Resolution / Department Notes</h3>
+<div id="resolutionNotes" class="notes-content"/>
+</div>
+</div>
+<button type="button" class="back-button" onclick="goToDashboard()"> Back to Dashboard </button>
+</div>
+<script> var SI = "x_snc_smart_urba_0.SUCMCitizenComplaintAjax"; var allComplaints = []; var isAdminView = false; 
+/* ---------- MESSAGES ---------- */ 
+function showMessage(message, success) { var box = document.getElementById("trackingMessage"); box.style.display = "block"; box.textContent = message; box.style.background = success ? "#e5f6ee" : "#fdeaea"; box.style.color = success ? "#187344" : "#b42318"; } function setListMessage(text) { document.getElementById("complaintListMessage").textContent = text; }
+ /* ---------- TRACK COMPLAINT ---------- */ 
+ function testTracking() { var number = document.getElementById("complaintNumber").value.trim(); if (!number) { showMessage("Please enter your complaint number.", false); return; } document.getElementById("trackingResult").style.display = "none"; showMessage("Searching for your complaint...", true); var ga = new GlideAjax(SI); ga.addParam("sysparm_name", "trackComplaint"); ga.addParam("sysparm_complaint_number", number); ga.getXMLAnswer(function(answer) { console.log("SUCM TRACKING RESPONSE:", answer); if (!answer) { showMessage("No response received from ServiceNow.", false); return; } try { var data = JSON.parse(answer); if (!data.success) { showMessage(data.message || "Complaint not found.", false); return; } displayComplaint(data); showMessage("Complaint details retrieved successfully.", true); } catch (e) { showMessage("Error displaying complaint: " + e.message, false); } }); } function displayComplaint(data) { document.getElementById("resultNumber").textContent = "Reference: " + data.complaint_number; document.getElementById("statusBadge").textContent = data.status || "Unknown"; document.getElementById("issueType").textContent = data.issue_type || "Not available"; document.getElementById("department").textContent = data.department || "Not available"; document.getElementById("location").textContent = data.location || "Not available"; document.getElementById("ward").textContent = data.ward || "Not available"; document.getElementById("priority").textContent = getPriorityLabel(data.priority); document.getElementById("reportedDate").textContent = data.reported_date || "Not available"; document.getElementById("resolutionNotes").textContent = data.resolution_notes || "No resolution notes have been added yet."; updateProgress(data.status); document.getElementById("trackingResult").style.display = "block"; } function getPriorityLabel(value) { var priorities = { "1": "Low", "2": "Medium", "3": "High", "4": "Critical", "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" }; return priorities[String(value || "").toLowerCase()] || value || "Not available"; } function updateProgress(status) { var steps = ["step0", "step1", "step2", "step3", "step4"]; var normalized = normalizeStatus(status); var current = 0; if (normalized === "assigned") { current = 1; } else if (normalized === "in progress") { current = 2; } else if (normalized === "resolved") { current = 3; } else if (normalized === "closed") { current = 4; } else if (normalized === "on hold") { current = 1; } for (var i = 0; i != steps.length; i++) { var element = document.getElementById(steps[i]); element.className = "step"; if (current > i) { element.className = "step completed"; } else if (current === i) { element.className = "step current"; } } document.getElementById("progressLine").style.width = (current * 21) + "%"; } function goToDashboard() { window.history.back(); } 
+
+/* ---------- COMPLAINT HISTORY ---------- */ 
+function applyComplaints(list) { allComplaints = list || []; updateComplaintStats(); filterComplaints(); }  function loadComplaintList() { setListMessage("Loading complaints..."); var ga = new GlideAjax(SI); ga.addParam("sysparm_name", "getAllComplaints"); ga.getXMLAnswer(function(answer) { console.log("SUCM LIST RESPONSE:", answer); try { var data = JSON.parse(answer); if (data.success) { isAdminView = true; document.getElementById("phoneLookup").style.display = "none"; applyComplaints(data.complaints); return; } } catch (e) { console.error("SUCM LIST ERROR:", e); } isAdminView = false; document.getElementById("phoneLookup").style.display = "flex"; setListMessage("Enter your registered phone number to view your complaints."); }); } function loadMyComplaints() { var phone = document.getElementById("phoneNumber").value.trim(); if (!/^[0-9]{10}$/.test(phone)) { setListMessage("Enter a valid 10-digit phone number."); return; } setListMessage("Loading your complaints..."); var ga = new GlideAjax(SI); ga.addParam("sysparm_name", "getMyComplaints"); ga.addParam("sysparm_phone", phone); ga.getXMLAnswer(function(answer) { console.log("SUCM MY COMPLAINTS RESPONSE:", answer); try { var data = JSON.parse(answer); if (!data.success) { allComplaints = []; updateComplaintStats(); renderComplaintTable([]); setListMessage(data.message || "Unable to load complaints."); return; } var list = data.complaints || []; list.forEach(function(c) { c.citizen = data.citizen_name || ""; }); applyComplaints(list); } catch (e) { setListMessage("Error loading complaints: " + e.message); } }); } function refreshList() { if (isAdminView) { loadComplaintList(); } else { loadMyComplaints(); } } function updateComplaintStats() { var resolved = 0; var open = 0; allComplaints.forEach(function(c) { var status = normalizeStatus(c.status); if (status === "resolved" || status === "closed") { resolved++; } else { open++; } }); document.getElementById("listTotal").textContent = allComplaints.length; document.getElementById("listOpen").textContent = open; document.getElementById("listResolved").textContent = resolved; } function renderComplaintTable(records) { var tbody = document.getElementById("complaintTableBody"); tbody.innerHTML = ""; if (!records.length) { setListMessage("No complaints found."); return; } setListMessage(records.length + " complaint(s) displayed."); records.forEach(function(c) { var row = document.createElement("tr"); var priority = getPriorityLabel(c.priority); var priorityClass = getPriorityClass(priority); var statusClass = getStatusClass(c.status); var values = [ c.complaint_number, c.citizen, c.issue_type, c.department, c.ward, priority, c.reported_date, c.status ]; values.forEach(function(value, index) { var cell = document.createElement("td"); if (index === 5 || index === 7) { var badge = document.createElement("span"); if (index === 5) { badge.className = "priority-label " + priorityClass; } else { badge.className = "table-status " + statusClass; } badge.textContent = value || "Unknown"; cell.appendChild(badge); } else { if (index === 0) { cell.className = "complaint-id"; } cell.textContent = value || "-"; } row.appendChild(cell); }); var actionCell = document.createElement("td"); var button = document.createElement("button"); button.type = "button"; button.className = "track-button"; button.textContent = "Track"; button.onclick = function() { trackFromList(c.complaint_number); }; actionCell.appendChild(button); row.appendChild(actionCell); tbody.appendChild(row); }); } function filterComplaints() { var search = document.getElementById("complaintFilter").value.toLowerCase(); var selectedStatus = normalizeStatus( document.getElementById("statusFilter").value ); var filtered = allComplaints.filter(function(c) { var searchable = [ c.complaint_number, c.citizen, c.issue_type, c.department, c.location, c.ward ].join(" ").toLowerCase(); if (searchable.indexOf(search) === -1) { return false; } return !selectedStatus || normalizeStatus(c.status) === selectedStatus; }); renderComplaintTable(filtered); } function trackFromList(number) { if (!number) { showMessage("Complaint number is unavailable.", false); return; } document.getElementById("complaintNumber").value = number; testTracking(); document.querySelector(".search-card").scrollIntoView({ behavior: "smooth", block: "start" }); } /* ---------- HELPERS ---------- */ function normalizeStatus(value) { return (value || "") .toLowerCase() .replace(/_/g, " ") .trim(); } function getPriorityClass(value) { var p = (value || "").toLowerCase(); if (p === "critical" || p === "4") { return "priority-critical"; } if (p === "high" || p === "3") { return "priority-high"; } if (p === "medium" || p === "2") { return "priority-medium"; } return "priority-low"; } function getStatusClass(value) { var s = normalizeStatus(value); if (s === "assigned") return "status-assigned"; if (s === "in progress") return "status-in-progress"; if (s === "on hold") return "status-on-hold"; if (s === "resolved") return "status-resolved"; if (s === "closed") return "status-closed"; return "status-new"; } 
+/* ---------- INITIALIZE ---------- */ 
+loadComplaintList(); </script>
+</body>
+</html>
+</j:jelly>]]></html>
+        <name>Reported_Complaints</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-29 14:24:56</sys_created_on>
+        <sys_id>76c3fca2d5f453107f440e1a96e62391</sys_id>
+        <sys_mod_count>31</sys_mod_count>
+        <sys_name>Reported_Complaints</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_76c3fca2d5f453107f440e1a96e62391</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 06:44:13</sys_updated_on>
+    </sys_ui_page>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_ui_page_76c3fca2d5f453107f440e1a96e62391</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ui_page"&gt;&lt;sys_ui_page action="INSERT_OR_UPDATE"&gt;&lt;category&gt;general&lt;/category&gt;&lt;client_script/&gt;&lt;description/&gt;&lt;direct&gt;false&lt;/direct&gt;&lt;endpoint&gt;x_snc_smart_urba_0_Reported_Complaints.do&lt;/endpoint&gt;&lt;html&gt;&lt;![CDATA[&lt;j:jelly xmlns:j="jelly:core" xmlns:g="glide" trim="false"&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;title&gt;SUCM - Track Complaint&lt;/title&gt;
+&lt;style&gt; * { box-sizing: border-box; } body { margin: 0; padding: 0; font-family: Arial, sans-serif; background: #f2f6fa; color: #24364b; }  .container { max-width: 1000px; margin: 35px auto; padding: 0 20px; } .search-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 25px; } .search-card h3 { margin: 0 0 8px; color: #102b46; } .search-card p { color: #6b7b8d; font-size: 14px; } .search-row { display: flex; gap: 12px; margin-top: 18px; } .search-row input { flex: 1; padding: 13px; border: 1px solid #ccd6e0; border-radius: 7px; font-size: 14px; outline: none; } .search-row input:focus { border-color: #087f8c; } .search-row button { background: #087f8c; color: white; border: none; padding: 0 25px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: bold; } .search-row button:hover { background: #066873; } .message { display: none; margin-top: 15px; padding: 12px; border-radius: 7px; font-size: 14px; } .result { display: none; } .summary-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 22px; border-left: 5px solid #087f8c; } .summary-top { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; } .summary-card h3 { margin: 0; color: #102b46; font-size: 19px; } .complaint-number { color: #087f8c; font-weight: bold; margin-top: 9px; font-size: 14px; } .status-badge { padding: 9px 16px; border-radius: 20px; font-size: 12px; font-weight: bold; background: #fff3d6; color: #946200; text-transform: uppercase; } .section-title { color: #102b46; font-size: 17px; margin: 0 0 17px; } .details-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 22px; } .details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; } .detail-item { border-bottom: 1px solid #edf0f4; padding-bottom: 12px; } .detail-label { color: #8190a0; font-size: 12px; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.4px; } .detail-value { color: #263b50; font-size: 15px; font-weight: bold; overflow-wrap: anywhere; } .progress-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 22px; } .progress-track { display: flex; justify-content: space-between; position: relative; margin: 35px 5px 10px; } .progress-track:before { content: ""; position: absolute; height: 4px; background: #dce5eb; top: 13px; left: 8%; right: 8%; z-index: 0; } .progress-line { position: absolute; height: 4px; background: #087f8c; top: 13px; left: 8%; width: 0; z-index: 1; transition: width 0.3s; } .step { position: relative; z-index: 2; text-align: center; width: 20%; } .step-circle { width: 29px; height: 29px; border-radius: 50%; background: #dce5eb; color: #607386; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; } .step.completed .step-circle, .step.current .step-circle { background: #087f8c; color: white; } .step-label { font-size: 11px; color: #718196; line-height: 1.4; } .step.completed .step-label, .step.current .step-label { color: #087f8c; font-weight: bold; } .notes-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 22px; } .notes-content { background: #f5f8fb; border-radius: 7px; padding: 15px; color: #42566b; font-size: 14px; line-height: 1.6; } .back-button { display: inline-block; background: #102b46; color: white; border: none; padding: 12px 20px; border-radius: 7px; cursor: pointer; margin-bottom: 30px; } /* REPORTED COMPLAINTS */ .list-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 3px 14px rgba(20,45,70,0.07); margin-bottom: 25px; } .list-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; } .list-header h3 { margin: 0; color: #102b46; font-size: 20px; } .list-header p { font-size: 13px; color: #718196; margin-top: 7px; } .refresh-button { background: #102b46; color: white; border: none; padding: 11px 18px; border-radius: 7px; cursor: pointer; } .list-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; margin: 22px 0; } .stat-box { background: #f3f7fb; padding: 17px; border-radius: 8px; } .stat-box span { display: block; font-size: 12px; color: #718196; } .stat-box strong { display: block; color: #102b46; font-size: 23px; margin-top: 8px; } .filter-row { display: flex; gap: 12px; margin-bottom: 20px; } .filter-row input, .filter-row select { padding: 12px; border: 1px solid #ccd6e0; border-radius: 7px; font-size: 13px; outline: none; } .filter-row input { flex: 1; min-width: 150px; } .filter-row select { min-width: 150px; } .filter-row input:focus, .filter-row select:focus { border-color: #087f8c; } .table-wrapper { width: 100%; overflow-x: auto; } .complaint-table { width: 100%; border-collapse: collapse; min-width: 950px; } .complaint-table th { background: #102b46; color: white; text-align: left; padding: 14px 12px; font-size: 12px; white-space: nowrap; } .complaint-table td { padding: 14px 12px; border-bottom: 1px solid #edf0f4; font-size: 12px; color: #42566b; } .complaint-table tbody tr:hover { background: #f4f8fb; } .complaint-id { color: #087f8c; font-weight: bold; } .track-button { background: #087f8c; color: white; border: none; padding: 8px 13px; border-radius: 6px; cursor: pointer; font-size: 12px; } .track-button:hover { background: #066873; } .priority-label, .table-status { display: inline-block; padding: 6px 9px; border-radius: 20px; font-size: 10px; font-weight: bold; text-transform: uppercase; white-space: nowrap; } .priority-critical { background: #fde8e8; color: #b42318; } .priority-high { background: #fff0df; color: #b45b00; } .priority-medium { background: #fff5d8; color: #946200; } .priority-low { background: #e5f6ee; color: #187344; } .status-new { background: #e9f0ff; color: #315da8; } .status-assigned { background: #e7f3ff; color: #1765a0; } .status-in-progress { background: #fff2dc; color: #a35c00; } .status-on-hold { background: #f0eaff; color: #6845a5; } .status-resolved, .status-closed { background: #e5f6ee; color: #187344; } .list-message { padding: 15px; color: #718196; font-size: 13px; } @media(max-width:600px) { .search-row { flex-direction: column; } .search-row button { padding: 13px; } .details-grid { grid-template-columns: 1fr; } .step-label { font-size: 9px; } .summary-card, .details-card, .progress-card, .notes-card, .list-card { padding: 18px; } .list-stats { grid-template-columns: 1fr; } .filter-row { flex-direction: column; } } &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="header"&gt;
+&lt;!-- &lt;h2&gt;SUCM | Complaint Tracking&lt;/h2&gt;
+&lt;p&gt;Smart Urban Corporation Management - Citizen Portal&lt;/p&gt; --&gt;
+&lt;/div&gt;
+&lt;div class="container"&gt;
+&lt;!--  REPORTED COMPLAINTS LIST  --&gt;
+&lt;div class="list-card"&gt;
+&lt;div class="list-header"&gt;
+&lt;div&gt;
+&lt;h3&gt;Reported Complaints&lt;/h3&gt;
+&lt;p&gt;View complaints previously reported through the portal.&lt;/p&gt;
+&lt;/div&gt;
+&lt;button type="button" class="refresh-button" onclick="refreshList()"&gt; ↻ Refresh &lt;/button&gt;
+&lt;/div&gt;
+&lt;!--  Shown to non-admin users: look up history by registered phone number  --&gt;
+&lt;div id="phoneLookup" class="search-row" style="margin:18px 0 0;display:none;"&gt;
+&lt;input type="text" id="phoneNumber" maxlength="10" placeholder="Enter your 10-digit registered phone number"/&gt;
+&lt;button type="button" class="track-button" style="padding:0 22px;font-size:14px;" onclick="loadMyComplaints()"&gt;View My Complaints&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class="list-stats"&gt;
+&lt;div class="stat-box"&gt;
+&lt;span&gt;Total Complaints&lt;/span&gt;
+&lt;strong id="listTotal"&gt;0&lt;/strong&gt;
+&lt;/div&gt;
+&lt;div class="stat-box"&gt;
+&lt;span&gt;Open Complaints&lt;/span&gt;
+&lt;strong id="listOpen"&gt;0&lt;/strong&gt;
+&lt;/div&gt;
+&lt;div class="stat-box"&gt;
+&lt;span&gt;Resolved&lt;/span&gt;
+&lt;strong id="listResolved"&gt;0&lt;/strong&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="filter-row"&gt;
+&lt;input type="text" id="complaintFilter" placeholder="Search complaint number, issue, ward or citizen..." onkeyup="filterComplaints()"/&gt;
+&lt;select id="statusFilter" onchange="filterComplaints()"&gt;
+&lt;option value=""&gt;All Statuses&lt;/option&gt;
+&lt;option value="new"&gt;New&lt;/option&gt;
+&lt;option value="assigned"&gt;Assigned&lt;/option&gt;
+&lt;option value="in progress"&gt;In Progress&lt;/option&gt;
+&lt;option value="on hold"&gt;On Hold&lt;/option&gt;
+&lt;option value="resolved"&gt;Resolved&lt;/option&gt;
+&lt;option value="closed"&gt;Closed&lt;/option&gt;
+&lt;/select&gt;
+&lt;/div&gt;
+&lt;div id="complaintListMessage" class="list-message"&gt; Loading complaints... &lt;/div&gt;
+&lt;div class="table-wrapper"&gt;
+&lt;table class="complaint-table"&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Complaint ID&lt;/th&gt;
+&lt;th&gt;Citizen&lt;/th&gt;
+&lt;th&gt;Issue&lt;/th&gt;
+&lt;th&gt;Department&lt;/th&gt;
+&lt;th&gt;Ward&lt;/th&gt;
+&lt;th&gt;Priority&lt;/th&gt;
+&lt;th&gt;Reported Date&lt;/th&gt;
+&lt;th&gt;Status&lt;/th&gt;
+&lt;th&gt;Action&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody id="complaintTableBody"&gt; &lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;!--  TRACK COMPLAINT  --&gt;
+&lt;div class="search-card"&gt;
+&lt;h3&gt;Track Your Complaint&lt;/h3&gt;
+&lt;p&gt;Enter your complaint reference number to view its latest status and details.&lt;/p&gt;
+&lt;div class="search-row"&gt;
+&lt;input type="text" id="complaintNumber" placeholder="Example: SUCM-079328E2"/&gt;
+&lt;button type="button" onclick="testTracking()"&gt; Search Complaint &lt;/button&gt;
+&lt;/div&gt;
+&lt;div id="trackingMessage" class="message"/&gt;
+&lt;/div&gt;
+&lt;div id="trackingResult" class="result"&gt;
+&lt;div class="summary-card"&gt;
+&lt;div class="summary-top"&gt;
+&lt;div&gt;
+&lt;h3&gt;Complaint Overview&lt;/h3&gt;
+&lt;div id="resultNumber" class="complaint-number"/&gt;
+&lt;/div&gt;
+&lt;div id="statusBadge" class="status-badge"/&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="details-card"&gt;
+&lt;h3 class="section-title"&gt;Complaint Information&lt;/h3&gt;
+&lt;div class="details-grid"&gt;
+&lt;div class="detail-item"&gt;
+&lt;div class="detail-label"&gt;Issue Type&lt;/div&gt;
+&lt;div class="detail-value" id="issueType"/&gt;
+&lt;/div&gt;
+&lt;div class="detail-item"&gt;
+&lt;div class="detail-label"&gt;Department&lt;/div&gt;
+&lt;div class="detail-value" id="department"/&gt;
+&lt;/div&gt;
+&lt;div class="detail-item"&gt;
+&lt;div class="detail-label"&gt;Location&lt;/div&gt;
+&lt;div class="detail-value" id="location"/&gt;
+&lt;/div&gt;
+&lt;div class="detail-item"&gt;
+&lt;div class="detail-label"&gt;Ward Number&lt;/div&gt;
+&lt;div class="detail-value" id="ward"/&gt;
+&lt;/div&gt;
+&lt;div class="detail-item"&gt;
+&lt;div class="detail-label"&gt;Priority&lt;/div&gt;
+&lt;div class="detail-value" id="priority"/&gt;
+&lt;/div&gt;
+&lt;div class="detail-item"&gt;
+&lt;div class="detail-label"&gt;Reported Date&lt;/div&gt;
+&lt;div class="detail-value" id="reportedDate"/&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="progress-card"&gt;
+&lt;h3 class="section-title"&gt;Complaint Progress&lt;/h3&gt;
+&lt;div class="progress-track"&gt;
+&lt;div id="progressLine" class="progress-line"/&gt;
+&lt;div class="step" id="step0"&gt;
+&lt;div class="step-circle"&gt;1&lt;/div&gt;
+&lt;div class="step-label"&gt;Submitted&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="step" id="step1"&gt;
+&lt;div class="step-circle"&gt;2&lt;/div&gt;
+&lt;div class="step-label"&gt;Assigned&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="step" id="step2"&gt;
+&lt;div class="step-circle"&gt;3&lt;/div&gt;
+&lt;div class="step-label"&gt;In Progress&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="step" id="step3"&gt;
+&lt;div class="step-circle"&gt;4&lt;/div&gt;
+&lt;div class="step-label"&gt;Resolved&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="step" id="step4"&gt;
+&lt;div class="step-circle"&gt;5&lt;/div&gt;
+&lt;div class="step-label"&gt;Closed&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="notes-card"&gt;
+&lt;h3 class="section-title"&gt;Resolution / Department Notes&lt;/h3&gt;
+&lt;div id="resolutionNotes" class="notes-content"/&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;button type="button" class="back-button" onclick="goToDashboard()"&gt; Back to Dashboard &lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt; var SI = "x_snc_smart_urba_0.SUCMCitizenComplaintAjax"; var allComplaints = []; var isAdminView = false; 
+/* ---------- MESSAGES ---------- */ 
+function showMessage(message, success) { var box = document.getElementById("trackingMessage"); box.style.display = "block"; box.textContent = message; box.style.background = success ? "#e5f6ee" : "#fdeaea"; box.style.color = success ? "#187344" : "#b42318"; } function setListMessage(text) { document.getElementById("complaintListMessage").textContent = text; }
+ /* ---------- TRACK COMPLAINT ---------- */ 
+ function testTracking() { var number = document.getElementById("complaintNumber").value.trim(); if (!number) { showMessage("Please enter your complaint number.", false); return; } document.getElementById("trackingResult").style.display = "none"; showMessage("Searching for your complaint...", true); var ga = new GlideAjax(SI); ga.addParam("sysparm_name", "trackComplaint"); ga.addParam("sysparm_complaint_number", number); ga.getXMLAnswer(function(answer) { console.log("SUCM TRACKING RESPONSE:", answer); if (!answer) { showMessage("No response received from ServiceNow.", false); return; } try { var data = JSON.parse(answer); if (!data.success) { showMessage(data.message || "Complaint not found.", false); return; } displayComplaint(data); showMessage("Complaint details retrieved successfully.", true); } catch (e) { showMessage("Error displaying complaint: " + e.message, false); } }); } function displayComplaint(data) { document.getElementById("resultNumber").textContent = "Reference: " + data.complaint_number; document.getElementById("statusBadge").textContent = data.status || "Unknown"; document.getElementById("issueType").textContent = data.issue_type || "Not available"; document.getElementById("department").textContent = data.department || "Not available"; document.getElementById("location").textContent = data.location || "Not available"; document.getElementById("ward").textContent = data.ward || "Not available"; document.getElementById("priority").textContent = getPriorityLabel(data.priority); document.getElementById("reportedDate").textContent = data.reported_date || "Not available"; document.getElementById("resolutionNotes").textContent = data.resolution_notes || "No resolution notes have been added yet."; updateProgress(data.status); document.getElementById("trackingResult").style.display = "block"; } function getPriorityLabel(value) { var priorities = { "1": "Low", "2": "Medium", "3": "High", "4": "Critical", "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" }; return priorities[String(value || "").toLowerCase()] || value || "Not available"; } function updateProgress(status) { var steps = ["step0", "step1", "step2", "step3", "step4"]; var normalized = normalizeStatus(status); var current = 0; if (normalized === "assigned") { current = 1; } else if (normalized === "in progress") { current = 2; } else if (normalized === "resolved") { current = 3; } else if (normalized === "closed") { current = 4; } else if (normalized === "on hold") { current = 1; } for (var i = 0; i != steps.length; i++) { var element = document.getElementById(steps[i]); element.className = "step"; if (current &gt; i) { element.className = "step completed"; } else if (current === i) { element.className = "step current"; } } document.getElementById("progressLine").style.width = (current * 21) + "%"; } function goToDashboard() { window.history.back(); } 
+
+/* ---------- COMPLAINT HISTORY ---------- */ 
+function applyComplaints(list) { allComplaints = list || []; updateComplaintStats(); filterComplaints(); }  function loadComplaintList() { setListMessage("Loading complaints..."); var ga = new GlideAjax(SI); ga.addParam("sysparm_name", "getAllComplaints"); ga.getXMLAnswer(function(answer) { console.log("SUCM LIST RESPONSE:", answer); try { var data = JSON.parse(answer); if (data.success) { isAdminView = true; document.getElementById("phoneLookup").style.display = "none"; applyComplaints(data.complaints); return; } } catch (e) { console.error("SUCM LIST ERROR:", e); } isAdminView = false; document.getElementById("phoneLookup").style.display = "flex"; setListMessage("Enter your registered phone number to view your complaints."); }); } function loadMyComplaints() { var phone = document.getElementById("phoneNumber").value.trim(); if (!/^[0-9]{10}$/.test(phone)) { setListMessage("Enter a valid 10-digit phone number."); return; } setListMessage("Loading your complaints..."); var ga = new GlideAjax(SI); ga.addParam("sysparm_name", "getMyComplaints"); ga.addParam("sysparm_phone", phone); ga.getXMLAnswer(function(answer) { console.log("SUCM MY COMPLAINTS RESPONSE:", answer); try { var data = JSON.parse(answer); if (!data.success) { allComplaints = []; updateComplaintStats(); renderComplaintTable([]); setListMessage(data.message || "Unable to load complaints."); return; } var list = data.complaints || []; list.forEach(function(c) { c.citizen = data.citizen_name || ""; }); applyComplaints(list); } catch (e) { setListMessage("Error loading complaints: " + e.message); } }); } function refreshList() { if (isAdminView) { loadComplaintList(); } else { loadMyComplaints(); } } function updateComplaintStats() { var resolved = 0; var open = 0; allComplaints.forEach(function(c) { var status = normalizeStatus(c.status); if (status === "resolved" || status === "closed") { resolved++; } else { open++; } }); document.getElementById("listTotal").textContent = allComplaints.length; document.getElementById("listOpen").textContent = open; document.getElementById("listResolved").textContent = resolved; } function renderComplaintTable(records) { var tbody = document.getElementById("complaintTableBody"); tbody.innerHTML = ""; if (!records.length) { setListMessage("No complaints found."); return; } setListMessage(records.length + " complaint(s) displayed."); records.forEach(function(c) { var row = document.createElement("tr"); var priority = getPriorityLabel(c.priority); var priorityClass = getPriorityClass(priority); var statusClass = getStatusClass(c.status); var values = [ c.complaint_number, c.citizen, c.issue_type, c.department, c.ward, priority, c.reported_date, c.status ]; values.forEach(function(value, index) { var cell = document.createElement("td"); if (index === 5 || index === 7) { var badge = document.createElement("span"); if (index === 5) { badge.className = "priority-label " + priorityClass; } else { badge.className = "table-status " + statusClass; } badge.textContent = value || "Unknown"; cell.appendChild(badge); } else { if (index === 0) { cell.className = "complaint-id"; } cell.textContent = value || "-"; } row.appendChild(cell); }); var actionCell = document.createElement("td"); var button = document.createElement("button"); button.type = "button"; button.className = "track-button"; button.textContent = "Track"; button.onclick = function() { trackFromList(c.complaint_number); }; actionCell.appendChild(button); row.appendChild(actionCell); tbody.appendChild(row); }); } function filterComplaints() { var search = document.getElementById("complaintFilter").value.toLowerCase(); var selectedStatus = normalizeStatus( document.getElementById("statusFilter").value ); var filtered = allComplaints.filter(function(c) { var searchable = [ c.complaint_number, c.citizen, c.issue_type, c.department, c.location, c.ward ].join(" ").toLowerCase(); if (searchable.indexOf(search) === -1) { return false; } return !selectedStatus || normalizeStatus(c.status) === selectedStatus; }); renderComplaintTable(filtered); } function trackFromList(number) { if (!number) { showMessage("Complaint number is unavailable.", false); return; } document.getElementById("complaintNumber").value = number; testTracking(); document.querySelector(".search-card").scrollIntoView({ behavior: "smooth", block: "start" }); } /* ---------- HELPERS ---------- */ function normalizeStatus(value) { return (value || "") .toLowerCase() .replace(/_/g, " ") .trim(); } function getPriorityClass(value) { var p = (value || "").toLowerCase(); if (p === "critical" || p === "4") { return "priority-critical"; } if (p === "high" || p === "3") { return "priority-high"; } if (p === "medium" || p === "2") { return "priority-medium"; } return "priority-low"; } function getStatusClass(value) { var s = normalizeStatus(value); if (s === "assigned") return "status-assigned"; if (s === "in progress") return "status-in-progress"; if (s === "on hold") return "status-on-hold"; if (s === "resolved") return "status-resolved"; if (s === "closed") return "status-closed"; return "status-new"; } 
+/* ---------- INITIALIZE ---------- */ 
+loadComplaintList(); &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;/j:jelly&gt;]]&gt;&lt;/html&gt;&lt;name&gt;Reported_Complaints&lt;/name&gt;&lt;processing_script/&gt;&lt;sys_class_name&gt;sys_ui_page&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 14:24:56&lt;/sys_created_on&gt;&lt;sys_id&gt;76c3fca2d5f453107f440e1a96e62391&lt;/sys_id&gt;&lt;sys_mod_count&gt;31&lt;/sys_mod_count&gt;&lt;sys_name&gt;Reported_Complaints&lt;/sys_name&gt;&lt;sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Smart Urban Corporation Management"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ui_page_76c3fca2d5f453107f440e1a96e62391&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 06:44:13&lt;/sys_updated_on&gt;&lt;/sys_ui_page&gt;&lt;/record_update&gt;</payload>
+        <payload_hash>-507262678</payload_hash>
+        <record_name>Reported_Complaints</record_name>
+        <reverted_from/>
+        <source>9c61eb6b64f013107f44ffe30ec0e80a</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 06:44:13</sys_created_on>
+        <sys_id>7ffa662ddd4513107f4473de071a1ec9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2598ba4b40000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 06:44:13</sys_updated_on>
+        <type>UI Page</type>
+        <update_guid>7ffa662d7f451310fa401b46f33da1c8</update_guid>
+        <update_guid_history>7ffa662d7f451310fa401b46f33da1c8:-507262678,0ed79d4c8d415310986639f6ffa32e5c:1049850544,ee8695c445415310e501ea274fd73530:-1411579367,9a16dd04524153103b1047630ad33ba6:-2095568453,09d5d5c0b7415310088ae5e8ec6646c2:317448407,130559cc50015310bc66bd92afbd8b7f:-1442608574,6c245d088b015310daaea4e585355303:648021336,d123d1448f015310221bbd8cfda473ff:297915612,e07a4d44c68d1310d24a20d423b9a62a:1938196858,cab90dc0cb8d13109f0a59707b7d3997:-1222968956,eb98c900538d13100f3b4ebe8f6a5b5a:1576403611,421601882e4d1310d0b752d85e759cc6:1675454261,66144904494d13107ed023a372112892:-1023019897,81734580254d1310c3ef03144fbbf32f:389358613,7cf415a2a0f853107fb53e11f9dc817a:-1566598867,7532556edcb85310e6759d0abf9964ac:-1470329539,8ddf8d2a3cb85310cdfe8e7fd4eb0457:1034347623,b81f01e6aeb853101d5ccc25713a7793:-956917123,9ced0d266eb853101ca306782cb66515:-515393999,113d09e29bb85310d47b1a19059176ec:-1434241662,66ebc16217b8531068e93f20fe5246c4:1438289687,03bb0d22deb853108aaad292893c5f92:522541588,5b8b45220db85310ce6cbce86794e59f:2077629087,faea45eeb2785310fc0ab5db95f5556b:308285536,fd59852e6b7853108f2d5430c630c3d6:961530824,50880daaa27853100bc915542989ee33:-2146769403,48ffbc6a4d385310eb9c460a70abc2cb:2087119336,8abf386aaf385310f8e33b127a11e354:-1916631868,75c9b8aef2f4531040b4d1d1b2ff1b82:1200942966,0c39b86e55f453102a4137e7886dab18:-1376430621,f767fc6a30f4531083fa85765585edf3:993472104,9384f42688f453107cdd5773b9021270:-1746300161</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 16:34:44</sys_created_on>
+        <sys_db_object display_value="" name="sys_ui_page">sys_ui_page</sys_db_object>
+        <sys_id>6fb3f7f117ba4565b415aede7f11cd29</sys_id>
+        <sys_metadata>76c3fca2d5f453107f440e1a96e62391</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Reported_Complaints</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_ui_page_76c3fca2d5f453107f440e1a96e62391</sys_update_name>
+        <sys_update_version display_value="sys_ui_page_76c3fca2d5f453107f440e1a96e62391">7ffa662ddd4513107f4473de071a1ec9</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 16:34:44</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

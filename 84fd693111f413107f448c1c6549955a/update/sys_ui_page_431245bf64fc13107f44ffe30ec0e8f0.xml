@@ -1,0 +1,593 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_SUCM_citizen_dashboard.do</endpoint>
+        <html><![CDATA[<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<g:evaluate var="jvar_ok" jelly="true">
+    (gs.isLoggedIn() &amp;&amp; gs.hasRole("x_snc_smart_urba_0.sucm_citizen")) ? "true" : "false";
+</g:evaluate>
+<j:if test="${jvar_ok != 'true'}">
+    <script>window.location.replace("/x_snc_smart_urba_0_SUCM_Login.do");</script>
+</j:if>
+<g:evaluate var="jvar_ck" jelly="true">gs.getSession().getSessionToken();</g:evaluate>
+<g:evaluate var="jvar_json" jelly="true">
+/* ======== CONFIG: match to your instance ======== */
+var CFG = {
+    citizenRole: 'x_snc_smart_urba_0.sucm_citizen',
+    citizenTable: 'x_snc_smart_urba_0_citizen',
+    complaintTable: 'x_snc_smart_urba_0_complaint',
+    userField: 'user',
+    citizenRef: 'citizen',
+    cz: { name:'full_name', email:'email', mobile:'mobile_number', ward:'ward_number', address:'address',
+          landmark:'landmark', city:'city', state:'state', pincode:'pincode' },
+    editable: ['mobile','address','landmark','city','state','pincode'],
+   cp: {
+    number: 'complaint_number',
+    title: 'description',
+    category: 'issue_type',
+    state: 'status',
+    priority: 'priority',
+    location: 'location',
+    created: 'sys_created_on',
+    updated: 'sys_updated_on'
+},
+    complaintPageUrl: '/x_snc_smart_urba_0_register_a_citizen_complaint.do',
+    
+	myComplaintsPageUrl:'/x_snc_smart_urba_0_My Complaints.do',
+	trackComplaintsUrl:'x_snc_smart_urba_0_Tracking%20Complaint.do',
+	
+	
+    helpline: '1800-000-0000',
+    supportEmail: 'support@example.com'
+};
+/* ================================================ */
+
+function dv(gr, f) { return (f ? gr.isValidField(f) : false) ? gr.getDisplayValue(f) : ''; }
+function rv(gr, f) { return (f ? gr.isValidField(f) : false) ? gr.getValue(f) : ''; }
+var result = {
+    denied: true,
+    user: '',
+    profile: null,
+    complaints: [],
+    cfg: {
+        citizenTable: CFG.citizenTable,
+        cz: CFG.cz,
+        editable: CFG.editable,
+        complaintPageUrl: CFG.complaintPageUrl,
+        myComplaintsPageUrl: CFG.myComplaintsPageUrl,
+		trackComplaintsUrl:CFG.trackComplaintsUrl,
+		
+
+        helpline: CFG.helpline,
+        supportEmail: CFG.supportEmail
+    }
+};
+
+
+if (gs.isLoggedIn()) {
+    if (gs.hasRole(CFG.citizenRole)) {
+        result = { denied: false, user: gs.getUserDisplayName(), profile: null, complaints: [],
+                   cfg: { citizenTable: CFG.citizenTable, cz: CFG.cz, editable: CFG.editable,
+                          complaintPageUrl: CFG.complaintPageUrl, 
+						  myComplaintsPageUrl: CFG.myComplaintsPageUrl,
+						  trackComplaintsUrl:CFG.trackComplaintsUrl,
+					
+                          helpline: CFG.helpline, supportEmail: CFG.supportEmail } };
+
+        var cz = new GlideRecord(CFG.citizenTable);
+        cz.addQuery(CFG.userField, gs.getUserID());
+        cz.setLimit(1);
+        cz.query();
+        if (cz.next()) {
+            var p = { sys_id: cz.getUniqueValue() };
+            Object.keys(CFG.cz).forEach(function (k) { p[k] = dv(cz, CFG.cz[k]); });
+            result.profile = p;
+
+            var gr = new GlideRecord(CFG.complaintTable);
+            gr.addQuery(CFG.citizenRef, cz.getUniqueValue());
+            gr.orderByDesc('sys_created_on');
+            gr.setLimit(200);
+            gr.query();
+            while (gr.next()) {
+    result.complaints.push({
+        sys_id: gr.getUniqueValue(),
+        number: dv(gr, CFG.cp.number),
+        title: dv(gr, CFG.cp.title),
+        category: dv(gr, CFG.cp.category),
+        state: dv(gr, CFG.cp.state),
+        priority: dv(gr, CFG.cp.priority),
+        location: dv(gr, CFG.cp.location),
+        created: rv(gr, CFG.cp.created),
+        updated: rv(gr, CFG.cp.updated)
+    });
+}
+        }
+    }
+}
+
+/* make the JSON safe inside a script tag */
+var s = JSON.stringify(result);
+s = s.split(String.fromCharCode(60)).join('\\u003c');
+s = s.split(String.fromCharCode(62)).join('\\u003e');
+s = s.split(String.fromCharCode(38)).join('\\u0026');
+s;
+</g:evaluate>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SUCM | Citizen Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#F4F6F5;color:#24364A}
+.layout{display:flex;min-height:100vh}
+.side{width:250px;background:#102B46;color:#fff;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:20}
+.logo{padding:22px 22px 16px;font-size:20px;font-weight:bold}
+.logo span{color:#35C3B5}
+.logo small{display:block;color:#9fb5c9;font-weight:normal;font-size:12px;margin-top:4px}
+.nav{flex:1;overflow:auto;padding:8px 10px}
+.nav a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:9px;color:#c9d8e6;cursor:pointer;font-size:14px;margin-bottom:3px}
+.nav a:hover{background:#ffffff12}
+.nav a.active{background:#087E8B;color:#fff;font-weight:bold}
+.nav a.out{color:#ffb4b4}
+.content{margin-left:250px;flex:1;min-width:0}
+.top{background:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(20,43,70,.05);position:sticky;top:0;z-index:10}
+.top .who{font-size:14px;color:#5a6b7c}
+.top .who b{color:#102B46}
+.burger{display:none;background:none;border:0;font-size:22px;cursor:pointer;color:#102B46}
+.btn{background:#087E8B;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer;font-size:13px}
+.btn.alt{background:#fff;color:#087E8B;border:1px solid #087E8B}
+.btn.grey{background:#EEF3F5;color:#34495E}
+main{padding:26px 28px}
+h1{margin:0 0 6px;color:#102B46;font-size:24px}
+h3{margin:0 0 14px;color:#102B46;font-size:16px}
+.muted{color:#718096;font-size:14px}
+.welcome{background:linear-gradient(120deg,#102B46,#087E8B);color:#fff;border-radius:14px;padding:24px 26px;margin-bottom:20px}
+.welcome h1{color:#fff}
+.welcome p{margin:0;color:#d6e6ee}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 18px rgba(20,43,70,.06);border-top:4px solid #087E8B}
+.stat.p{border-color:#E0A526}.stat.g{border-color:#2F80ED}.stat.r{border-color:#27AE60}
+.stat .n{font-size:30px;font-weight:bold;color:#102B46}
+.stat .l{font-size:13px;color:#718096}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 18px rgba(20,43,70,.06);margin-bottom:16px}
+.cols .card{margin-bottom:0}
+.qa{display:flex;flex-wrap:wrap;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#718096;font-weight:bold;padding:10px 8px;border-bottom:1px solid #E7ECEF;white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid #F0F3F5;vertical-align:middle}
+.tablewrap{overflow-x:auto}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.badge.pending{background:#FFF4D6;color:#8A6200}
+.badge.progress{background:#DCEBFF;color:#1B5FBF}
+.badge.resolved{background:#DDF5E6;color:#1A7A45}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:14px}
+.kv div:nth-child(odd){color:#718096}
+.note{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #F0F3F5;font-size:14px}
+.note:last-child{border-bottom:0}
+.dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:5px;background:#E0A526}
+.dot.progress{background:#2F80ED}.dot.resolved{background:#27AE60}
+.note small{display:block;color:#718096;margin-top:2px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,select{padding:11px;border:1px solid #D8E0E7;border-radius:8px;font-size:14px;outline:none;background:#fff}
+input:focus,select:focus{border-color:#087E8B;box-shadow:0 0 0 3px #087e8b18}
+input[readonly]{background:#F4F6F5;color:#718096}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.form .f{display:flex;flex-direction:column;gap:6px}
+.form .f.full{grid-column:1/-1}
+.form label{font-size:13px;font-weight:bold;color:#34495E}
+.form input{width:100%}
+.steps{display:flex;margin:22px 0 8px}
+.step{flex:1;text-align:center;position:relative;font-size:12px;color:#9aa8b5}
+.step:before{content:'';position:absolute;top:13px;left:-50%;width:100%;height:3px;background:#E1E8ED}
+.step:first-child:before{display:none}
+.step i{position:relative;z-index:1;display:inline-flex;width:28px;height:28px;border-radius:50%;background:#E1E8ED;color:#fff;align-items:center;justify-content:center;font-style:normal;font-weight:bold;margin-bottom:6px}
+.step.done{color:#087E8B;font-weight:bold}
+.step.done i{background:#087E8B}
+.step.done:before{background:#087E8B}
+iframe{width:100%;height:78vh;border:0;border-radius:12px;background:#fff}
+details{border-bottom:1px solid #F0F3F5;padding:12px 0}
+summary{cursor:pointer;font-weight:bold;color:#102B46}
+details p{color:#5a6b7c;font-size:14px;line-height:1.6}
+.toast{position:fixed;bottom:22px;right:22px;padding:13px 18px;border-radius:10px;color:#fff;font-size:14px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2);background:#176B43}
+.toast.error{background:#A52D2D}
+.empty{padding:26px;text-align:center;color:#718096}
+@media(max-width:980px){.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:820px){.side{transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}.content{margin-left:0}.burger{display:block}.form{grid-template-columns:1fr}main{padding:18px 14px}.top{padding:12px 14px}}
+</style>
+</head>
+<body>
+<script id="sucm-data" type="application/json">${jvar_json}</script>
+
+<div class="layout">
+  <aside class="side" id="side">
+    <div class="logo">SUCM <span>|</span> Citizen<small>Smart Urban Corporation Management</small></div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <div class="content">
+    <div class="top">
+      <button class="burger" type="button" onclick="document.getElementById('side').classList.toggle('open')">&#9776;</button>
+      <div class="who">Signed in as <b id="who"></b></div>
+      <button class="btn grey" type="button" onclick="refresh(true)">Refresh</button>
+    </div>
+    <main id="view"></main>
+  </div>
+</div>
+
+<script>
+var DATA = JSON.parse(
+    document.getElementById('sucm-data').textContent
+);
+
+console.log('SUCM PORTAL DATA:', DATA);
+
+DATA = DATA || {};
+DATA.cfg = DATA.cfg || {};
+DATA.complaints = Array.isArray(DATA.complaints)
+    ? DATA.complaints : [];
+DATA.user = DATA.user || 'Citizen';
+
+var CK = '${jvar_ck}';
+var current = 'dashboard';
+var trackNumber = '';
+
+var PENDING  = ['new','open','submitted','pending','registered'];
+var PROGRESS = ['assigned','in progress','work in progress','dispatched','under review','on hold'];
+var RESOLVED = ['resolved','closed','completed'];
+
+var NAV = [
+    ['dashboard','\u25A6','Dashboard'],
+    ['register','\u2795','Register Complaint'],
+    ['complaints','\u2630','My Complaints'],
+    ['track','\u25CE','Track Complaint'],
+    ['profile','\u263A','Citizen Profile'],
+   
+    ['help','\u2753','Help \u0026 Support'],
+    ['logout','\u21AA','Logout']
+];
+
+/* ---------- helpers ---------- */
+function byId(id) { return document.getElementById(id); }
+function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+            if (k === 'text') { e.textContent = attrs[k]; }
+            else if (k === 'class') { e.className = attrs[k]; }
+            else if (k.indexOf('on') === 0) { e.addEventListener(k.slice(2), attrs[k]); }
+            else { e.setAttribute(k, attrs[k]); }
+        });
+    }
+    (kids || []).forEach(function (c) {
+        if (c === null || c === undefined) { return; }
+        e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return e;
+}
+function clear(n) { while (n.firstChild) { n.removeChild(n.firstChild); } }
+function toDate(s) {
+    if (!s) { return null; }
+    var d = new Date(String(s).replace(' ', 'T') + 'Z');
+    return isNaN(d.getTime()) ? null : d;
+}
+function fmt(s) { var d = toDate(s); return d ? d.toLocaleString() : (s || ''); }
+function toast(msg, type) {
+    var t = h('div', { 'class': 'toast ' + (type || ''), text: msg });
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) { t.parentNode.removeChild(t); } }, 3200);
+}
+function statusClass(label) {
+    var s = (label || '').toLowerCase();
+    if (RESOLVED.indexOf(s) > -1) { return 'resolved'; }
+    if (PROGRESS.indexOf(s) > -1) { return 'progress'; }
+    return 'pending';
+}
+function stage(x) {
+    var s = (x.state || '').toLowerCase();
+    if (statusClass(x.state) === 'resolved') { return 3; }
+    if (s.indexOf('assign') > -1) { return 1; }
+    if (statusClass(x.state) === 'progress') { return 2; }
+    return 0;
+}
+function badge(x) { return h('span', { 'class': 'badge ' + statusClass(x.state), text: x.state || 'New' }); }
+function counts() {
+    var c = { total: 0, pending: 0, progress: 0, resolved: 0 };
+    DATA.complaints.forEach(function (x) { c.total++; c[statusClass(x.state)]++; });
+    return c;
+}
+function card(title, body) { return h('div', { 'class': 'card' }, [h('h3', { text: title }), body]); }
+function empty(text) { return h('div', { 'class': 'empty', text: text }); }
+
+/* ---------- reusable pieces ---------- */
+function stat(label, n, cls) {
+    return h('div', { 'class': 'stat ' + cls }, [h('div', { 'class': 'n', text: String(n) }), h('div', { 'class': 'l', text: label })]);
+}
+function complaintTable(list, showTrack) {
+    if (list.length === 0) { return empty('No complaints to show yet.'); }
+    var head = ['Number', 'Title', 'Category', 'Status', 'Registered', ''];
+    var table = h('table', {}, [
+        h('thead', {}, [h('tr', {}, head.map(function (t) { return h('th', { text: t }); }))]),
+        h('tbody', {}, list.map(function (x) {
+            return h('tr', {}, [
+                h('td', { text: x.number }), h('td', { text: x.title }), h('td', { text: x.category }),
+                h('td', {}, [badge(x)]), h('td', { text: fmt(x.created) }),
+                h('td', {}, [showTrack ? h('button', { 'class': 'btn alt', type: 'button', text: 'Track', onclick: function () { trackNumber = x.number; go('track'); } }) : null])
+            ]);
+        }))
+    ]);
+    return h('div', { 'class': 'tablewrap' }, [table]);
+}
+
+function noteList(list) {
+    if (list.length === 0) { return empty('No notifications yet.'); }
+    return h('div', {}, list.map(function (n) {
+        return h('div', { 'class': 'note' }, [h('span', { 'class': 'dot ' + n.cls }), h('div', {}, [h('div', { text: n.text }), h('small', { text: fmt(n.t) })])]);
+    }));
+}
+function kv(pairs) {
+    var kids = [];
+    pairs.forEach(function (p) { kids.push(h('div', { text: p[0] })); kids.push(h('div', { text: p[1] || '-' })); });
+    return h('div', { 'class': 'kv' }, kids);
+}
+
+/* ---------- views ---------- */
+function viewDashboard() {
+    var c = counts();
+    var p = DATA.profile;
+    var qa = h('div', { 'class': 'qa' }, [
+        h('button', { 'class': 'btn', type: 'button', text: 'Register Complaint', onclick: function () { go('register'); } }),
+        h('button', { 'class': 'btn alt', type: 'button', text: 'Track Complaint', onclick: function () { go('track'); } }),
+        h('button', { 'class': 'btn alt', type: 'button', text: 'View Profile', onclick: function () { go('profile'); } })
+    ]);
+    var summary = p ? kv([['Name', p.name], ['Email', p.email], ['Phone', p.mobile], ['Ward', p.ward]])
+                    : empty('Your citizen profile is not linked to this account yet.');
+    return h('div', {}, [
+        h('div', { 'class': 'welcome' }, [h('h1', { text: 'Welcome, ' + DATA.user }), h('p', { text: 'Report civic issues and follow their progress in one place.' })]),
+        h('div', { 'class': 'stats' }, [stat('Total Complaints', c.total, ''), stat('Pending', c.pending, 'p'), stat('In Progress', c.progress, 'g'), stat('Resolved', c.resolved, 'r')]),
+        h('div', { 'class': 'cols' }, [card('Quick Actions', qa), card('Profile Summary', summary)]),
+        card('Recent Complaints', complaintTable(DATA.complaints.slice(0, 5), true)),
+       card('Notifications', h('div', {}, [
+    h('p', {
+        'class': 'muted',
+        text: 'View your latest complaint updates, assignments and resolutions.'
+    }),
+    h('button', {
+        'class': 'btn',
+        type: 'button',
+        text: 'View Notifications',
+        onclick: function() {
+            go('notifications');
+        }
+    })
+]))
+    ]);
+}
+
+function viewRegister() {
+    var url = DATA.cfg.complaintPageUrl;
+    if (!url) { return card('Register Complaint', empty('The complaint form is not configured.')); }
+    return h('div', {}, [h('h1', { text: 'Register Complaint' }), h('p', { 'class': 'muted', text: 'Describe the issue and pin its location. Your complaint appears in My Complaints once submitted.' }),
+        h('iframe', { src: url, title: 'Register complaint' })]);
+}
+function viewMyComplaints() {
+    var url = DATA.cfg.myComplaintsPageUrl;
+
+    return h('div', {}, [
+        h('h1', { text: 'My Complaints' }),
+        h('iframe', {
+            src: url,
+            title: 'My Complaints'
+        })
+    ]);
+}
+function viewComplaints() {
+    var filter = h('select', {}, [['all', 'All statuses'], ['pending', 'Pending'], ['progress', 'In Progress'], ['resolved', 'Resolved']].map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
+    var search = h('input', { type: 'text', placeholder: 'Search by number or title' });
+    var holder = h('div', {});
+    function draw() {
+        var q = search.value.trim().toLowerCase();
+        var list = DATA.complaints.filter(function (x) {
+            var okS = filter.value === 'all' ? true : statusClass(x.state) === filter.value;
+            var okQ = q ? (x.number + ' ' + x.title).toLowerCase().indexOf(q) > -1 : true;
+            return okS ? okQ : false;
+        });
+        clear(holder);
+        holder.appendChild(complaintTable(list, true));
+    }
+    filter.addEventListener('change', draw);
+    search.addEventListener('input', draw);
+    draw();
+    return h('div', {}, [h('h1', { text: 'My Complaints' }), h('p', { 'class': 'muted', text: 'Only complaints submitted by you are shown.' }),
+        h('div', { 'class': 'card' }, [h('div', { 'class': 'tools' }, [filter, search]), holder])]);
+}
+function viewTrack() {
+    var url = DATA.cfg.trackComplaintsUrl;
+
+    return h('div', {}, [
+        h('h1', { text: 'Track Your Complaint' }),
+        h('p', {
+            'class': 'muted',
+            text: 'Track your registered complaint and check its latest status.'
+        }),
+        h('iframe', {
+            src: url,
+            title: 'SUCM Track Complaint'
+        })
+    ]);
+}
+ 
+function viewProfile() {
+    var p = DATA.profile;
+    if (!p) { return card('Citizen Profile', empty('Your citizen profile is not linked to this account yet. Please contact support.')); }
+    var labels = { name: 'Full Name', email: 'Email Address', mobile: 'Mobile Number', ward: 'Ward Number', address: 'Address', landmark: 'Landmark', city: 'City', state: 'State', pincode: 'Pincode' };
+    var order = ['name', 'email', 'mobile', 'ward', 'address', 'landmark', 'city', 'state', 'pincode'];
+    var inputs = {};
+    var form = h('div', { 'class': 'form' }, order.map(function (k) {
+        var editable = DATA.cfg.editable.indexOf(k) > -1;
+        var attrs = { type: 'text', value: p[k] || '' };
+        if (!editable) { attrs.readonly = 'readonly'; }
+        inputs[k] = h('input', attrs);
+        return h('div', { 'class': 'f' + (k === 'address' ? ' full' : '') }, [h('label', { text: labels[k] + (editable ? '' : ' (read only)') }), inputs[k]]);
+    }));
+    var save = h('button', { 'class': 'btn', type: 'button', text: 'Save Changes', onclick: function () {
+        var payload = {};
+        var mobile = inputs.mobile.value.trim();
+        var pin = inputs.pincode.value.trim();
+        if (!/^[6-9][0-9]{9}$/.test(mobile)) { toast('Enter a valid 10-digit mobile number.', 'error'); return; }
+        if (!/^[0-9]{6}$/.test(pin)) { toast('Enter a valid 6-digit pincode.', 'error'); return; }
+        if (!inputs.address.value.trim()) { toast('Address is required.', 'error'); return; }
+        DATA.cfg.editable.forEach(function (k) { payload[DATA.cfg.cz[k]] = inputs[k].value.trim(); });
+        save.disabled = true;
+        fetch('/api/now/table/' + DATA.cfg.citizenTable + '/' + p.sys_id, {
+            method: 'PATCH', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-UserToken': CK },
+            body: JSON.stringify(payload)
+        }).then(function (r) {
+            save.disabled = false;
+            if (!r.ok) { throw new Error('HTTP ' + r.status); }
+            DATA.cfg.editable.forEach(function (k) { p[k] = inputs[k].value.trim(); });
+            toast('Profile updated.');
+        }).catch(function () { save.disabled = false; toast('Could not update the profile. Check your access and try again.', 'error'); });
+    } });
+    return h('div', {}, [h('h1', { text: 'Citizen Profile' }), h('p', { 'class': 'muted', text: 'You can update your contact and address details.' }),
+        h('div', { 'class': 'card' }, [form, h('div', { style: 'margin-top:18px' }, [save])])]);
+}
+
+
+function viewHelp() {
+    var faqs = [
+        ['How do I register a complaint?', 'Open Register Complaint, describe the issue, set the location and submit. You will get a complaint number.'],
+        ['How do I know the status of my complaint?', 'Use My Complaints or Track Complaint. The status moves from Registered to Assigned, In Progress and Resolved.'],
+        ['Can I change my details?', 'Yes. Open Citizen Profile to update your mobile number and address. Name, email and ward are fixed.'],
+        ['I forgot my password.', 'Use Forgot password on the sign-in page to reset it.']
+    ];
+    var c = DATA.cfg;
+    return h('div', {}, [h('h1', { text: 'Help \u0026 Support' }),
+        h('div', { 'class': 'card' }, faqs.map(function (f) { return h('details', {}, [h('summary', { text: f[0] }), h('p', { text: f[1] })]); })),
+        card('Contact', kv([['Helpline', c.helpline], ['Email', c.supportEmail]]))]);
+}
+
+var VIEWS = {
+    dashboard: viewDashboard,
+    register: viewRegister,
+    complaints: viewMyComplaints,
+    track: viewTrack,
+    profile: viewProfile,
+    
+    help: viewHelp
+};
+
+
+function drawNav() {
+    var nav = byId('nav');
+    clear(nav);
+    NAV.forEach(function (n) {
+        var cls = n[0] === current ? 'active' : (n[0] === 'logout' ? 'out' : '');
+        nav.appendChild(h('a', { 'class': cls, onclick: function () { go(n[0]); } }, [h('span', { text: n[1] }), h('span', { text: n[2] })]));
+    });
+}
+function logoutUser() {
+    window.top.location.href = 'x_snc_smart_urba_0_SUCM_Login.do';
+}
+function render() {
+    var v = byId('view');
+    clear(v);
+
+    // Draw navigation even if the selected view fails
+    drawNav();
+
+    try {
+        if (!VIEWS[current]) {
+            throw new Error('View not found: ' + current);
+        }
+
+        v.appendChild(VIEWS[current]());
+
+    } catch (e) {
+        console.error('SUCM PORTAL RENDER ERROR:', e);
+
+        v.appendChild(
+            h('div', { 'class': 'card' }, [
+                h('h3', { text: 'Portal Loading Error' }),
+                h('p', {
+                    text: e.message || 'Unable to load this page.'
+                })
+            ])
+        );
+    }
+}
+function go(id) {
+
+    if (id === 'logout') {
+        logoutUser();
+        return;
+    }
+
+    current = id;
+
+    byId('side').classList.remove('open');
+
+    render();
+
+    window.scrollTo(0, 0);
+}
+function refresh(manual) {
+    fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) { return r.text(); })
+        .then(function (t) {
+            var doc = new DOMParser().parseFromString(t, 'text/html');
+            var node = doc.getElementById('sucm-data');
+            if (!node) { return; }
+            var d = JSON.parse(node.textContent);
+          
+            DATA = d;
+            if (['dashboard', 'complaints', 'notifications'].indexOf(current) > -1) { render(); }
+            if (manual) { toast('Updated.'); }
+        }).catch(function () { if (manual) { toast('Could not refresh.', 'error'); } });
+}
+
+byId('who').textContent = DATA.user;
+
+if (DATA.denied) {
+    byId('view').appendChild(
+        h('div', { 'class': 'card' }, [
+            h('h3', { text: 'Access Restricted' }),
+            h('p', {
+                text: 'Your account does not have the SUCM Citizen role.'
+            })
+        ])
+    );
+} else {
+    render();
+
+    setInterval(function () {
+        if (!document.hidden) {
+            refresh(false);
+        }
+    }, 60000);
+}
+
+</script>
+</body>
+</html>
+</j:jelly>]]></html>
+        <name>SUCM_citizen_dashboard</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 12:42:50</sys_created_on>
+        <sys_id>431245bf64fc13107f44ffe30ec0e8f0</sys_id>
+        <sys_mod_count>44</sys_mod_count>
+        <sys_name>SUCM_citizen_dashboard</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_431245bf64fc13107f44ffe30ec0e8f0</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 16:15:09</sys_updated_on>
+    </sys_ui_page>
+</record_update>

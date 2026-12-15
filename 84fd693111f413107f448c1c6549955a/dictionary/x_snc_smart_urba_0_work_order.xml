@@ -22,6 +22,7 @@
         </element>
         <element label="Start Date" max_length="40" name="start_date" type="glide_date_time"/>
         <element label="Asset" max_length="32" name="asset" reference="x_snc_smart_urba_0_city_asset" type="reference"/>
+        <element label="Asset" max_length="32" name="asse0" reference="x_snc_smart_urba_0_infrastructure_asset" type="reference"/>
         <element label="Assigned Worker" max_length="32" name="assigned_worker" reference="x_snc_smart_urba_0_field_worker" type="reference"/>
         <element label="Complaint" max_length="32" name="complaint" reference="x_snc_smart_urba_0_complaint" type="reference"/>
         <element label="Completion Date" max_length="40" name="completion_date" type="glide_date_time"/>
@@ -38,6 +39,9 @@
             <element name="asset"/>
         </index>
         <index name="index4">
+            <element name="asse0"/>
+        </index>
+        <index name="index5">
             <element name="complaint"/>
         </index>
     </element>

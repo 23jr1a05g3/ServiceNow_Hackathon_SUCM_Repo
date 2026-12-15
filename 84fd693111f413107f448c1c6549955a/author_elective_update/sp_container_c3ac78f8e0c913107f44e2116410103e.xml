@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_container">
+    <sp_container action="DELETE">
+        <aria_label/>
+        <background_color/>
+        <background_image/>
+        <background_style>default</background_style>
+        <bootstrap_alt>false</bootstrap_alt>
+        <class_name/>
+        <container_class_name/>
+        <name>SUCM Login - Container 1</name>
+        <order>1</order>
+        <semantic_tag/>
+        <sp_page display_value="sucm_login">4070b0f4e00913107f44e211641010c9</sp_page>
+        <subheader>false</subheader>
+        <sys_class_name>sp_container</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 14:46:46</sys_created_on>
+        <sys_id>c3ac78f8e0c913107f44e2116410103e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SUCM Login - Container 1</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sp_container_c3ac78f8e0c913107f44e2116410103e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 14:46:46</sys_updated_on>
+        <title/>
+        <width>container</width>
+    </sp_container>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sp_container_c3ac78f8e0c913107f44e2116410103e</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_container"><sp_container action="INSERT_OR_UPDATE"><aria_label/><background_color/><background_image/><background_style>default</background_style><bootstrap_alt>false</bootstrap_alt><class_name/><container_class_name/><name>SUCM Login - Container 1</name><order>1</order><semantic_tag/><sp_page display_value="sucm_login">4070b0f4e00913107f44e211641010c9</sp_page><subheader>false</subheader><sys_class_name>sp_container</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-06 14:46:46</sys_created_on><sys_id>c3ac78f8e0c913107f44e2116410103e</sys_id><sys_mod_count>0</sys_mod_count><sys_name>SUCM Login - Container 1</sys_name><sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package><sys_policy/><sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope><sys_update_name>sp_container_c3ac78f8e0c913107f44e2116410103e</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-06 14:46:46</sys_updated_on><title/><width>container</width></sp_container></record_update>]]></payload>
+        <payload_hash>1187236874</payload_hash>
+        <record_name>SUCM Login - Container 1</record_name>
+        <reverted_from/>
+        <source>9c61eb6b64f013107f44ffe30ec0e80a</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 14:46:46</sys_created_on>
+        <sys_id>c7ac78f8e0c913107f44e21164101040</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a24bd2592b0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 14:46:46</sys_updated_on>
+        <type>Container</type>
+        <update_guid>8bac78f856c91310243d9a93cd62e83f</update_guid>
+        <update_guid_history>8bac78f856c91310243d9a93cd62e83f:1187236874</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="SUCM Login - Container 1">a8bcb8f8e0c913107f44e2116410107d</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 14:46:52</sys_created_on>
+        <sys_db_object display_value="" name="sp_container">sp_container</sys_db_object>
+        <sys_id>1e99c92dc49a46ccb45db7b1e93d4061</sys_id>
+        <sys_metadata>c3ac78f8e0c913107f44e2116410103e</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SUCM Login - Container 1</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sp_container_c3ac78f8e0c913107f44e2116410103e</sys_update_name>
+        <sys_update_version display_value="sp_container_c3ac78f8e0c913107f44e2116410103e">c7ac78f8e0c913107f44e21164101040</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 14:46:52</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

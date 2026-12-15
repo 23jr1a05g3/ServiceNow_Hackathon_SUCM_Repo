@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_snc_smart_urba_0.SUCMRouterAjax</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>SUCMRouterAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var SUCMRouterAjax = Class.create();
+SUCMRouterAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+
+    ADMIN_ROLE:   'x_snc_smart_urba_0.admin',
+    CITIZEN_ROLE: 'x_snc_smart_urba_0.citizen',
+
+    getPortal: function () {
+        if (gs.hasRole(this.ADMIN_ROLE) || gs.hasRole('admin')) return 'admin';
+        if (gs.hasRole(this.CITIZEN_ROLE)) return 'citizen';
+        return 'none';
+    },
+
+    type: 'SUCMRouterAjax'
+});]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 12:27:03</sys_created_on>
+        <sys_id>bdcff87b64fc13107f44ffe30ec0e891</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>SUCMRouterAjax</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_include_bdcff87b64fc13107f44ffe30ec0e891</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 14:02:16</sys_updated_on>
+    </sys_script_include>
+</record_update>

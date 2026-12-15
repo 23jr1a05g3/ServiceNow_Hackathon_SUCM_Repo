@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_smart_urba_0.SUCMFieldCrewAjax</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>SUCMFieldCrewAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var SUCMFieldCrewAjax = Class.create();
+
+SUCMFieldCrewAjax.prototype = Object.extendsObject(
+    global.AbstractAjaxProcessor,
+    {
+        getComplaints: function() {
+            var result = [];
+            var gr = new GlideRecord('x_snc_smart_urba_0_complaint');
+
+            gr.orderByDesc('reported_date');
+            gr.setLimit(200);
+            gr.query();
+
+            while (gr.next()) {
+                result.push({
+                    sys_id: gr.getUniqueValue(),
+                    number: gr.getDisplayValue('complaint_number'),
+                    issue: gr.getDisplayValue('issue_type'),
+                   // department: gr.getDisplayValue('department'),
+                   
+                    priority: gr.getDisplayValue('priority'),
+                   assigned_crew: gr.getDisplayValue('assigned_crew'),
+assigned_crew_id: gr.getValue('assigned_crew'),
+                    assigned_worker: gr.getDisplayValue('assigned_worker'),
+
+                    assigned_worker_id: gr.getValue('assigned_worker'),
+                    crew_assigned_on: gr.getValue('crew_assigned_on') || ''
+                });
+            }
+
+            return JSON.stringify(result);
+        },
+
+//        
+getCrew: function() {
+
+    var result = [];
+
+    var gr = new GlideRecord(
+        'x_snc_smart_urba_0_field_crew'
+    );
+
+    gr.orderBy('sys_created_on');
+    gr.query();
+
+    while (gr.next()) {
+
+        result.push({
+            sys_id: gr.getUniqueValue(),
+
+            name: gr.getValue('worker_name'),
+
+            department: gr.getDisplayValue('department'),
+
+            department_id: gr.getValue('department'),
+
+            zone: gr.getDisplayValue('zone'),
+
+            zone_id: gr.getValue('zone')
+        });
+
+    }
+
+    gs.info('SUCM FIELD CREW RECORDS: ' + result.length);
+
+    return JSON.stringify(result);
+},
+        
+assignCrew: function() {
+
+    var response = {
+        success: false,
+        message: ''
+    };
+
+    try {
+
+        var complaintId = this.getParameter('sysparm_complaint');
+        var workerId = this.getParameter('sysparm_crew');
+
+        gs.info('SUCM ASSIGN: Complaint ID = ' + complaintId);
+        gs.info('SUCM ASSIGN: Worker ID = ' + workerId);
+
+        if (!complaintId || !workerId) {
+            response.message = 'Complaint or worker not selected.';
+            return JSON.stringify(response);
+        }
+
+        var complaint = new GlideRecord(
+            'x_snc_smart_urba_0_complaint'
+        );
+
+        if (!complaint.get(complaintId)) {
+            response.message = 'Complaint record not found.';
+            return JSON.stringify(response);
+        }
+
+        var worker = new GlideRecord(
+            'x_snc_smart_urba_0_field_worker'
+        );
+
+        if (!worker.get(workerId)) {
+            response.message = 'Field Worker not found.';
+            return JSON.stringify(response);
+        }
+
+        if (worker.getValue('active') != '1') {
+            response.message = 'Selected worker is inactive.';
+            return JSON.stringify(response);
+        }
+
+        var complaintDept = complaint.getValue('department');
+        var workerDept = worker.getValue('department');
+
+        if (complaintDept != workerDept) {
+            response.message =
+                'Department mismatch. Complaint: ' +
+                complaint.getDisplayValue('department') +
+                ', Worker: ' +
+                worker.getDisplayValue('department');
+
+            return JSON.stringify(response);
+        }
+
+        var previousWorker =
+            complaint.getDisplayValue('assigned_worker');
+
+        complaint.setValue('assigned_worker', workerId);
+
+        if (complaint.isValidField('crew_assigned_on')) {
+            complaint.setValue(
+                'crew_assigned_on',
+               new GlideDateTime().getValue()
+            );
+        }
+
+        var updatedId = complaint.update();
+
+        if (!updatedId) {
+            response.message = 'Complaint update failed.';
+            return JSON.stringify(response);
+        }
+
+        response.success = true;
+
+        response.message = previousWorker
+            ? 'Worker reassigned successfully.'
+            : 'Worker assigned successfully.';
+
+    } catch (e) {
+
+        gs.error('SUCM ASSIGN ERROR: ' + e.message);
+
+        response.message = 'Server error: ' + e.message;
+    }
+
+    return JSON.stringify(response);
+},
+getWorkers: function() {
+
+    var result = [];
+
+    var gr = new GlideRecord(
+        'x_snc_smart_urba_0_field_worker'
+    );
+
+    gr.addQuery('active', true);
+    gr.orderBy('worker_name');
+    gr.query();
+
+    while (gr.next()) {
+
+        result.push({
+            sys_id: gr.getUniqueValue(),
+            name: gr.getValue('worker_name'),
+            department: gr.getDisplayValue('department'),
+            department_id: gr.getValue('department'),
+            active: gr.getValue('active')
+        });
+
+    }
+
+    gs.info('SUCM WORKERS RETURNED: ' + result.length);
+
+    return JSON.stringify(result);
+},
+// 
+updateCrew: function() {
+
+    var crewId = this.getParameter('sysparm_crew');
+    var departmentId = this.getParameter('sysparm_department');
+    var zoneValue = this.getParameter('sysparm_zone');
+
+    var response = {
+        success: false,
+        message: ''
+    };
+
+    if (!crewId || !departmentId || !zoneValue) {
+        response.message = 'Crew, Department and Zone are required.';
+        return JSON.stringify(response);
+    }
+
+    // Find the actual Field Crew record
+    var crew = new GlideRecord(
+        'x_snc_smart_urba_0_field_crew'
+    );
+
+    if (!crew.get(crewId)) {
+        response.message = 'Field Crew record not found. ID: ' + crewId;
+        gs.info('SUCM UPDATE CREW: Record not found: ' + crewId);
+        return JSON.stringify(response);
+    }
+
+    // Validate Department
+    var dept = new GlideRecord(
+        'x_snc_smart_urba_0_department'
+    );
+
+    if (!dept.get(departmentId)) {
+        response.message = 'Selected Department not found.';
+        return JSON.stringify(response);
+    }
+
+    // Update only Department and Zone
+    crew.setValue('department', departmentId);
+    crew.setValue('zone', zoneValue);
+
+    var updatedId = crew.update();
+
+    if (updatedId) {
+        response.success = true;
+        response.message = 'Field Crew Department and Zone updated successfully.';
+
+        gs.info(
+            'SUCM CREW UPDATED: ' + crewId +
+            ' | Department: ' + departmentId +
+            ' | Zone: ' + zoneValue
+        );
+    } else {
+        response.message = 'Unable to save Field Crew changes.';
+    }
+
+    return JSON.stringify(response);
+},
+getDepartments: function() {
+
+    var result = [];
+
+    var gr = new GlideRecord('x_snc_smart_urba_0_department');
+    gr.query();
+
+    while (gr.next()) {
+        result.push({
+            sys_id: gr.getUniqueValue(),
+            name: gr.getDisplayValue()
+        });
+    }
+
+    gs.info('SUCM: Departments returned = ' + result.length);
+
+    return JSON.stringify(result);
+},
+getZones: function() {
+    var result = [];
+
+    try {
+        var choiceGR = new GlideRecord('sys_choice');
+
+        choiceGR.addQuery(
+            'name',
+            'x_snc_smart_urba_0_field_crew'
+        );
+        choiceGR.addQuery('element', 'zone');
+        choiceGR.addQuery('inactive', false);
+        choiceGR.orderBy('sequence');
+        choiceGR.query();
+
+        while (choiceGR.next()) {
+            result.push({
+                value: choiceGR.getValue('value'),
+                label: choiceGR.getValue('label')
+            });
+        }
+
+    } catch (e) {
+        gs.error('SUCM getZones error: ' + e.message);
+    }
+
+  
+    return JSON.stringify(result);
+},
+        type: 'SUCMFieldCrewAjax'
+    }
+
+);
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-12 04:58:01</sys_created_on>
+        <sys_id>384fe5aaf44513107f449dee4a4dfcba</sys_id>
+        <sys_mod_count>24</sys_mod_count>
+        <sys_name>SUCMFieldCrewAjax</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_include_384fe5aaf44513107f449dee4a4dfcba</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-12 12:04:02</sys_updated_on>
+    </sys_script_include>
+</record_update>

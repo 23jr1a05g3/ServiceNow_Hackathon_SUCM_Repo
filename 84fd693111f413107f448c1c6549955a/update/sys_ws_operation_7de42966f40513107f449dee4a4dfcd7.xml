@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json,application/xml,text/xml</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl/>
+        <http_method>POST</http_method>
+        <name>manage</name>
+        <operation_script><![CDATA[/*
+ * Scripted REST API:  SUCM Infrastructure   (API ID: sucm_infrastructure)
+ * Resource:           manage   |  HTTP method: POST  |  Relative path: /manage
+ *
+ * Resource settings:
+ *   - Requires authentication      -> CHECKED   (admins only, see role check below)
+ *   - Requires ACL authorization   -> UNCHECKED (this script does its own role check)
+ *
+ * Body: { action: "create" | "update" | "delete", id: "<sys_id>", data: { ... } }
+ */
+(function process(request, response) {
+
+    var ASSET = "x_snc_smart_urba_0_infrastructure_asset";
+    var CMP   = "x_snc_smart_urba_0_complaint";
+    var WO    = "x_snc_smart_urba_0_work_order";
+
+    function reply(status, body) {
+        response.setStatus(status);
+        response.setBody(body);
+    }
+	function findNearestAsset(issueType, lat, lon) {
+
+    var typeRe = null;
+    if (/transformer|power|pole/.test(issueType)) typeRe = /transformer|electric|pole/i;
+    else if (/streetlight/.test(issueType)) typeRe = /street\s*light|streetlight/i;
+    else if (/pothole|road|waterlogging|traffic/.test(issueType)) typeRe = /road|street/i;
+    else if (/water|pipe/.test(issueType)) typeRe = /water|pipe/i;
+    else if (/drain|sewage/.test(issueType)) typeRe = /drain|sewer/i;
+    else if (/park|tree/.test(issueType)) typeRe = /park/i;
+
+    var la = parseFloat(lat), lo = parseFloat(lon);
+    if (isNaN(la) || isNaN(lo)) return "";
+
+    var best = "", bestDist = 300;       // meters
+    var gr = new GlideRecord("x_snc_smart_urba_0_infrastructure_asset");
+    gr.addNotNullQuery("latitude");
+    gr.addNotNullQuery("longitude");
+    gr.query();
+
+    while (gr.next()) {
+
+        if (typeRe) {
+            var t = gr.getValue("asset_type") + " " + gr.getDisplayValue("asset_type");
+            if (!typeRe.test(t)) continue;
+        }
+
+        var aLa = parseFloat(gr.getValue("latitude"));
+        var aLo = parseFloat(gr.getValue("longitude"));
+        if (isNaN(aLa) || isNaN(aLo)) continue;
+
+        // distance in meters (haversine)
+        var R = 6371000, rad = Math.PI / 180;
+        var dLa = (aLa - la) * rad, dLo = (aLo - lo) * rad;
+        var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) +
+                Math.cos(la * rad) * Math.cos(aLa * rad) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+        var dist = 2 * R * Math.asin(Math.sqrt(h));
+
+        if (bestDist > dist) { bestDist = dist; best = gr.getUniqueValue(); }
+    }
+    return best;
+}
+    function fail(status, message) {
+        reply(status, { success: false, message: message });
+    }
+
+    function fieldOf(gr, names) {
+        for (var i = 0; i != names.length; i++) {
+            if (gr.isValidField(names[i])) return names[i];
+        }
+        return "";
+    }
+	
+    function setField(gr, names, value) {
+        var f = fieldOf(gr, names);
+        if (f) gr.setValue(f, value);
+    }
+
+    function setDate(gr, names, value) {
+        var f = fieldOf(gr, names);
+        if (!f) return;
+        if (!value) { gr.setValue(f, ""); return; }
+        var t = String(gr.getElement(f).getED().getInternalType());
+        gr.setValue(f, t == "glide_date_time" ? value + " 00:00:00" : value);
+    }
+
+    function refField(table, target) {
+        var d = new GlideRecord("sys_dictionary");
+        d.addQuery("name", table);
+        d.addQuery("internal_type", "reference");
+        d.addQuery("reference", target);
+        d.setLimit(1);
+        d.query();
+        return d.next() ? d.getValue("element") : "";
+    }
+
+    // candidate field names (same lists the page uses)
+    var F = {
+        name:      ["name", "asset_name", "title"],
+        code:      ["asset_id", "asset_code", "number", "code"],
+        type:      ["asset_type", "type", "category", "infrastructure_type"],
+        ward:      ["ward_number", "ward"],
+        place:     ["location", "address", "area", "landmark"],
+        department:["department"],
+        status:    ["status", "state", "operational_status"],
+        condition: ["condition", "asset_condition", "health"],
+        lat:       ["latitude", "lat"],
+        lon:       ["longitude", "lon", "lng"],
+        installed: ["installed_date", "installation_date", "install_date"],
+        lastInsp:  ["last_inspection", "last_inspection_date", "last_inspected"],
+        nextMaint: ["next_maintenance", "next_maintenance_date", "maintenance_due"]
+    };
+
+    try {
+
+        // ---------- who may call this ----------
+        var allowed = gs.hasRole("admin") ||
+                      gs.hasRole("x_snc_smart_urba_0.sucm_admin") ||
+                      gs.hasRole("x_snc_smart_urba_0.User Admin");
+
+        if (!allowed) {
+            return fail(403, "Only administrators can manage infrastructure assets.");
+        }
+
+        var b = request.body.data || {};
+        var action = String(b.action || "");
+        var id = String(b.id || "");
+        var d = b.data || {};
+
+        var gr = new GlideRecord(ASSET);
+        if (!gr.isValid()) {
+            return fail(500, "The infrastructure asset table does not exist yet.");
+        }
+
+        // ---------- delete ----------
+        if (action == "delete") {
+
+            if (!id) return fail(400, "Asset ID is required.");
+            if (!gr.get(id)) return fail(404, "Asset not found.");
+
+            var linked = 0;
+
+            var cf = refField(CMP, ASSET);
+            if (cf) {
+                var c = new GlideRecord(CMP);
+                c.addQuery(cf, id);
+                c.query();
+                linked += c.getRowCount();
+            }
+
+            var wf = refField(WO, ASSET);
+            if (wf) {
+                var w = new GlideRecord(WO);
+                w.addQuery(wf, id);
+                w.query();
+                linked += w.getRowCount();
+            }
+
+            if (linked > 0) {
+                return fail(409, "This asset has " + linked +
+                    " linked complaints or work orders. Set its status to Decommissioned instead of deleting it.");
+            }
+
+            gr.deleteRecord();
+            return reply(200, { success: true, message: "Asset deleted." });
+        }
+
+        if (action != "create") {
+            if (action != "update") {
+                return fail(400, "Unknown action.");
+            }
+        }
+
+        // ---------- validate ----------
+        var name = String(d.name || "").trim();
+        var type = String(d.type || "").trim();
+        var code = String(d.code || "").trim();
+	        var complaint = new GlideRecord("x_snc_smart_urba_0_complaint");
+        complaint.initialize();
+
+        var complaintNumber = "SUCM-" + gs.generateGUID().substring(0, 8).toUpperCase();
+
+        complaint.setValue("complaint_number", complaintNumber);
+        complaint.setValue("citizen", citizenId);
+        complaint.setValue("issue_type", issueType);
+        complaint.setValue("priority", priorityMap[priorityIn] || "3");
+        complaint.setValue("location", location);
+        complaint.setValue("description", description);
+        complaint.setValue("ward_number", ward);
+        complaint.setValue("reported_date", new GlideDateTime());
+        complaint.setValue("status", "new");
+        complaint.setValue("source", "portal");
+        if (departmentId) { complaint.setValue("department", departmentId); }
+        if (latitude && longitude) {
+            complaint.setValue("latitude", latitude);
+            complaint.setValue("longitude", longitude);
+        }
+        if (gpsCaptured) { complaint.setValue("gps_captured", gpsCaptured); }
+
+        // ===== PASTE THE ASSET BLOCK HERE =====
+        if (complaint.isValidField("asset")) {
+            var assetId = findNearestAsset(issueType, latitude, longitude);
+            if (assetId) { complaint.setValue("asset", assetId); }
+        }
+        // ======================================
+
+        var complaintId = complaint.insert();
+        if (!name) return fail(400, "Asset name is required.");
+        if (!type) return fail(400, "Asset type is required.");
+        if (name.length > 120) return fail(400, "Asset name is too long.");
+
+        var lat = String(d.latitude === undefined ? "" : d.latitude).trim();
+        var lon = String(d.longitude === undefined ? "" : d.longitude).trim();
+
+        if (lat || lon) {
+            var nLat = parseFloat(lat);
+            var nLon = parseFloat(lon);
+            if (isNaN(nLat) || isNaN(nLon)) return fail(400, "Latitude and longitude must both be numbers.");
+            if (nLat > 90 || nLat < -90) return fail(400, "Latitude must be between -90 and 90.");
+            if (nLon > 180 || nLon < -180) return fail(400, "Longitude must be between -180 and 180.");
+        }
+
+        var dateRe = /^\d{4}-\d{2}-\d{2}$/;
+        var dates = [d.installed, d.lastInspection, d.nextMaintenance];
+        for (var i = 0; i != dates.length; i++) {
+            var dv = String(dates[i] || "");
+            if (dv) {
+                if (!dateRe.test(dv)) return fail(400, "Dates must use the format YYYY-MM-DD.");
+            }
+        }
+
+        // ---------- load or start the record ----------
+        if (action == "update") {
+            if (!id) return fail(400, "Asset ID is required.");
+            if (!gr.get(id)) return fail(404, "Asset not found.");
+        } else {
+            gr.initialize();
+        }
+
+        // unique asset code
+        if (!code) {
+            if (action == "create") code = "AST-" + gs.generateGUID().substring(0, 6).toUpperCase();
+        }
+        var codeField = fieldOf(gr, F.code);
+        if (code) {
+            if (codeField) {
+                var dup = new GlideRecord(ASSET);
+                dup.addQuery(codeField, code);
+                if (action == "update") dup.addQuery("sys_id", "!=", id);
+                dup.setLimit(1);
+                dup.query();
+                if (dup.hasNext()) return fail(409, "Asset ID " + code + " is already used by another asset.");
+            }
+        }
+
+        // ---------- write ----------
+        setField(gr, F.name, name);
+        if (code) setField(gr, F.code, code);
+        setField(gr, F.type, type);
+        setField(gr, F.ward, String(d.ward || "").trim().substring(0, 50));
+        setField(gr, F.place, String(d.place || "").trim().substring(0, 300));
+        setField(gr, F.department, String(d.department || ""));
+        setField(gr, F.status, String(d.status || ""));
+        setField(gr, F.condition, String(d.condition || ""));
+        setField(gr, F.lat, lat);
+        setField(gr, F.lon, lon);
+        setDate(gr, F.installed, String(d.installed || ""));
+        setDate(gr, F.lastInsp, String(d.lastInspection || ""));
+        setDate(gr, F.nextMaint, String(d.nextMaintenance || ""));
+
+        var savedId = action == "update" ? (gr.update() ? id : "") : gr.insert();
+
+        if (!savedId) {
+            return fail(500, "The asset could not be saved. Check the table's mandatory fields.");
+        }
+
+        return reply(200, {
+            success: true,
+            message: action == "update" ? "Asset updated." : "Asset added.",
+            id: String(savedId),
+            asset_id: code
+        });
+
+    } catch (e) {
+        gs.error("SUCM INFRASTRUCTURE REST ERROR: " + e.message);
+        return fail(500, "Error: " + e.message);
+    }
+
+})(request, response);]]></operation_script>
+        <operation_uri>/api/x_snc_smart_urba_0/_sucm_infrastructure/manage</operation_uri>
+        <produces>application/json,application/xml,text/xml</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/manage</relative_path>
+        <request_example/>
+        <requires_acl_authorization>false</requires_acl_authorization>
+        <requires_authentication>true</requires_authentication>
+        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <short_description/>
+        <support_trailing_slash>false</support_trailing_slash>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-12 04:13:31</sys_created_on>
+        <sys_id>7de42966f40513107f449dee4a4dfcd7</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>manage</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ws_operation_7de42966f40513107f449dee4a4dfcd7</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-12 04:40:47</sys_updated_on>
+        <web_service_definition display_value=" SUCM Infrastructure">bb43e5a2f40513107f449dee4a4dfc51</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>

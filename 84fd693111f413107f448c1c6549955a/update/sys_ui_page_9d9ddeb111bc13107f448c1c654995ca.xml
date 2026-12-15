@@ -4,707 +4,356 @@
         <client_script/>
         <description/>
         <direct>false</direct>
-        <endpoint>x_snc_smart_urba_0_Departments.do</endpoint>
-        <html><![CDATA[
+        <endpoint>x_snc_smart_urba_0_Department.do</endpoint>
+        <html><![CDATA[<?xml version="1.0" encoding="utf-8" ?>
 <j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+
+<g:evaluate var="jvar_page" object="false">
+    var AMP = String.fromCharCode(38);
+    var LT = String.fromCharCode(60);
+    var GT = String.fromCharCode(62);
+    var QUOT = String.fromCharCode(34);
+
+    // Write markup with [ ] instead of angle brackets, then convert.
+    function T(s) { return s.split("[").join(LT).split("]").join(GT); }
+
+    function esc(s) {
+        s = String(s);
+        s = s.split(AMP).join(AMP + "amp;");
+        s = s.split(LT).join(AMP + "lt;");
+        s = s.split(GT).join(AMP + "gt;");
+        s = s.split(QUOT).join(AMP + "quot;");
+        s = s.split("[").join(AMP + "#91;");
+        s = s.split("]").join(AMP + "#93;");
+        return s;
+    }
+
+    function ico(code) { return AMP + "#" + code + ";"; }
+
+    var THEMES = [
+        { k: ["water", "jal"], i: 128167, c: "#3aa0ff" },
+        { k: ["electric", "power", "energy"], i: 9889, c: "#f5c542" },
+        { k: ["street", "light"], i: 128161, c: "#ffd166" },
+        { k: ["road", "pwd", "highway", "bridge"], i: 128739, c: "#ff9f43" },
+        { k: ["sanit", "clean", "hygiene"], i: 129529, c: "#2ed8a7" },
+        { k: ["waste", "garbage", "solid", "recycl"], i: 9851, c: "#4cd37b" },
+        { k: ["drain", "sewer", "sewage", "flood"], i: 127754, c: "#27c1d6" },
+        { k: ["health", "hospital", "medical"], i: 127973, c: "#ff6b81" },
+        { k: ["fire", "emergency", "disaster"], i: 128658, c: "#ff5252" },
+        { k: ["police", "safety", "traffic", "security"], i: 128110, c: "#6c8cff" },
+        { k: ["transport", "bus", "metro"], i: 128652, c: "#a78bfa" },
+        { k: ["park", "garden", "tree", "horticulture", "environment"], i: 127795, c: "#58d68d" },
+        { k: ["educat", "school"], i: 127891, c: "#f78fb3" },
+        { k: ["tax", "revenue", "finance", "account"], i: 128176, c: "#e6c35c" },
+        { k: ["town", "planning", "building", "construction", "estate"], i: 127959, c: "#c8a27a" },
+        { k: ["animal", "veterin"], i: 128062, c: "#e59866" },
+        { k: ["market", "licen", "trade"], i: 127978, c: "#ff8a65" }
+    ];
+    var FALLBACK = ["#25b5a8", "#5b8def", "#e0795a", "#b07cf0", "#d9b84a", "#4cc38a"];
+
+    function theme(name, idx) {
+        var n = name.toLowerCase();
+        for (var a = 0; a != THEMES.length; a++) {
+            for (var b = 0; b != THEMES[a].k.length; b++) {
+                if (n.indexOf(THEMES[a].k[b]) != -1) { return THEMES[a]; }
+            }
+        }
+        return { i: 127963, c: FALLBACK[idx % FALLBACK.length] };
+    }
+
+    var html = "";
+    var err = "";
+    try {
+        var rows = [];
+        var byId = {};
+        var complaintDept = {};
+        var tot = { total: 0, active: 0, inactive: 0, complaints: 0, pending: 0, resolved: 0, workOrders: 0 };
+
+        var d = new GlideRecord("x_snc_smart_urba_0_department");
+        d.orderBy("department_name");
+        d.query();
+        while (d.next()) {
+            var id = d.getUniqueValue();
+            var isActive = true;
+            if (d.isValidField("active")) { isActive = (d.getValue("active") == "1" || d.getValue("active") == "true"); }
+            var nm = d.getValue("department_name");
+            if (!nm) { nm = d.getDisplayValue(); }
+            var row = { name: String(nm), active: isActive, complaints: 0, pending: 0, progress: 0, resolved: 0, workOrders: 0, rate: 0 };
+            byId[id] = row;
+            rows.push(row);
+            tot.total++;
+            if (isActive) { tot.active++; } else { tot.inactive++; }
+        }
+
+        var c = new GlideRecord("x_snc_smart_urba_0_complaint");
+        c.addNotNullQuery("department");
+        c.query();
+        while (c.next()) {
+            var dept = byId[c.getValue("department")];
+            if (!dept) { continue; }
+            complaintDept[c.getUniqueValue()] = c.getValue("department");
+            var st = "";
+            if (c.isValidField("status")) { st += " " + c.getValue("status") + " " + c.getDisplayValue("status"); }
+            if (c.isValidField("state")) { st += " " + c.getValue("state") + " " + c.getDisplayValue("state"); }
+            st = st.toLowerCase();
+            dept.complaints++;
+            if (st.indexOf("resolved") != -1 || st.indexOf("closed") != -1 || st.indexOf("completed") != -1) {
+                dept.resolved++;
+            } else {
+                dept.pending++;
+                if (st.indexOf("progress") != -1) { dept.progress++; }
+            }
+        }
+
+        var w = new GlideRecord("x_snc_smart_urba_0_work_order");
+        w.addNotNullQuery("complaint");
+        w.query();
+        while (w.next()) {
+            var dId = complaintDept[w.getValue("complaint")];
+            if (dId) { byId[dId].workOrders++; }
+        }
+
+        var cards = "";
+        for (var i = 0; i != rows.length; i++) {
+            var r = rows[i];
+            r.rate = r.complaints > 0 ? Math.round(r.resolved * 100 / r.complaints) : 0;
+            tot.complaints += r.complaints;
+            tot.pending += r.pending;
+            tot.resolved += r.resolved;
+            tot.workOrders += r.workOrders;
+
+            var t = theme(r.name, i);
+            cards += T("[div class='dcard" + (r.active ? "" : " off") + "' style='--ac:" + t.c + ";--ac2:" + t.c + "2b;animation-delay:" + (i * 70) + "ms' " +
+                "data-name='" + esc(r.name.toLowerCase()) + "' data-active='" + (r.active ? "1" : "0") + "' " +
+                "data-complaints='" + r.complaints + "' data-pending='" + r.pending + "' data-rate='" + r.rate + "']" +
+                "[div class='dleft'][div class='badge'][span]" + ico(t.i) + "[/span][/div]" +
+                "[div][div class='dname']") + esc(r.name) + T("[/div][div class='dstatus'][span class='dot'][/span]" + (r.active ? "Active department" : "Inactive department") + "[/div][/div][/div]" +
+                "[div class='stats']" +
+                "[div class='stat s-total'][b class='cu' data-count='" + r.complaints + "']" + r.complaints + "[/b][span]Total[/span][/div]" +
+                "[div class='stat s-pend'][b class='cu' data-count='" + r.pending + "']" + r.pending + "[/b][span]Pending[/span][/div]" +
+                "[div class='stat s-prog'][b class='cu' data-count='" + r.progress + "']" + r.progress + "[/b][span]In progress[/span][/div]" +
+                "[div class='stat s-res'][b class='cu' data-count='" + r.resolved + "']" + r.resolved + "[/b][span]Resolved[/span][/div]" +
+                "[div class='stat s-wo'][b class='cu' data-count='" + r.workOrders + "']" + r.workOrders + "[/b][span]Work orders[/span][/div]" +
+                "[/div]" +
+                "[div class='rate'][div class='rate-top'][span]Resolution rate[/span][b class='cu' data-count='" + r.rate + "' data-suffix='%']" + r.rate + "%[/b][/div]" +
+                "[div class='track'][div class='fill' style='--w:" + r.rate + "%'][/div][/div]" +
+                "[div class='rate-note']" + r.resolved + " of " + r.complaints + " complaints resolved[/div][/div]" +
+                "[/div]");
+        }
+
+        function hs(n, label) {
+            return T("[div class='hs'][b class='cu' data-count='" + n + "']" + n + "[/b][span]" + label + "[/span][/div]");
+        }
+        var hero = hs(tot.total, "Departments") + hs(tot.active, "Active") + hs(tot.complaints, "Complaints") +
+                   hs(tot.pending, "Pending") + hs(tot.resolved, "Resolved") + hs(tot.workOrders, "Work orders");
+
+        var chips = T("[div class='chip on' data-mode='all']All (" + tot.total + ")[/div]" +
+                      "[div class='chip' data-mode='active']Active (" + tot.active + ")[/div]" +
+                      "[div class='chip' data-mode='inactive']Inactive (" + tot.inactive + ")[/div]");
+
+        if (rows.length == 0) {
+            cards = T("[div class='msg']No departments found in the Department table.[/div]");
+        }
+        html = T("[div class='hero'][div][h1]" + ico(127963) + " Department Management[/h1]" +
+                 "[div class='sub']SUCM Administration " + ico(183) + " Department Performance Dashboard[/div]" +
+                 "[span class='live']LIVE SERVICENOW DATA[/span][/div]" +
+                 "[div class='hero-stats']") + hero + T("[/div][/div]" +
+                 "[div class='tools-row'][div class='chips' id='chips']") + chips + T("[/div]" +
+                 "[div class='tools'][input type='text' id='q' placeholder='Search department...'/]" +
+                 "[select id='sort'][option value='name']Sort: Name (A-Z)[/option]" +
+                 "[option value='complaints']Sort: Most complaints[/option]" +
+                 "[option value='pending']Sort: Most pending[/option]" +
+                 "[option value='rate']Sort: Best resolution[/option][/select][/div][/div]" +
+                 "[div class='list' id='list']") + cards + T("[div class='msg' id='emptyMsg' style='display:none']No departments match your search or filter.[/div][/div][div class='credit' id='count'][/div]");
+    } catch (e) {
+        err = String(e);
+        html = T("[div class='hero'][div][h1]Department Management[/h1][/div][/div]" +
+                 "[div class='msg err']Data error: ") + esc(err) + T("[/div]");
+    }
+    html;
+</g:evaluate>
+
 <html>
 <head>
 <title>SUCM - Department Management</title>
-
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #ffffff; color: #19334b; min-height: 100vh; }
+.main { max-width: 1500px; margin: auto; padding: 24px; }
 
-body {
-    margin: 0;
-    background: #eef3f8;
-    font-family: Arial, sans-serif;
-    color: #26364a;
-}
+.hero { background: linear-gradient(120deg, #1d4f8f, #1a7aa0 55%, #14a39b); color: #ffffff; border-radius: 20px; padding: 24px 28px; display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: center; box-shadow: 0 10px 28px rgba(26,90,140,.25); animation: fadeUp .6s ease backwards; }
+.hero h1 { margin: 0; font-size: 28px; }
+.hero .sub { margin-top: 6px; font-size: 13px; color: #dcecf7; }
+.live { display: inline-block; margin-top: 10px; font-size: 10px; font-weight: 700; letter-spacing: 1px; background: rgba(255,255,255,.2); color: #ffffff; padding: 5px 11px; border-radius: 20px; }
+.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #5df0b8; margin-right: 6px; animation: pulse 1.6s infinite; }
+.hero-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.hs { background: rgba(255,255,255,.18); border-radius: 14px; padding: 12px 18px; min-width: 112px; text-align: center; }
+.hs b { display: block; font-size: 25px; }
+.hs span { font-size: 10px; color: #eaf5fc; text-transform: uppercase; letter-spacing: .6px; }
 
-/* TOP HEADER */
-.top {
-    background: linear-gradient(120deg, #071b35, #123d63);
-    color: white;
-    padding: 22px 30px;
-}
+.tools-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin: 22px 0 18px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-block; border: 1px solid #cfdbe7 !important; background: #ffffff !important; color: #3b5670 !important; padding: 9px 18px; border-radius: 22px; font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; transition: all .2s; }
+.chip:hover { border-color: #14a39b !important; color: #0e7f79 !important; }
+.chip.on { background: #14a39b !important; border-color: #14a39b !important; color: #ffffff !important; }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; }
+.tools input, .tools select { background: #ffffff; border: 1px solid #cfdbe7; color: #19334b; padding: 10px 13px; border-radius: 9px; font-size: 12px; outline: none; }
+.tools input:focus, .tools select:focus { border-color: #14a39b; }
+.tools input { min-width: 240px; }
 
-.top h2 {
-    margin: 0;
-    font-size: 23px;
-}
+.list { display: flex; flex-direction: column; gap: 16px; }
+.dcard { position: relative; display: grid; grid-template-columns: 290px 1fr 230px; gap: 22px; align-items: center; background: #ffffff; border: 1px solid #e0e9f1; border-left: 6px solid var(--ac); border-radius: 18px; padding: 20px 24px; box-shadow: 0 4px 16px rgba(25,51,75,.08); animation: fadeUp .6s ease backwards; transition: transform .25s, box-shadow .25s, border-color .25s, opacity .25s; }
+.dcard:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(25,51,75,.16); border-color: var(--ac); }
+.dcard.hide { opacity: 0 !important; transform: scale(.96) !important; }
+.dcard.off .dname { opacity: .75; }
 
-.top p {
-    margin: 7px 0 0;
-    color: #c6d5e3;
-    font-size: 13px;
-}
+.dleft { display: flex; align-items: center; gap: 16px; }
+.badge { width: 66px; height: 66px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 34px; background: var(--ac2); border: 1px solid var(--ac); flex-shrink: 0; }
+.badge span { display: inline-block; animation: float 3s ease-in-out infinite; }
+.dcard:hover .badge span { animation: wiggle .6s ease; }
+.dname { font-size: 18px; font-weight: 700; line-height: 1.2; color: #102b46; text-transform: capitalize; }
+.dstatus { margin-top: 7px; font-size: 11px; color: #6b8197; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #2ecc8f; }
+.off .dot { background: #e08a4c; }
 
-/* MAIN CONTAINER */
-.container {
-    padding: 26px;
-    max-width: 1450px;
-    margin: auto;
-}
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.stat { background: #f4f8fb; border-radius: 12px; padding: 11px 6px; text-align: center; border: 1px solid #e3ecf3; }
+.stat b { display: block; font-size: 22px; }
+.stat span { font-size: 9.5px; color: #6b8197; text-transform: uppercase; letter-spacing: .4px; }
+.s-total b { color: #102b46; } .s-pend b { color: #d98a1f; } .s-prog b { color: #1f7ad6; } .s-res b { color: #16a870; } .s-wo b { color: #7c4dff; }
 
-.heading h2 {
-    margin: 0;
-    color: #183653;
-}
+.rate-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.rate-top span { font-size: 10px; color: #6b8197; text-transform: uppercase; letter-spacing: .5px; }
+.rate-top b { font-size: 26px; color: var(--ac); }
+.track { height: 11px; background: #e6eef5; border-radius: 11px; overflow: hidden; }
+.fill { height: 100%; width: var(--w); border-radius: 11px; background: var(--ac); animation: grow 1.4s cubic-bezier(.2,.8,.2,1) backwards; }
+.rate-note { margin-top: 7px; font-size: 10px; color: #6b8197; }
 
-.heading p {
-    color: #758397;
-    font-size: 13px;
-}
+.msg { text-align: center; padding: 40px 20px; color: #6b8197; background: #f4f8fb; border: 1px dashed #cfdbe7; border-radius: 16px; margin-top: 10px; }
+.err { background: #fdecee; color: #b3263a; border: 1px solid #f0b8c0; }
+.credit { text-align: right; font-size: 11px; color: #8da0b3; margin-top: 18px; }
 
-/* SUMMARY CARDS */
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    margin: 22px 0;
-}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes grow { from { width: 0; } to { width: var(--w); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes wiggle { 0% { transform: rotate(0); } 25% { transform: rotate(-12deg) scale(1.15); } 60% { transform: rotate(10deg) scale(1.15); } 100% { transform: rotate(0); } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(93,240,184,.7); } 100% { box-shadow: 0 0 0 9px rgba(93,240,184,0); } }
 
-.card, .panel {
-    background: white;
-    border: 1px solid #e1e8f0;
-    border-radius: 11px;
-    padding: 21px;
-    box-shadow: 0 3px 12px rgba(20,50,80,0.04);
-}
-
-.card small {
-    color: #718096;
-    font-size: 12px;
-}
-
-.card h2 {
-    margin: 12px 0 7px;
-    font-size: 30px;
-    color: #123d63;
-}
-
-.note {
-    color: #8794a5;
-    font-size: 11px;
-}
-
-/* PANELS */
-.panel {
-    margin-bottom: 22px;
-}
-
-.panel h3 {
-    margin: 0 0 20px;
-    color: #183653;
-    font-size: 17px;
-}
-
-/* FORM */
-.formgrid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 17px;
-}
-
-.field label {
-    display: block;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 8px;
-    color: #53657a;
-}
-
-.field input,
-.field select {
-    width: 100%;
-    height: 41px;
-    padding: 9px 11px;
-    border: 1px solid #d7e0ea;
-    border-radius: 6px;
-    background: white;
-    color: #26364a;
-}
-
-.actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.btn {
-    border: 0;
-    border-radius: 6px;
-    padding: 11px 18px;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 12px;
-}
-
-.btn-primary {
-    background: #087e8b;
-    color: white;
-}
-
-.btn-secondary {
-    background: #e8eef5;
-    color: #334b63;
-}
-
-.btn:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
-.message {
-    margin-top: 13px;
-    font-size: 13px;
-}
-
-.success {
-    color: #168052;
-}
-
-.error {
-    color: #c03939;
-}
-
-/* DIRECTORY TABLE */
-.table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 750px;
-}
-
-th {
-    text-align: left;
-    background: #f3f7fb;
-    color: #607187;
-    font-size: 11px;
-    padding: 14px 12px;
-}
-
-td {
-    padding: 15px 12px;
-    border-bottom: 1px solid #edf1f5;
-    font-size: 13px;
-}
-
-.pill {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 20px;
-    background: #e5f5ed;
-    color: #168052;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.inactive {
-    background: #fdeaea;
-    color: #bd3434;
-}
-
-/* SUCM SIDEBAR */
-.app {
-    min-height: 100vh;
-}
-
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 300px;
-    height: 100vh;
-    background: linear-gradient(180deg, #071B35, #102F52);
-    padding: 30px 20px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    box-shadow: 5px 0 20px rgba(0,0,0,.25);
-    z-index: 10000;
-}
-
-.sidebar-title {
-    color: #42d6bd;
-    font-size: 21px;
-    font-weight: bold;
-    margin: 0 10px 30px;
-}
-
-.sidebar-title span {
-    color: white;
-}
-
-.sidebar-heading {
-    font-size: 11px;
-    color: #8faec5;
-    margin: 5px 12px 17px;
-    letter-spacing: 1.5px;
-}
-
-.sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    color: #d9e6ef;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 9px;
-    transition: all .2s ease;
-}
-
-.sidebar-link span {
-    width: 22px;
-    text-align: center;
-    font-size: 19px;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active {
-    background: #087E8B;
-    color: white;
-}
-
-/* PAGE CONTENT */
-.main-content {
-    margin-left: 300px;
-    width: calc(100% - 300px);
-    min-height: 100vh;
-}
-
-/* RESPONSIVE */
-@media(max-width:850px) {
-    .formgrid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media(max-width:800px) {
-    .sidebar {
-        width: 220px;
-    }
-
-    .main-content {
-        margin-left: 220px;
-        width: calc(100% - 220px);
-    }
-}
-
-@media(max-width:650px) {
-    .sidebar {
-        display: none;
-    }
-
-    .main-content {
-        margin-left: 0;
-        width: 100%;
-    }
-}
-
-@media(max-width:600px) {
-    .container {
-        padding: 14px;
-    }
-
-    .stats,
-    .formgrid {
-        grid-template-columns: 1fr;
-    }
-}
+@media (max-width: 1100px) { .dcard { grid-template-columns: 1fr; gap: 16px; } }
+@media (max-width: 600px) { .main { padding: 14px; } .tools input { min-width: 100%; } .stats { grid-template-columns: repeat(3, 1fr); } }
 </style>
 </head>
 
 <body>
-
-<!-- DATABASE COUNTS -->
-<g:evaluate var="jvar_dept_total" jelly="true">
-    var gr = new GlideRecord('x_snc_smart_urba_0_department');
-    gr.query();
-    gr.getRowCount();
-</g:evaluate>
-
-<g:evaluate var="jvar_dept_active" jelly="true">
-    var gr = new GlideRecord('x_snc_smart_urba_0_department');
-    gr.addQuery('active', '1');
-    gr.query();
-    gr.getRowCount();
-</g:evaluate>
-
-<g:evaluate var="jvar_dept_inactive" jelly="true">
-    var gr = new GlideRecord('x_snc_smart_urba_0_department');
-    gr.addQuery('active', '0');
-    gr.query();
-    gr.getRowCount();
-</g:evaluate>
-
-<!-- DEPARTMENT DIRECTORY DATA -->
-<g:evaluate var="jvar_departments" object="true" jelly="true">
-    var gr = new GlideRecord('x_snc_smart_urba_0_department');
-    gr.orderBy('department_code');
-    gr.query();
-    gr;
-</g:evaluate>
-
-<div class="app">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="sidebar-title">SUCM <span>| ADMIN</span></div>
-
-        <div class="sidebar-heading">MAIN MENU</div>
-
-        <nav class="sidebar-menu">
-
-            <a href="/x_snc_smart_urba_0_City Command Centre.do" class="sidebar-link">
-                <span>⌂</span> City Command Centre
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Complaints.do" class="sidebar-link">
-                <span>▤</span> Complaints
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Work Orders.do" class="sidebar-link">
-                <span>⚙</span> Work Orders
-            </a>
-
-            <a href="/x_snc_smart_urba_0_City Asset Management.do" class="sidebar-link">
-                <span>▣</span> City Assets
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Field Worker Management.do" class="sidebar-link">
-                <span>♙</span> Field Workers
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Sensor Monitoring.do" class="sidebar-link">
-                <span>◉</span> Sensor Monitoring
-            </a>
-
-        </nav>
-
-        <div class="sidebar-heading" style="margin-top:30px;">
-            MANAGEMENT
-        </div>
-
-        <nav class="sidebar-menu">
-
-            <a href="/x_snc_smart_urba_0_Departments.do" class="sidebar-link active">
-                <span>▥</span> Departments
-            </a>
-
-            <a href="/x_snc_smart_urba_0_City Analytics.do" class="sidebar-link">
-                <span>▦</span> Analytics
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Reports.do" class="sidebar-link">
-                <span>▧</span> Reports
-            </a>
-
-        </nav>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div class="main-content">
-
-        <div class="top">
-            <h2>SUCM | Department Management</h2>
-            <p>Municipal Department Administration</p>
-        </div>
-
-        <div class="container">
-
-            <div class="heading">
-                <h2>Municipal Departments</h2>
-                <p>Manage departments and their administrative information.</p>
-            </div>
-
-            <!-- SUMMARY CARDS -->
-            <div class="stats">
-
-                <div class="card">
-                    <small>Total Departments</small>
-                    <h2>${jvar_dept_total}</h2>
-                    <div class="note">Registered departments</div>
-                </div>
-
-                <div class="card">
-                    <small>Active Departments</small>
-                    <h2>${jvar_dept_active}</h2>
-                    <div class="note">Currently operational</div>
-                </div>
-
-                <div class="card">
-                    <small>Inactive Departments</small>
-                    <h2>${jvar_dept_inactive}</h2>
-                    <div class="note">Currently inactive</div>
-                </div>
-
-            </div>
-
-            <!-- REGISTRATION FORM -->
-            <div class="panel">
-
-                <h3>Register New Department</h3>
-
-                <form id="deptForm" onsubmit="return addDepartment(event);">
-
-                    <div class="formgrid">
-
-                        <div class="field">
-                            <label>Department Name *</label>
-                            <select id="deptName" required="required">
-                                <option value="">Select Department</option>
-                                <option value="water">Water</option>
-                                <option value="power">Power</option>
-                                <option value="roads">Roads</option>
-                            </select>
-                        </div>
-
-                        <div class="field">
-                            <label>Department Code *</label>
-                            <input id="deptCode" type="text"
-                                   placeholder="Example: DEP-004"
-                                   required="required"/>
-                        </div>
-
-                        <div class="field">
-                            <label>Department Head</label>
-                            <input id="deptHead" type="text"
-                                   placeholder="Existing ServiceNow user name"/>
-                        </div>
-
-                        <div class="field">
-                            <label>Contact Number</label>
-                            <input id="deptPhone" type="number"
-                                   placeholder="Contact number"/>
-                        </div>
-
-                        <div class="field">
-                            <label>Working Hours</label>
-                            <input id="deptHours" type="number"
-                                   min="1" max="24"
-                                   placeholder="Example: 8"/>
-                        </div>
-
-                        <div class="field">
-                            <label>Department Status</label>
-                            <select id="deptStatus">
-                                <option value="true">Active</option>
-                                <option value="false">Inactive</option>
-                            </select>
-                        </div>
-
-                    </div>
-
-                    <div class="actions">
-
-                        <button type="reset" class="btn btn-secondary">
-                            Clear Form
-                        </button>
-
-                        <button type="submit" id="saveBtn"
-                                class="btn btn-primary">
-                            Register Department
-                        </button>
-
-                    </div>
-
-                </form>
-
-                <div id="formMessage" class="message"></div>
-
-            </div>
-
-            <!-- DEPARTMENT DIRECTORY -->
-            <div class="panel">
-
-                <h3>Department Directory</h3>
-
-                <div class="table-wrap">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Department Code</th>
-                                <th>Department Name</th>
-                                <th>Department Head</th>
-                                <th>Contact Number</th>
-                                <th>Working Hours</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            <j:while test="${jvar_departments.next()}">
-
-                                <tr>
-
-                                    <td>
-                                        <j:out value="${jvar_departments.getValue('department_code')}"/>
-                                    </td>
-
-                                    <td>
-                                        <j:out value="${jvar_departments.getDisplayValue('department_name')}"/>
-                                    </td>
-
-                                    <td>
-                                        <j:out value="${jvar_departments.getDisplayValue('department_head')}"/>
-                                    </td>
-
-                                    <td>
-                                        <j:out value="${jvar_departments.getValue('contact_number')}"/>
-                                    </td>
-
-                                    <td>
-                                        <j:out value="${jvar_departments.getValue('working_hours')}"/> hours
-                                    </td>
-
-                                    <td>
-                                        <j:choose>
-                                            <j:when test="${jvar_departments.getValue('active') == '1'}">
-                                                <span class="pill">Active</span>
-                                            </j:when>
-                                            <j:otherwise>
-                                                <span class="pill inactive">Inactive</span>
-                                            </j:otherwise>
-                                        </j:choose>
-                                    </td>
-
-                                </tr>
-
-                            </j:while>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-
+<div class="main">
+    <g:no_escape>${jvar_page}</g:no_escape>
 </div>
 
-<!-- REGISTRATION SCRIPT -->
 <script>
-function addDepartment(event) {
+var mode = "all";
 
-    event.preventDefault();
-
-    var message = document.getElementById('formMessage');
-    var saveButton = document.getElementById('saveBtn');
-
-    var name = document.getElementById('deptName').value;
-    var code = document.getElementById('deptCode').value.trim();
-    var head = document.getElementById('deptHead').value.trim();
-    var phone = document.getElementById('deptPhone').value.trim();
-    var hours = document.getElementById('deptHours').value.trim();
-    var status = document.getElementById('deptStatus').value;
-
-    if (!name || !code) {
-        message.className = 'message error';
-        message.textContent = 'Department name and code are required.';
-        return false;
+function countUp(el) {
+    var to = parseInt(el.getAttribute("data-count"), 10);
+    var suffix = el.getAttribute("data-suffix") || "";
+    var start = null;
+    function step(ts) {
+        if (start === null) { start = ts; }
+        var p = Math.min((ts - start) / 1000, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(to * eased) + suffix;
+        if (p != 1) { requestAnimationFrame(step); }
     }
+    requestAnimationFrame(step);
+}
 
-    if (phone &amp;&amp; !/^[0-9]+$/.test(phone)) {
-        message.className = 'message error';
-        message.textContent = 'Enter a valid contact number.';
-        return false;
-    }
+function runCounters() {
+    var els = document.querySelectorAll(".cu");
+    for (var i = 0; i != els.length; i++) { countUp(els[i]); }
+}
 
-    if (hours) {
-        var workingHours = parseInt(hours, 10);
+function applyFilters() {
+    var qEl = document.getElementById("q");
+    var q = qEl ? qEl.value.toLowerCase() : "";
+    var sort = document.getElementById("sort").value;
+    var list = document.getElementById("list");
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".dcard"));
 
-        if (!/^[0-9]+$/.test(hours) ||
-            workingHours &lt; 1 || workingHours &gt; 24) {
-
-            message.className = 'message error';
-            message.textContent = 'Working hours must be between 1 and 24.';
-            return false;
+    cards.sort(function (a, b) {
+        if (sort == "name") {
+            return a.getAttribute("data-name").localeCompare(b.getAttribute("data-name"));
         }
-    }
-
-    saveButton.disabled = true;
-
-    message.className = 'message';
-    message.textContent = 'Saving department...';
-
-    var ga = new GlideAjax('x_snc_smart_urba_0.SUCMDepartmentAjax');
-
-    ga.addParam('sysparm_name', 'insertDepartment');
-    ga.addParam('sysparm_department_name', name);
-    ga.addParam('sysparm_code', code);
-    ga.addParam('sysparm_head', head);
-    ga.addParam('sysparm_phone', phone);
-    ga.addParam('sysparm_hours', hours);
-    ga.addParam('sysparm_status', status);
-
-    ga.getXMLAnswer(function(answer) {
-
-        saveButton.disabled = false;
-
-        if (answer &amp;&amp; answer.indexOf('OK|') === 0) {
-
-            message.className = 'message success';
-            message.textContent = 'Department registered successfully.';
-
-            document.getElementById('deptForm').reset();
-
-            window.location.reload();
-
-        } else {
-
-            message.className = 'message error';
-
-            message.textContent = answer ?
-                answer.replace('ERROR|', '') :
-                'No response from server. Check Script Include configuration.';
-        }
-
+        return parseInt(b.getAttribute("data-" + sort), 10) - parseInt(a.getAttribute("data-" + sort), 10);
     });
 
-    return false;
+    var visible = 0;
+    cards.forEach(function (c) {
+        list.appendChild(c);
+        var ok = c.getAttribute("data-name").indexOf(q) != -1;
+        var act = c.getAttribute("data-active");
+        if (mode == "active") { if (act != "1") { ok = false; } }
+        if (mode == "inactive") { if (act == "1") { ok = false; } }
+        if (ok) {
+            visible++;
+            c.style.display = "";
+            void c.offsetWidth;
+            c.classList.remove("hide");
+        } else {
+            c.classList.add("hide");
+            setTimeout(function () {
+                if (c.classList.contains("hide")) { c.style.display = "none"; }
+            }, 260);
+        }
+    });
+    var em = document.getElementById("emptyMsg");
+    if (em) {
+        list.appendChild(em);
+        em.style.display = visible == 0 ? "block" : "none";
+    }
+    var cnt = document.getElementById("count");
+    if (cnt) { cnt.textContent = "Showing " + visible + " of " + cards.length + " departments"; }
+}
+
+function init() {
+    runCounters();
+    var chips = document.querySelectorAll(".chip");
+    for (var i = 0; i != chips.length; i++) {
+        chips[i].addEventListener("click", function () {
+            mode = this.getAttribute("data-mode");
+            for (var j = 0; j != chips.length; j++) { chips[j].classList.remove("on"); }
+            this.classList.add("on");
+            applyFilters();
+        });
+    }
+    var q = document.getElementById("q");
+    if (q) { q.onkeyup = applyFilters; }
+    var s = document.getElementById("sort");
+    if (s) { s.onchange = applyFilters; }
+    applyFilters();
+}
+
+if (document.readyState == "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+} else {
+    init();
 }
 </script>
 
 </body>
 </html>
-</j:jelly>
-]]></html>
-        <name>Departments</name>
+</j:jelly>]]></html>
+        <name>Department</name>
         <processing_script/>
         <sys_class_name>sys_ui_page</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-27 14:09:14</sys_created_on>
         <sys_id>9d9ddeb111bc13107f448c1c654995ca</sys_id>
-        <sys_mod_count>8</sys_mod_count>
-        <sys_name>Departments</sys_name>
+        <sys_mod_count>15</sys_mod_count>
+        <sys_name>Department</sys_name>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_ui_page_9d9ddeb111bc13107f448c1c654995ca</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-28 06:12:25</sys_updated_on>
+        <sys_updated_on>2026-12-12 16:23:01</sys_updated_on>
     </sys_ui_page>
 </record_update>

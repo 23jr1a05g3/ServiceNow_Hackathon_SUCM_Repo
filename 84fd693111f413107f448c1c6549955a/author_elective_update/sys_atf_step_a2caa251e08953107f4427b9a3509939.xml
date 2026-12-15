@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_step">
+    <sys_atf_step action="DELETE">
+        <active>true</active>
+        <callable_outputs/>
+        <copied_from/>
+        <description>Validate record from table 'x_snc_smart_urba_0_complaint' matches the following condition:
+Is Duplicate = true
+With a failure timeout of 5 Seconds</description>
+        <display_name>Record Validation</display_name>
+        <inputs/>
+        <inputs/>
+        <mugshots_cache_json/>
+        <notes/>
+        <order>7</order>
+        <step_config display_value="Record Validation">1f39a288df60220062fe6c7a4df2639d</step_config>
+        <sys_class_name>sys_atf_step</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>a2caa251e08953107f4427b9a3509939</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Record Validation</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_atf_step_a2caa251e08953107f4427b9a3509939</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:51</sys_updated_on>
+        <table>x_snc_smart_urba_0_complaint</table>
+        <test display_value="&#9;SUCM - Test 03 - Duplicate Detection">93b962d9e04953107f4427b9a35099b4</test>
+        <timeout>1970-01-01 00:00:05</timeout>
+        <warning_message/>
+    </sys_atf_step>
+    <sys_variable_value action="DELETE" query="document_key=a2caa251e08953107f4427b9a3509939"/>
+    <sys_variable_value action="DELETE">
+        <document>sys_atf_step</document>
+        <document_key>a2caa251e08953107f4427b9a3509939</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>2cfa6a51e08953107f4427b9a350992c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:30</sys_updated_on>
+        <value>record_validated</value>
+        <variable display_value="Assert type">67400008676003007ba405225685efa4</variable>
+    </sys_variable_value>
+    <sys_variable_value action="DELETE">
+        <document>sys_atf_step</document>
+        <document_key>a2caa251e08953107f4427b9a3509939</document_key>
+        <order>200</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>20fa6a51e08953107f4427b9a350992d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:30</sys_updated_on>
+        <value/>
+        <variable display_value="Record">52ed1e5b5360220002c6435723dc3421</variable>
+    </sys_variable_value>
+    <sys_variable_value action="DELETE">
+        <document>sys_atf_step</document>
+        <document_key>a2caa251e08953107f4427b9a3509939</document_key>
+        <order>10</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>24fa6a51e08953107f4427b9a350992d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:30</sys_updated_on>
+        <value>1</value>
+        <variable display_value="Enforce security">cbddfa135320220002c6435723dc3415</variable>
+    </sys_variable_value>
+    <sys_variable_value action="DELETE">
+        <document>sys_atf_step</document>
+        <document_key>a2caa251e08953107f4427b9a3509939</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>28fa6a51e08953107f4427b9a350992d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:30</sys_updated_on>
+        <value>x_snc_smart_urba_0_complaint</value>
+        <variable display_value="Table">6aad5a575360220002c6435723dc34b0</variable>
+    </sys_variable_value>
+    <sys_variable_value action="DELETE">
+        <document>sys_atf_step</document>
+        <document_key>a2caa251e08953107f4427b9a3509939</document_key>
+        <order>300</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>2cfa6a51e08953107f4427b9a350992d</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:51</sys_updated_on>
+        <value>is_duplicate=true^EQ</value>
+        <variable display_value="Field values">ff6e125353a0220002c6435723dc3442</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="DELETE" query="id=a2caa251e08953107f4427b9a3509939"/>
+    <sys_element_mapping action="DELETE">
+        <field>enforce_security</field>
+        <id>a2caa251e08953107f4427b9a3509939</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>64fa6a51e08953107f4427b9a350992c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:30</sys_updated_on>
+        <table>var__m_atf_input_variable_1f39a288df60220062fe6c7a4df2639d</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="DELETE">
+        <field>field_values</field>
+        <id>a2caa251e08953107f4427b9a3509939</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>68fa6a51e08953107f4427b9a350992c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:30</sys_updated_on>
+        <table>var__m_atf_input_variable_1f39a288df60220062fe6c7a4df2639d</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="DELETE">
+        <field>record_id</field>
+        <id>a2caa251e08953107f4427b9a3509939</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:30</sys_created_on>
+        <sys_id>a8faa651e08953107f4427b9a3509903</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:30</sys_updated_on>
+        <table>var__m_atf_input_variable_1f39a288df60220062fe6c7a4df2639d</table>
+        <value>{{step['ccaaae11e08953107f4427b9a35099af'].record_id}}</value>
+    </sys_element_mapping>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_atf_step_a2caa251e08953107f4427b9a3509939</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_step"><sys_atf_step action="INSERT_OR_UPDATE"><active>true</active><callable_outputs/><copied_from/><description>Validate record from table 'x_snc_smart_urba_0_complaint' matches the following condition:
+Is Duplicate = true
+With a failure timeout of 5 Seconds</description><display_name>Record Validation</display_name><inputs/><inputs/><mugshots_cache_json/><notes/><order>7</order><step_config display_value="Record Validation">1f39a288df60220062fe6c7a4df2639d</step_config><sys_class_name>sys_atf_step</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>a2caa251e08953107f4427b9a3509939</sys_id><sys_mod_count>1</sys_mod_count><sys_name>Record Validation</sys_name><sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package><sys_policy/><sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope><sys_update_name>sys_atf_step_a2caa251e08953107f4427b9a3509939</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:51</sys_updated_on><table>x_snc_smart_urba_0_complaint</table><test display_value="&#9;SUCM - Test 03 - Duplicate Detection">93b962d9e04953107f4427b9a35099b4</test><timeout>1970-01-01 00:00:05</timeout><warning_message/></sys_atf_step><sys_variable_value action="delete_multiple" query="document_key=a2caa251e08953107f4427b9a3509939"/><sys_variable_value action="INSERT_OR_UPDATE"><document>sys_atf_step</document><document_key>a2caa251e08953107f4427b9a3509939</document_key><order>100</order><sys_class_name>sys_variable_value</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>2cfa6a51e08953107f4427b9a350992c</sys_id><sys_mod_count>0</sys_mod_count><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:30</sys_updated_on><value>record_validated</value><variable display_value="Assert type">67400008676003007ba405225685efa4</variable></sys_variable_value><sys_variable_value action="INSERT_OR_UPDATE"><document>sys_atf_step</document><document_key>a2caa251e08953107f4427b9a3509939</document_key><order>200</order><sys_class_name>sys_variable_value</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>20fa6a51e08953107f4427b9a350992d</sys_id><sys_mod_count>0</sys_mod_count><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:30</sys_updated_on><value/><variable display_value="Record">52ed1e5b5360220002c6435723dc3421</variable></sys_variable_value><sys_variable_value action="INSERT_OR_UPDATE"><document>sys_atf_step</document><document_key>a2caa251e08953107f4427b9a3509939</document_key><order>10</order><sys_class_name>sys_variable_value</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>24fa6a51e08953107f4427b9a350992d</sys_id><sys_mod_count>0</sys_mod_count><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:30</sys_updated_on><value>1</value><variable display_value="Enforce security">cbddfa135320220002c6435723dc3415</variable></sys_variable_value><sys_variable_value action="INSERT_OR_UPDATE"><document>sys_atf_step</document><document_key>a2caa251e08953107f4427b9a3509939</document_key><order>100</order><sys_class_name>sys_variable_value</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>28fa6a51e08953107f4427b9a350992d</sys_id><sys_mod_count>0</sys_mod_count><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:30</sys_updated_on><value>x_snc_smart_urba_0_complaint</value><variable display_value="Table">6aad5a575360220002c6435723dc34b0</variable></sys_variable_value><sys_variable_value action="INSERT_OR_UPDATE"><document>sys_atf_step</document><document_key>a2caa251e08953107f4427b9a3509939</document_key><order>300</order><sys_class_name>sys_variable_value</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>2cfa6a51e08953107f4427b9a350992d</sys_id><sys_mod_count>1</sys_mod_count><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:51</sys_updated_on><value>is_duplicate=true^EQ</value><variable display_value="Field values">ff6e125353a0220002c6435723dc3442</variable></sys_variable_value><sys_element_mapping action="delete_multiple" query="id=a2caa251e08953107f4427b9a3509939"/><sys_element_mapping action="INSERT_OR_UPDATE"><field>enforce_security</field><id>a2caa251e08953107f4427b9a3509939</id><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>64fa6a51e08953107f4427b9a350992c</sys_id><sys_mod_count>0</sys_mod_count><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:30</sys_updated_on><table>var__m_atf_input_variable_1f39a288df60220062fe6c7a4df2639d</table><value/></sys_element_mapping><sys_element_mapping action="INSERT_OR_UPDATE"><field>field_values</field><id>a2caa251e08953107f4427b9a3509939</id><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>68fa6a51e08953107f4427b9a350992c</sys_id><sys_mod_count>0</sys_mod_count><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:30</sys_updated_on><table>var__m_atf_input_variable_1f39a288df60220062fe6c7a4df2639d</table><value/></sys_element_mapping><sys_element_mapping action="INSERT_OR_UPDATE"><field>record_id</field><id>a2caa251e08953107f4427b9a3509939</id><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-08 12:05:30</sys_created_on><sys_id>a8faa651e08953107f4427b9a3509903</sys_id><sys_mod_count>0</sys_mod_count><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-08 12:05:30</sys_updated_on><table>var__m_atf_input_variable_1f39a288df60220062fe6c7a4df2639d</table><value>{{step['ccaaae11e08953107f4427b9a35099af'].record_id}}</value></sys_element_mapping></record_update>]]></payload>
+        <payload_hash>-163766563</payload_hash>
+        <record_name>Record Validation</record_name>
+        <reverted_from/>
+        <source>9c61eb6b64f013107f44ffe30ec0e80a</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:05:51</sys_created_on>
+        <sys_id>6d0bea51e08953107f4427b9a35099cb</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2558bbf280000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:05:51</sys_updated_on>
+        <type>Test Step</type>
+        <update_guid>ad0baa51e28953104991f82a467d3093</update_guid>
+        <update_guid_history>ad0baa51e28953104991f82a467d3093:-163766563,acfa6a5124895310eed03d473d894b2f:119445805</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 12:14:56</sys_created_on>
+        <sys_db_object display_value="" name="sys_atf_step">sys_atf_step</sys_db_object>
+        <sys_id>00fb9464c352466283565018c9f34f44</sys_id>
+        <sys_metadata>a2caa251e08953107f4427b9a3509939</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Record Validation</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_atf_step_a2caa251e08953107f4427b9a3509939</sys_update_name>
+        <sys_update_version display_value="sys_atf_step_a2caa251e08953107f4427b9a3509939">6d0bea51e08953107f4427b9a35099cb</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 12:14:56</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

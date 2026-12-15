@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_SUCM Live Sensor Monitoring.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false"
+ xmlns:j="jelly:core"
+ xmlns:g="glide">
+
+<g:evaluate var="jvar_events" object="true">
+    var gr = new GlideRecord('x_snc_smart_urba_0_sensor_event');
+    gr.orderByDesc('received_date');
+    gr.setLimit(50);
+    gr.query();
+    gr;
+</g:evaluate>
+
+<html>
+<head>
+<title>SUCM - Live Sensor Monitoring</title>
+
+<meta http-equiv="refresh" content="30"/>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    padding: 20px;
+}
+
+h2 {
+    color: #17365d;
+}
+
+.subtitle {
+    color: #555;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 11px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #e8eef5;
+    color: #17365d;
+}
+
+tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.normal {
+    color: green;
+    font-weight: bold;
+}
+
+.alert {
+    color: red;
+    font-weight: bold;
+}
+
+.processed {
+    color: #b7791f;
+    font-weight: bold;
+}
+
+.warning {
+    color: #d97706;
+    font-weight: bold;
+}
+
+.critical {
+    color: #b91c1c;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>SUCM - Live Sensor Monitoring</h2>
+
+<p class="subtitle">
+Latest sensor events retrieved from the database.
+Page refreshes every 30 seconds.
+</p>
+
+<table>
+
+<thead>
+<tr>
+<th>Sensor ID</th>
+<th>Asset</th>
+<th>Department</th>
+<th>Sensor Type</th>
+<th>Reading</th>
+<th>Comparison</th>
+<th>Threshold</th>
+<th>Event Status</th>
+<th>Received Date</th>
+</tr>
+</thead>
+
+<tbody>
+
+<j:while test="${jvar_events.next()}">
+
+<!-- Asset Display Value -->
+<g:evaluate var="jvar_asset" jelly="true">
+    var value = jelly.jvar_events.getDisplayValue('asset');
+    if (!value) {
+        var assetGR = jelly.jvar_events.getElement('asset').getRefRecord();
+        if (assetGR &amp;&amp; assetGR.isValidRecord()) {
+            value = assetGR.getDisplayValue();
+        }
+    }
+    value || '';
+</g:evaluate>
+
+<!-- Department Display Value -->
+<g:evaluate var="jvar_department" jelly="true">
+    var value = jelly.jvar_events.getDisplayValue('department');
+    if (!value) {
+        var deptGR = jelly.jvar_events.getElement('department').getRefRecord();
+        if (deptGR &amp;&amp; deptGR.isValidRecord()) {
+            value = deptGR.getDisplayValue();
+        }
+    }
+    value || '';
+</g:evaluate>
+
+<!-- Sensor Type -->
+<g:evaluate var="jvar_sensor_type" jelly="true">
+    var value = jelly.jvar_events.getDisplayValue('sensor_type');
+    value || jelly.jvar_events.getValue('sensor_type') || '';
+</g:evaluate>
+
+<!-- Comparison -->
+<g:evaluate var="jvar_comparison" jelly="true">
+    var value = jelly.jvar_events.getDisplayValue('comparison');
+    value || jelly.jvar_events.getValue('comparison') || '';
+</g:evaluate>
+
+<!-- Event Status -->
+<g:evaluate var="jvar_event_status" jelly="true">
+    var value = jelly.jvar_events.getDisplayValue('event_status');
+    value || jelly.jvar_events.getValue('event_status') || 'Unknown';
+</g:evaluate>
+
+<!-- Status CSS -->
+<g:evaluate var="jvar_status_class" jelly="true">
+    var status = (jelly.jvar_events.getValue('event_status') || '').toLowerCase();
+
+    if (status == 'alert') {
+        'alert';
+    } else if (status == 'processed') {
+        'processed';
+    } else if (status == 'normal') {
+        'normal';
+    } else if (status == 'warning') {
+        'warning';
+    } else if (status == 'critical') {
+        'critical';
+    } else {
+        '';
+    }
+</g:evaluate>
+
+<!-- Received Date -->
+<g:evaluate var="jvar_received_date" jelly="true">
+    jelly.jvar_events.getDisplayValue('received_date') || '';
+</g:evaluate>
+
+<tr>
+
+<td>${jvar_events.getValue('sensor_id')}</td>
+
+<td>${jvar_asset}</td>
+
+<td>${jvar_department}</td>
+
+<td>${jvar_sensor_type}</td>
+
+<td>${jvar_events.getValue('reading')}</td>
+
+<td>${jvar_comparison}</td>
+
+<td>${jvar_events.getValue('threshold')}</td>
+
+<td class="${jvar_status_class}">
+${jvar_event_status}
+</td>
+
+<td>${jvar_received_date}</td>
+
+</tr>
+
+</j:while>
+
+</tbody>
+</table>
+
+</body>
+</html>
+
+</j:jelly>
+]]></html>
+        <name>SUCM Live Sensor Monitoring</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 05:37:55</sys_created_on>
+        <sys_id>169143328c8513107f4450d27f05201c</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>SUCM Live Sensor Monitoring</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_169143328c8513107f4450d27f05201c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 05:53:26</sys_updated_on>
+    </sys_ui_page>
+</record_update>

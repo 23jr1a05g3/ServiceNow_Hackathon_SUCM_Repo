@@ -4,13 +4,13 @@
             <element>asset_name</element>
             <position>0</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>d02e92cb41b053107f441be86b677582</sys_id>
+            <sys_created_on>2026-12-04 14:10:03</sys_created_on>
+            <sys_id>7d11e640ed4193107f440fd56a4c980e</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:03</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -18,13 +18,13 @@
             <element>asset_type</element>
             <position>1</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>9c2e92cb41b053107f441be86b677582</sys_id>
+            <sys_created_on>2026-12-04 14:10:03</sys_created_on>
+            <sys_id>fd11e640ed4193107f440fd56a4c980f</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:03</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -32,13 +32,13 @@
             <element>asset_category</element>
             <position>2</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>182e92cb41b053107f441be86b677583</sys_id>
+            <sys_created_on>2026-12-04 14:10:03</sys_created_on>
+            <sys_id>f511e640ed4193107f440fd56a4c9810</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:03</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -46,13 +46,13 @@
             <element>asset_id</element>
             <position>3</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>902e92cb41b053107f441be86b677584</sys_id>
+            <sys_created_on>2026-12-04 14:10:03</sys_created_on>
+            <sys_id>fd11e640ed4193107f440fd56a4c9810</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:03</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -60,13 +60,13 @@
             <element>infrastructure_category</element>
             <position>4</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>1c2e92cb41b053107f441be86b677584</sys_id>
+            <sys_created_on>2026-12-04 14:10:03</sys_created_on>
+            <sys_id>f511e640ed4193107f440fd56a4c9811</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:03</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -74,13 +74,13 @@
             <element>operational_status</element>
             <position>5</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>942e92cb41b053107f441be86b677585</sys_id>
+            <sys_created_on>2026-12-04 14:10:03</sys_created_on>
+            <sys_id>fd11e640ed4193107f440fd56a4c9811</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:03</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -88,13 +88,13 @@
             <element>ward_number</element>
             <position>6</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>102e92cb41b053107f441be86b677586</sys_id>
+            <sys_created_on>2026-12-04 14:10:03</sys_created_on>
+            <sys_id>f511e640ed4193107f440fd56a4c9812</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:03</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -102,127 +102,127 @@
             <element>model_number</element>
             <position>7</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>982e92cb41b053107f441be86b677586</sys_id>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>fd11e640ed4193107f440fd56a4c9812</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>manufacturer</element>
+            <element>.split</element>
             <position>8</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>142e92cb41b053107f441be86b677587</sys_id>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>f511e640ed4193107f440fd56a4c9813</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
+            <sys_user/>
+            <type>.split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>manufacturer</element>
+            <position>9</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>fd11e640ed4193107f440fd56a4c9813</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>asset_location</element>
-            <position>9</position>
+            <position>10</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>9c2e92cb41b053107f441be86b677587</sys_id>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>f511e640ed4193107f440fd56a4c9814</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>asset_description</element>
-            <position>10</position>
+            <position>11</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>182e92cb41b053107f441be86b677588</sys_id>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>fd11e640ed4193107f440fd56a4c9814</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>latitude</element>
-            <position>11</position>
+            <position>12</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>902e92cb41b053107f441be86b677589</sys_id>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>f511e640ed4193107f440fd56a4c9815</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>installation_date</element>
-            <position>12</position>
+            <position>13</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>1c2e92cb41b053107f441be86b677589</sys_id>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>fd11e640ed4193107f440fd56a4c9815</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>last_inspection_date</element>
-            <position>13</position>
+            <position>14</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>942e92cb41b053107f441be86b67758a</sys_id>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>f511e640ed4193107f440fd56a4c9816</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>description</element>
-            <position>14</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>542e92cb41b053107f441be86b6775b0</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>.end_split</element>
             <position>15</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-12-01 11:23:11</sys_created_on>
-            <sys_id>dc2e92cb41b053107f441be86b6775b0</sys_id>
+            <sys_created_on>2026-12-04 14:10:04</sys_created_on>
+            <sys_id>fd11e640ed4193107f440fd56a4c9816</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_infrastructure_asset" sys_domain="global" view="Default view">121ce8ba51f413107f4413f12ef1acae</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-01 11:23:11</sys_updated_on>
+            <sys_updated_on>2026-12-04 14:10:04</sys_updated_on>
             <sys_user/>
-            <type>.end_split</type>
+            <type/>
         </sys_ui_element>
         <sys_ui_section action="INSERT_OR_UPDATE">
             <caption/>

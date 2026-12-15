@@ -20,18 +20,151 @@
             <element>department_name</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Water</label>
+            <label>Building</label>
             <language>en</language>
             <name>x_snc_smart_urba_0_department</name>
             <sequence>0</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 08:59:31</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>2</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>building</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>department_name</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Drainage</label>
+            <language>en</language>
+            <name>x_snc_smart_urba_0_department</name>
+            <sequence>1</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 08:56:35</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>2</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>drainage</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>department_name</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Environment</label>
+            <language>en</language>
+            <name>x_snc_smart_urba_0_department</name>
+            <sequence>2</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 08:59:59</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>2</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>environment</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>department_name</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Health</label>
+            <language>en</language>
+            <name>x_snc_smart_urba_0_department</name>
+            <sequence>3</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 08:56:55</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>2</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>health</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>department_name</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Parks</label>
+            <language>en</language>
+            <name>x_snc_smart_urba_0_department</name>
+            <sequence>4</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 08:57:58</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>2</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>parks</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>department_name</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Sanitation</label>
+            <language>en</language>
+            <name>x_snc_smart_urba_0_department</name>
+            <sequence>5</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 08:56:12</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>1</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>sanitation</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>department_name</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Street</label>
+            <language>en</language>
+            <name>x_snc_smart_urba_0_department</name>
+            <sequence>6</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 08:59:12</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>2</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>street</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>department_name</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Water</label>
+            <language>en</language>
+            <name>x_snc_smart_urba_0_department</name>
+            <sequence>7</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-11-27 12:08:02</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_mod_count>0</sys_mod_count>
+            <sys_mod_count>1</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 12:08:02</sys_updated_on>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
             <value>water</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -42,15 +175,15 @@
             <label>Power</label>
             <language>en</language>
             <name>x_snc_smart_urba_0_department</name>
-            <sequence>1</sequence>
+            <sequence>8</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-11-27 12:08:02</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_mod_count>0</sys_mod_count>
+            <sys_mod_count>1</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 12:08:02</sys_updated_on>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
             <value>power</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -61,16 +194,35 @@
             <label>Roads</label>
             <language>en</language>
             <name>x_snc_smart_urba_0_department</name>
-            <sequence>2</sequence>
+            <sequence>9</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-11-27 12:08:02</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>1</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>roads</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>department_name</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Street Light</label>
+            <language>en</language>
+            <name>x_snc_smart_urba_0_department</name>
+            <sequence>10</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-11 16:30:30</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-27 12:08:02</sys_updated_on>
-            <value>roads</value>
+            <sys_updated_on>2026-12-11 16:30:30</sys_updated_on>
+            <value>street_light</value>
         </sys_choice>
     </sys_choice>
 </record_update>

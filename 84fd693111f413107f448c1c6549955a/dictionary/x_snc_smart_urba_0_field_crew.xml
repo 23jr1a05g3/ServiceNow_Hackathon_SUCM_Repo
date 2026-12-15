@@ -32,9 +32,22 @@
                 <element inactive_on_update="false" label="Afternoon" sequence="1" value="afternoon"/>
             </choice>
         </element>
+        <element label="Department" max_length="32" name="department" reference="x_snc_smart_urba_0_department" type="reference"/>
         <element label="Contact Number" max_length="40" name="contact_number" type="string"/>
+        <element label="Zone" max_length="40" name="zone" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Central Zone" sequence="4" value="central_zone"/>
+                <element inactive_on_update="false" label="East Zone" sequence="2" value="east_zone"/>
+                <element inactive_on_update="false" label="South Zone" sequence="1" value="south_zone"/>
+                <element inactive_on_update="false" label="West Zone" sequence="3" value="west_zone"/>
+                <element inactive_on_update="false" label="North Zone" sequence="0" value="north_zone"/>
+            </choice>
+        </element>
         <index name="index">
             <element name="worker_name"/>
+        </index>
+        <index name="index2">
+            <element name="department"/>
         </index>
     </element>
 </database>

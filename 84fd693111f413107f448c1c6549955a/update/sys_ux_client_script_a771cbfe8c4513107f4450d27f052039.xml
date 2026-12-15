@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ux_client_script">
+    <sys_ux_client_script action="INSERT_OR_UPDATE">
+        <controller_preset/>
+        <includes/>
+        <macroponent display_value="SUCM Analytics Home ">e371cbfe8c4513107f4450d27f05200c</macroponent>
+        <name>On page load</name>
+        <preset/>
+        <required_translations>[]</required_translations>
+        <script><![CDATA[/**
+* @param {params} params
+* @param {api} params.api
+* @param {any} params.event
+* @param {any} params.imports
+* @param {ApiHelpers} params.helpers
+*/
+function handler({api, event, helpers, imports}) {
+    api.emit("NAV_ITEM_SELECTED", {
+        route: "pages",
+        params: {
+            filter: api.context.props.filter,
+            library: "dashboards"
+        }
+    });
+
+    var roles = api.context &&
+        api.context.session &&
+        api.context.session.user &&
+        api.context.session.user.roles || [];
+
+    var ADMIN_ROLES = ["admin", "platform_analytics_admin", "dashboard_admin"];
+
+    var isAdmin = roles.some(role => ADMIN_ROLES.includes(role));
+
+    if (isAdmin) {
+        api.setState("tourId", "596a7c2effe4721065f1ffffffffffae");
+        api.setState("userId", api.context.session.user.sys_id);
+    }
+}]]></script>
+        <script_api_version>2.0.0</script_api_version>
+        <sys_class_name>sys_ux_client_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 05:34:55</sys_created_on>
+        <sys_id>a771cbfe8c4513107f4450d27f052039</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>On page load</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ux_client_script_a771cbfe8c4513107f4450d27f052039</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 05:34:55</sys_updated_on>
+        <target>macroponent</target>
+        <type>default</type>
+    </sys_ux_client_script>
+</record_update>

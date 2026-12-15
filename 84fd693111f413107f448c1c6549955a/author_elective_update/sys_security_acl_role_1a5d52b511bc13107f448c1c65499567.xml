@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role">
+    <sys_security_acl_role action="DELETE">
+        <sys_class_name>sys_security_acl_role</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 14:07:21</sys_created_on>
+        <sys_id>1a5d52b511bc13107f448c1c65499567</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_snc_smart_urba_0_SUCM Sensor Monitoring.admin</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_security_acl display_value="x_snc_smart_urba_0_SUCM Sensor Monitoring">ce5d52b511bc13107f448c1c6549952a</sys_security_acl>
+        <sys_update_name>sys_security_acl_role_1a5d52b511bc13107f448c1c65499567</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 14:07:21</sys_updated_on>
+        <sys_user_role display_value="admin" name="admin">2831a114c611228501d4ea6c309d626d</sys_user_role>
+    </sys_security_acl_role>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_security_acl_role_1a5d52b511bc13107f448c1c65499567</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_class_name>sys_security_acl_role</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-11-27 14:07:21</sys_created_on><sys_id>1a5d52b511bc13107f448c1c65499567</sys_id><sys_mod_count>0</sys_mod_count><sys_name>x_snc_smart_urba_0_SUCM Sensor Monitoring.admin</sys_name><sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package><sys_policy/><sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope><sys_security_acl display_value="x_snc_smart_urba_0_SUCM Sensor Monitoring">ce5d52b511bc13107f448c1c6549952a</sys_security_acl><sys_update_name>sys_security_acl_role_1a5d52b511bc13107f448c1c65499567</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-11-27 14:07:21</sys_updated_on><sys_user_role display_value="admin" name="admin">2831a114c611228501d4ea6c309d626d</sys_user_role></sys_security_acl_role></record_update>]]></payload>
+        <payload_hash>1795092631</payload_hash>
+        <record_name>x_snc_smart_urba_0_SUCM Sensor Monitoring.admin</record_name>
+        <reverted_from/>
+        <source>dcfd693111f413107f448c1c6549955e</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 14:07:21</sys_created_on>
+        <sys_id>5a5d52b511bc13107f448c1c65499570</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a21d5508fe0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 14:07:21</sys_updated_on>
+        <type>Access Roles</type>
+        <update_guid>5e5d52b51dbc131059fae225866b396f</update_guid>
+        <update_guid_history>5e5d52b51dbc131059fae225866b396f:1795092631</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="x_snc_smart_urba_0_SUCM Sensor Monitoring.admin">80ef5be1ddcd13107f4473de071a1ea2</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 10:35:15</sys_created_on>
+        <sys_db_object display_value="" name="sys_security_acl_role">sys_security_acl_role</sys_db_object>
+        <sys_id>b1baabcab0d549d09133ab13dab00649</sys_id>
+        <sys_metadata>1a5d52b511bc13107f448c1c65499567</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_snc_smart_urba_0_SUCM Sensor Monitoring.admin</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_security_acl_role_1a5d52b511bc13107f448c1c65499567</sys_update_name>
+        <sys_update_version display_value="sys_security_acl_role_1a5d52b511bc13107f448c1c65499567">5a5d52b511bc13107f448c1c65499570</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:35:15</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

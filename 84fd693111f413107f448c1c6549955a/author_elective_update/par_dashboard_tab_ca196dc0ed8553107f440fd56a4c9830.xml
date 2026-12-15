@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_tab">
+    <par_dashboard_tab action="DELETE">
+        <active>true</active>
+        <background_color/>
+        <dashboard display_value="Smart Urban City Command Center">f119e1c0ed8553107f440fd56a4c9827</dashboard>
+        <name>New Tab 73</name>
+        <order>0</order>
+        <sys_class_name>par_dashboard_tab</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 10:05:24</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>ca196dc0ed8553107f440fd56a4c9830</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>New Tab 73</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>par_dashboard_tab_ca196dc0ed8553107f440fd56a4c9830</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 10:05:24</sys_updated_on>
+    </par_dashboard_tab>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>par_dashboard_tab_ca196dc0ed8553107f440fd56a4c9830</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_tab"><par_dashboard_tab action="INSERT_OR_UPDATE"><active>true</active><background_color/><dashboard display_value="Smart Urban City Command Center">f119e1c0ed8553107f440fd56a4c9827</dashboard><name>New Tab 73</name><order>0</order><sys_class_name>par_dashboard_tab</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-04 10:05:24</sys_created_on><sys_domain>global</sys_domain><sys_domain_path>/</sys_domain_path><sys_id>ca196dc0ed8553107f440fd56a4c9830</sys_id><sys_mod_count>0</sys_mod_count><sys_name>New Tab 73</sys_name><sys_overrides/><sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package><sys_policy/><sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope><sys_update_name>par_dashboard_tab_ca196dc0ed8553107f440fd56a4c9830</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-04 10:05:24</sys_updated_on></par_dashboard_tab></record_update>]]></payload>
+        <payload_hash>-12315108</payload_hash>
+        <record_name>New Tab 73</record_name>
+        <reverted_from/>
+        <source>9c61eb6b64f013107f44ffe30ec0e80a</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 10:05:24</sys_created_on>
+        <sys_id>c2196dc0ed8553107f440fd56a4c9834</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a240840a0f0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 10:05:24</sys_updated_on>
+        <type>PAR Dashboard Tab</type>
+        <update_guid>c2196dc0308553106206023b8e0b1f33</update_guid>
+        <update_guid_history>c2196dc0308553106206023b8e0b1f33:-12315108</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="New Tab 73">47792d84ed8553107f440fd56a4c98a3</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 10:07:07</sys_created_on>
+        <sys_db_object display_value="" name="par_dashboard_tab">par_dashboard_tab</sys_db_object>
+        <sys_id>905dfa6a69a14fb0a9aab08a6e8af469</sys_id>
+        <sys_metadata>ca196dc0ed8553107f440fd56a4c9830</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>New Tab 73</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>par_dashboard_tab_ca196dc0ed8553107f440fd56a4c9830</sys_update_name>
+        <sys_update_version display_value="par_dashboard_tab_ca196dc0ed8553107f440fd56a4c9830">c2196dc0ed8553107f440fd56a4c9834</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 10:07:07</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

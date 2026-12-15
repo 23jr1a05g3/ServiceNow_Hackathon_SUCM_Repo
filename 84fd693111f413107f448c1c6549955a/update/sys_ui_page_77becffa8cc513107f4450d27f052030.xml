@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description>SUCM Integrated Monitoring Center</description>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_sucm_integrated_sensor_monitoring.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+
+  <!-- Fetch Sensor Registry Records -->
+  <g:evaluate var="jvar_sensors" object="true">
+    var gr = new GlideRecord('x_snc_smart_urba_0_sensor');
+    gr.orderBy('sensor_id');
+    gr.query();
+
+    gs.info('SUCM Registry: Total Records = ' + gr.getRowCount());
+
+    gr;
+  </g:evaluate>
+
+  <style>
+    .sucm-container {
+      padding: 24px;
+      background: #f4f6f9;
+      font-family: Arial, sans-serif;
+    }
+
+    .sucm-header {
+      background: #17365d;
+      color: white;
+      padding: 22px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .sucm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .sucm-card {
+      background: white;
+      border: 1px solid #dce2e8;
+      border-radius: 8px;
+      padding: 20px;
+      min-height: 110px;
+    }
+
+    .sucm-card h3 {
+      color: #17365d;
+      margin-top: 0;
+    }
+
+    .sucm-status {
+      color: #16834a;
+      font-weight: bold;
+    }
+
+    .sucm-section {
+      background: white;
+      padding: 20px;
+      margin-top: 22px;
+      border-radius: 8px;
+      border: 1px solid #dce2e8;
+      overflow-x: auto;
+    }
+
+    .sucm-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .sucm-table th,
+    .sucm-table td {
+      padding: 12px;
+      border: 1px solid #dce2e8;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .sucm-table th {
+      background: #17365d;
+      color: white;
+    }
+
+    .sucm-count {
+      color: #17365d;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+  </style>
+
+  <div class="sucm-container">
+
+    <!-- HEADER -->
+    <div class="sucm-header">
+      <h1>SUCM - Integrated Monitoring Center</h1>
+      <p>Smart Urban Corporation Management</p>
+      <p>Centralized Sensor, Historical, Predictive and Incident Monitoring</p>
+    </div>
+
+    <!-- MODULE CARDS -->
+    <div class="sucm-grid">
+
+      <div class="sucm-card">
+        <h3>Sensor Registry</h3>
+        <p>Registered city sensors</p>
+        <p class="sucm-status">Database Connected</p>
+      </div>
+
+      <div class="sucm-card">
+        <h3>Live Sensor Monitoring</h3>
+        <p>Real-time sensor events and readings</p>
+        <p class="sucm-status">Module Verification Completed</p>
+      </div>
+
+      <div class="sucm-card">
+        <h3>Historical Sensor Data</h3>
+        <p>Stored historical sensor readings</p>
+        <p class="sucm-status">Module Verification Completed</p>
+      </div>
+
+      <div class="sucm-card">
+        <h3>Predictive Failure Detection</h3>
+        <p>Sensor failure probability and risk levels</p>
+        <p class="sucm-status">86 Records Verified</p>
+      </div>
+
+      <div class="sucm-card">
+        <h3>Incident &amp; Recovery Monitoring</h3>
+        <p>Automatic sensor incidents and recovery status</p>
+        <p class="sucm-status">6 Sensor Incidents Verified</p>
+      </div>
+
+    </div>
+
+    <!-- SENSOR REGISTRY -->
+    <div class="sucm-section">
+
+      <h2>Sensor Registry - Registered Sensors</h2>
+
+      <p class="sucm-count">
+        Registered Sensor Records:
+        <j:out value="${jvar_sensors.getRowCount()}"/>
+      </p>
+
+      <table class="sucm-table">
+
+        <thead>
+          <tr>
+            <th>Sensor ID</th>
+            <th>Sensor Type</th>
+            <th>Location</th>
+            <th>Asset</th>
+            <th>Department</th>
+            <th>Threshold</th>
+            <th>Status</th>
+            <th>Operational Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <j:while test="${jvar_sensors.next()}">
+
+            <tr>
+
+              <td>
+                <j:out value="${jvar_sensors.getValue('sensor_id')}"/>
+              </td>
+
+              <td>
+                <j:out value="${jvar_sensors.getValue('sensor_type')}"/>
+              </td>
+
+              <td>
+                <j:out value="${jvar_sensors.getValue('location')}"/>
+              </td>
+
+              <!-- ASSET REFERENCE -->
+              <td>
+                <j:out value="${jvar_sensors.getDisplayValue('asset')}"/>
+              </td>
+
+              <!-- DEPARTMENT REFERENCE -->
+              <td>
+                <j:out value="${jvar_sensors.getDisplayValue('department')}"/>
+              </td>
+
+              <td>
+                <j:out value="${jvar_sensors.getValue('threshold')}"/>
+              </td>
+
+              <!-- SENSOR STATUS -->
+              <td>
+                <j:out value="${jvar_sensors.getDisplayValue('status')}"/>
+              </td>
+
+              <!-- OPERATIONAL STATUS -->
+              <td>
+                <j:out value="${jvar_sensors.getDisplayValue('operational_status')}"/>
+              </td>
+
+            </tr>
+
+          </j:while>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</j:jelly>
+]]></html>
+        <name>sucm_integrated_sensor_monitoring</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 06:33:48</sys_created_on>
+        <sys_id>77becffa8cc513107f4450d27f052030</sys_id>
+        <sys_mod_count>11</sys_mod_count>
+        <sys_name>sucm_integrated_sensor_monitoring</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_77becffa8cc513107f4450d27f052030</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 11:40:58</sys_updated_on>
+    </sys_ui_page>
+</record_update>

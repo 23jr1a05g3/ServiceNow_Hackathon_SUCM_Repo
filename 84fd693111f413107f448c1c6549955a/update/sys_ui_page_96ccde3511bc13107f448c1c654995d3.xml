@@ -1,223 +1,320 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
     <sys_ui_page action="INSERT_OR_UPDATE">
         <category>general</category>
-        <client_script/>
+        <client_script><![CDATA[
+function filterEvents() {
+    var searchBox = document.getElementById('search');
+    var statusBox = document.getElementById('statusFilter');
+    var table = document.getElementById('sensorTable');
+    var result = document.getElementById('result');
+
+    if (!searchBox || !statusBox || !table) {
+        return;
+    }
+
+    var search = searchBox.value.toLowerCase();
+    var status = statusBox.value.toLowerCase();
+    var rows = table.rows;
+    var count = 0;
+
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var rowText = row.textContent.toLowerCase();
+        var rowStatus = row.cells[5].textContent.trim().toLowerCase();
+
+        var matchSearch = rowText.indexOf(search) !== -1;
+        var matchStatus = !status || rowStatus.indexOf(status) !== -1;
+
+        var show = matchSearch && matchStatus;
+        row.style.display = show ? '' : 'none';
+
+        if (show) {
+            count++;
+        }
+    }
+
+    if (result) {
+        result.textContent = 'Showing ' + count + ' events';
+    }
+}
+]]></client_script>
         <description/>
         <direct>false</direct>
         <endpoint>x_snc_smart_urba_0_Sensor Monitoring.do</endpoint>
         <html><![CDATA[
 <j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+
+<g:evaluate var="jvar_sensorData" object="true">
+    var result = {
+        rows: [],
+        total: 0,
+        normal: 0,
+        alerts: 0,
+        processed: 0
+    };
+
+    var gr = new GlideRecordSecure('x_snc_smart_urba_0_sensor_event');
+    gr.orderByDesc('sys_created_on');
+    gr.setLimit(100);
+    gr.query();
+
+    while (gr.next()) {
+
+        var status = gr.getDisplayValue('event_status') || 'Unknown';
+        var statusLower = status.toLowerCase();
+
+        var assetValue = gr.getDisplayValue('asset') || 'N/A';
+        var departmentValue = gr.getDisplayValue('department') || 'N/A';
+
+        result.rows.push({
+
+            sensor: gr.getValue('sensor_id') || 'N/A',
+
+            sensorType: GlideStringUtil.escapeHTML(
+                gr.getDisplayValue('sensor_type') || 'N/A'
+            ),
+
+            reading: GlideStringUtil.escapeHTML(
+                gr.getDisplayValue('reading') || 'N/A'
+            ),
+
+            threshold: GlideStringUtil.escapeHTML(
+                gr.getDisplayValue('threshold') || 'N/A'
+            ),
+
+            location: GlideStringUtil.escapeHTML(
+                assetValue + ' / ' + departmentValue
+            ),
+
+            status: GlideStringUtil.escapeHTML(status),
+
+            received: GlideStringUtil.escapeHTML(
+                gr.getDisplayValue('received_date') ||
+                gr.getDisplayValue('sys_created_on') ||
+                'N/A'
+            )
+        });
+
+        result.total++;
+
+        if (statusLower.indexOf('normal') !== -1) {
+            result.normal++;
+        } else if (statusLower.indexOf('alert') !== -1) {
+            result.alerts++;
+        } else {
+            result.processed++;
+        }
+    }
+
+    result;
+</g:evaluate>
+
 <html>
 <head>
 <title>SUCM - Sensor Monitoring</title>
+
 <style>
-*{box-sizing:border-box}
-
-body{
-    margin:0;
-    background:#f3f6fa;
-    font-family:Arial;
-    color:#26364a;
+* {
+    box-sizing: border-box;
 }
 
-/* SIDEBAR */
-.app{min-height:100vh}
-
-.sidebar{
-    position:fixed;
-    top:0;
-    left:0;
-    width:300px;
-    height:100vh;
-    background:linear-gradient(180deg,#071B35,#102F52);
-    padding:30px 20px;
-    overflow-y:auto;
-    overflow-x:hidden;
-    box-shadow:5px 0 20px rgba(0,0,0,.25);
-    z-index:10000;
+body {
+    margin: 0;
+    background: #f3f6fa;
+    font-family: Arial, sans-serif;
+    color: #26364a;
 }
 
-.sidebar-title{
-    color:#42d6bd;
-    font-size:21px;
-    font-weight:bold;
-    margin:0 10px 30px;
+.app {
+    min-height: 100vh;
 }
 
-.sidebar-title span{color:white}
 
-.sidebar-heading{
-    font-size:11px;
-    color:#8faec5;
-    margin:5px 12px 17px;
-    letter-spacing:1.5px;
+
+.main-content {
+    margin-left: 300px;
+    width: calc(100% - 300px);
+    min-height: 100vh;
 }
 
-.sidebar-menu{
-    display:flex;
-    flex-direction:column;
-    gap:8px;
+.top {
+    background: #102b46;
+    color: white;
+    padding: 20px 28px;
 }
 
-.sidebar-link{
-    display:flex;
-    align-items:center;
-    gap:14px;
-    padding:14px 16px;
-    color:#d9e6ef;
-    text-decoration:none;
-    font-size:14px;
-    font-weight:600;
-    border-radius:9px;
-    transition:all .2s ease;
+.top h2 {
+    margin: 0;
 }
 
-.sidebar-link span{
-    width:22px;
-    text-align:center;
-    font-size:19px;
+.top p {
+    color: #c6d5e3;
+    margin: 7px 0 0;
+    font-size: 12px;
 }
 
-.sidebar-link:hover,
-.sidebar-link.active{
-    background:#087E8B;
-    color:white;
+.container {
+    padding: 25px;
 }
 
-.main-content{
-    margin-left:300px;
-    width:calc(100% - 300px);
-    min-height:100vh;
+.heading {
+    margin-bottom: 20px;
 }
 
-/* EXISTING PAGE STYLES */
-.top{
-    background:#102b46;
-    color:white;
-    padding:20px 28px;
+.heading h2 {
+    margin: 0;
 }
 
-.top h2{margin:0}
-
-.top p{
-    color:#c6d5e3;
-    margin:7px 0 0;
-    font-size:12px;
+.heading p {
+    color: #758397;
+    font-size: 13px;
 }
 
-.container{padding:25px}
-
-.heading{margin-bottom:20px}
-
-.heading h2{margin:0}
-
-.heading p{
-    color:#758397;
-    font-size:13px;
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 15px;
 }
 
-.stats{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:15px;
+.card,
+.panel {
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 10px;
+    padding: 19px;
 }
 
-.card,.panel{
-    background:white;
-    border:1px solid #e5eaf0;
-    border-radius:10px;
-    padding:19px;
+.card small {
+    color: #758397;
 }
 
-.card small{color:#758397}
-
-.card h2{
-    font-size:27px;
-    margin:12px 0;
+.card h2 {
+    font-size: 27px;
+    margin: 12px 0;
 }
 
-.panel{margin-top:20px}
-
-.panel h3{margin-top:0}
-
-.filters{
-    display:flex;
-    gap:12px;
-    margin-bottom:16px;
+.panel {
+    margin-top: 20px;
 }
 
-input,select{
-    padding:11px;
-    border:1px solid #dce3eb;
-    border-radius:6px;
+.panel h3 {
+    margin-top: 0;
 }
 
-table{
-    width:100%;
-    border-collapse:collapse;
+.filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
-th{
-    background:#f7f9fc;
-    text-align:left;
-    color:#64748b;
-    font-size:12px;
-    padding:13px;
+input,
+select {
+    padding: 11px;
+    border: 1px solid #dce3eb;
+    border-radius: 6px;
+    font-size: 13px;
 }
 
-td{
-    padding:14px 13px;
-    border-bottom:1px solid #edf0f4;
-    font-size:13px;
+input {
+    flex: 1;
 }
 
-.pill{
-    padding:5px 9px;
-    border-radius:20px;
-    font-size:11px;
-    background:#e8f5ef;
-    color:#168052;
+select {
+    min-width: 150px;
 }
 
-.warning{
-    background:#fff4df;
-    color:#a66a00;
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
 }
 
-.critical{
-    background:#fdeaea;
-    color:#c03939;
+th {
+    background: #f7f9fc;
+    text-align: left;
+    color: #64748b;
+    font-size: 12px;
+    padding: 13px;
 }
 
-.btn{
-    background:#087e8b;
-    color:white;
-    border:0;
-    padding:11px 16px;
-    border-radius:6px;
-    cursor:pointer;
+td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+    color: #26364a !important;
+    opacity: 1 !important;
 }
 
-/* RESPONSIVE */
-@media(max-width:800px){
-    .sidebar{width:220px}
-    .main-content{
-        margin-left:220px;
-        width:calc(100% - 220px);
+.pill {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: #e8f5ef;
+    color: #168052 !important;
+    opacity: 1 !important;
+}
+.pill.alert {
+    background: #fdeaea;
+    color: #c03939;
+}
+
+.pill.processed {
+    background: #fff4df;
+    color: #a66a00;
+}
+
+.empty-message {
+    text-align: center;
+    color: #758397;
+    padding: 25px;
+}
+
+#result {
+    color: #758397;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+@media(max-width:800px) {
+
+    .sidebar {
+        width: 220px;
     }
-    .stats{grid-template-columns:repeat(2,1fr)}
+
+    .main-content {
+        margin-left: 220px;
+        width: calc(100% - 220px);
+    }
+
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
 }
 
-@media(max-width:550px){
-    .sidebar{display:none}
-    .main-content{
-        margin-left:0;
-        width:100%;
+@media(max-width:550px) {
+
+    .sidebar {
+        display: none;
     }
-    .container{padding:14px}
-    .stats{grid-template-columns:1fr}
-    .filters{flex-direction:column}
+
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .container {
+        padding: 14px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
 }
+
 </style>
 </head>
 
@@ -225,75 +322,8 @@ td{
 
 <div class="app">
 
-    <!-- COMMON SIDEBAR -->
-    <aside class="sidebar">
+    
 
-        <div class="sidebar-title">
-            SUCM <span>| ADMIN</span>
-        </div>
-
-        <div class="sidebar-heading">MAIN MENU</div>
-
-        <nav class="sidebar-menu">
-
-            <a href="/x_snc_smart_urba_0_City Command Centre.do"
-               class="sidebar-link">
-                <span>⌂</span> City Command Centre
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Complaints.do"
-               class="sidebar-link">
-                <span>▤</span> Complaints
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Work Orders.do"
-               class="sidebar-link">
-                <span>⚙</span> Work Orders
-            </a>
-
-            <a href="/x_snc_smart_urba_0_City Asset Management.do"
-               class="sidebar-link">
-                <span>▣</span> City Assets
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Field Worker Management.do"
-               class="sidebar-link">
-                <span>♙</span> Field Workers
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Sensor Monitoring.do"
-               class="sidebar-link active">
-                <span>◉</span> Sensor Monitoring
-            </a>
-
-        </nav>
-
-        <div class="sidebar-heading" style="margin-top:30px;">
-            MANAGEMENT
-        </div>
-
-        <nav class="sidebar-menu">
-
-            <a href="/x_snc_smart_urba_0_Departments.do"
-               class="sidebar-link">
-                <span>▥</span> Departments
-            </a>
-
-            <a href="/x_snc_smart_urba_0_City Analytics.do"
-               class="sidebar-link">
-                <span>▦</span> Analytics
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Reports.do"
-               class="sidebar-link">
-                <span>▧</span> Reports
-            </a>
-
-        </nav>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
     <div class="main-content">
 
         <div class="top">
@@ -312,71 +342,42 @@ td{
 
                 <div class="card">
                     <small>Total Sensor Events</small>
-                    <h2 id="total">6</h2>
-                    <small>Recorded events</small>
+                    <h2>${jvar_sensorData.total}</h2>
+                    <small>Database records</small>
                 </div>
 
                 <div class="card">
                     <small>Normal</small>
-                    <h2 id="normal">3</h2>
-                    <small>Within threshold</small>
+                    <h2>${jvar_sensorData.normal}</h2>
+                    <small>Normal readings</small>
                 </div>
 
                 <div class="card">
-                    <small>Warning</small>
-                    <h2 id="warnings">2</h2>
-                    <small>Requires attention</small>
+                    <small>Alerts</small>
+                    <h2>${jvar_sensorData.alerts}</h2>
+                    <small>Abnormal readings</small>
                 </div>
 
                 <div class="card">
-                    <small>Critical</small>
-                    <h2 id="criticals">1</h2>
-                    <small>Immediate action needed</small>
+                    <small>Processed / Other</small>
+                    <h2>${jvar_sensorData.processed}</h2>
+                    <small>Other event statuses</small>
                 </div>
 
             </div>
 
             <div class="panel">
 
-                <h3>Register Sensor Event</h3>
+                <h3>Sensor Data Integration</h3>
 
-                <form id="sensorForm" onsubmit="addSensor(event)">
+                <p>
+                    Sensor readings are received through the SUCM IoT
+                    Sensor REST API and stored in the Sensor Event table.
+                </p>
 
-                    <div class="filters">
-
-                        <input id="eventId"
-                               placeholder="Event ID"
-                               required="required"/>
-
-                        <select id="sensorType" required="required">
-                            <option value="">Sensor Type</option>
-                            <option>Water Level</option>
-                            <option>Air Quality</option>
-                            <option>Power Usage</option>
-                            <option>Temperature</option>
-                        </select>
-
-                        <input id="reading"
-                               placeholder="Reading"
-                               required="required"/>
-
-                        <input id="threshold"
-                               placeholder="Threshold"
-                               required="required"/>
-
-                        <select id="eventStatus">
-                            <option>Normal</option>
-                            <option>Warning</option>
-                            <option>Critical</option>
-                        </select>
-
-                        <button class="btn" type="submit">
-                            Add Event
-                        </button>
-
-                    </div>
-
-                </form>
+                <p>
+                    Monitoring data is retrieved directly from ServiceNow.
+                </p>
 
             </div>
 
@@ -386,90 +387,55 @@ td{
 
                 <div class="filters">
 
-                    <input id="search"
-                           placeholder="Search event or location..."
-                           oninput="filterEvents()"/>
+                    <input
+                        id="search"
+                        placeholder="Search sensor or asset..."
+                        oninput="filterEvents()"/>
 
-                    <select id="statusFilter"
-                            onchange="filterEvents()">
+                    <select
+                        id="statusFilter"
+                        onchange="filterEvents()">
+
                         <option value="">All Statuses</option>
-                        <option>Normal</option>
-                        <option>Warning</option>
-                        <option>Critical</option>
+                        <option value="normal">Normal</option>
+                        <option value="alert">Alert</option>
+                        <option value="processed">Processed</option>
+
                     </select>
 
                 </div>
 
-                <div style="overflow-x:auto">
+                <div style="overflow-x:auto;">
 
                     <table>
 
                         <thead>
                             <tr>
-                                <th>Event ID</th>
+                                <th>Sensor ID</th>
                                 <th>Sensor Type</th>
                                 <th>Reading</th>
                                 <th>Threshold</th>
-                                <th>Location</th>
+                                <th>Asset / Department</th>
                                 <th>Status</th>
+                                <th>Received Date</th>
                             </tr>
                         </thead>
 
                         <tbody id="sensorTable">
 
-                            <tr>
-                                <td>EVT-001</td>
-                                <td>Water Level</td>
-                                <td>82</td>
-                                <td>70</td>
-                                <td>Ward 01</td>
-                                <td><span class="pill critical">Critical</span></td>
-                            </tr>
+                            <j:forEach items="${jvar_sensorData.rows}" var="jvar_row">
 
-                            <tr>
-                                <td>EVT-002</td>
-                                <td>Air Quality</td>
-                                <td>65</td>
-                                <td>100</td>
-                                <td>Central Zone</td>
-                                <td><span class="pill">Normal</span></td>
-                            </tr>
+    <tr>
+    <td>${jvar_row.sensor}</td>
+    <td>${jvar_row.sensorType}</td>
+    <td>${jvar_row.reading}</td>
+    <td>${jvar_row.threshold}</td>
+    <td>${jvar_row.location}</td>
+    <td>${jvar_row.status}</td>
+    <td>${jvar_row.received}</td>
+</tr>
 
-                            <tr>
-                                <td>EVT-003</td>
-                                <td>Power Usage</td>
-                                <td>88</td>
-                                <td>80</td>
-                                <td>Ward 03</td>
-                                <td><span class="pill warning">Warning</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>EVT-004</td>
-                                <td>Temperature</td>
-                                <td>32</td>
-                                <td>45</td>
-                                <td>Ward 04</td>
-                                <td><span class="pill">Normal</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>EVT-005</td>
-                                <td>Water Level</td>
-                                <td>55</td>
-                                <td>70</td>
-                                <td>Ward 05</td>
-                                <td><span class="pill">Normal</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>EVT-006</td>
-                                <td>Power Usage</td>
-                                <td>76</td>
-                                <td>80</td>
-                                <td>Ward 06</td>
-                                <td><span class="pill warning">Warning</span></td>
-                            </tr>
+                            </j:forEach>
 
                         </tbody>
 
@@ -477,7 +443,9 @@ td{
 
                 </div>
 
-                <p id="result">Showing 6 events</p>
+                <p id="result">
+                    Showing ${jvar_sensorData.total} events
+                </p>
 
             </div>
 
@@ -489,114 +457,125 @@ td{
 
 <script>
 
-function addSensor(event){
+function applyStatusStyles() {
 
-    event.preventDefault();
+    var table = document.getElementById('sensorTable');
 
-    var id=document.getElementById('eventId').value;
-    var type=document.getElementById('sensorType').value;
-    var reading=document.getElementById('reading').value;
-    var threshold=document.getElementById('threshold').value;
-    var status=document.getElementById('eventStatus').value;
-
-    var row=document.getElementById('sensorTable').insertRow(-1);
-
-    var values=[id,type,reading,threshold,'New Location'];
-
-    for(var i=0;i&lt;values.length;i++){
-        row.insertCell(-1).textContent=values[i];
+    if (!table) {
+        return;
     }
 
-    var cell=row.insertCell(-1);
-    var badge=document.createElement('span');
+    var rows = table.rows;
+    var i = 0;
 
-    badge.className='pill';
+    while (i &lt; rows.length) {
 
-    if(status==='Warning'){
-        badge.className+=' warning';
+        var badge = rows[i].querySelector('.statusBadge');
+
+        if (badge) {
+
+            var status = badge.textContent.trim().toLowerCase();
+
+            if (status.indexOf('alert') !== -1) {
+                badge.classList.add('alert');
+            } else if (status.indexOf('normal') === -1) {
+                badge.classList.add('processed');
+            }
+        }
+
+        i++;
     }
-
-    if(status==='Critical'){
-        badge.className+=' critical';
-    }
-
-    badge.textContent=status;
-    cell.appendChild(badge);
-
-    updateSensorCounts();
-
-    document.getElementById('sensorForm').reset();
-
-    filterEvents();
 }
 
-function updateSensorCounts(){
+function filterEvents() {
 
-    var rows=document.getElementById('sensorTable').rows;
+    var searchBox = document.getElementById('search');
+    var statusBox = document.getElementById('statusFilter');
+    var table = document.getElementById('sensorTable');
 
-    var normal=0;
-    var warning=0;
-    var critical=0;
-
-    for(var i=0;i&lt;rows.length;i++){
-
-        var s=rows[i].cells[5].textContent.trim();
-
-        if(s==='Normal')normal++;
-        if(s==='Warning')warning++;
-        if(s==='Critical')critical++;
+    if (!searchBox || !statusBox || !table) {
+        return;
     }
 
-    document.getElementById('total').textContent=rows.length;
-    document.getElementById('normal').textContent=normal;
-    document.getElementById('warnings').textContent=warning;
-    document.getElementById('criticals').textContent=critical;
-}
+    var search = searchBox.value.toLowerCase();
+    var status = statusBox.value.toLowerCase();
 
-function filterEvents(){
+    var rows = table.rows;
 
-    var search=document.getElementById('search').value.toLowerCase();
-    var status=document.getElementById('statusFilter').value;
+    var count = 0;
+    var i = 0;
 
-    var rows=document.getElementById('sensorTable').rows;
-    var count=0;
+    while (i &lt; rows.length) {
 
-    for(var i=0;i&lt;rows.length;i++){
+        var row = rows[i];
 
-        var row=rows[i];
+        var rowText = row.textContent.toLowerCase();
 
-        var matchSearch=row.textContent.toLowerCase().indexOf(search)!==-1;
-        var matchStatus=!status || row.cells[5].textContent.trim()===status;
+        var rowStatus = row.cells[5].textContent.trim().toLowerCase();
 
-        var show=matchSearch &amp;&amp; matchStatus;
+        var matchSearch = rowText.indexOf(search) !== -1;
 
-        row.style.display=show?'':'none';
+        var matchStatus = !status ||
+            rowStatus.indexOf(status) !== -1;
 
-        if(show)count++;
+        var show = matchSearch &amp;&amp; matchStatus;
+
+        row.style.display = show ? '' : 'none';
+
+        if (show) {
+            count++;
+        }
+
+        i++;
     }
 
-    document.getElementById('result').textContent='Showing '+count+' events';
+    document.getElementById('result').textContent =
+        'Showing ' + count + ' events';
 }
+
+applyStatusStyles();
+filterEvents();
+
+setInterval(function() {
+    window.location.reload();
+}, 30000);
 
 </script>
 
 </body>
 </html>
+
 </j:jelly>
 ]]></html>
         <name>Sensor Monitoring</name>
-        <processing_script/>
+        <processing_script><![CDATA[var sensorEvents = [];
+
+var gr = new GlideRecord('x_snc_smart_urba_0_sensor_event');
+gr.orderByDesc('sys_created_on');
+gr.query();
+
+while (gr.next()) {
+    sensorEvents.push({
+        sensor: gr.getDisplayValue('sensor'),
+        sensorType: gr.getDisplayValue('sensor_type'),
+        reading: gr.getValue('reading'),
+        threshold: gr.getValue('threshold'),
+        location: gr.getValue('location'),
+        status: gr.getDisplayValue('event_status'),
+        received: gr.getDisplayValue('received_date')
+    });
+}]]></processing_script>
         <sys_class_name>sys_ui_page</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-27 14:07:21</sys_created_on>
         <sys_id>96ccde3511bc13107f448c1c654995d3</sys_id>
-        <sys_mod_count>2</sys_mod_count>
+        <sys_mod_count>19</sys_mod_count>
         <sys_name>Sensor Monitoring</sys_name>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_ui_page_96ccde3511bc13107f448c1c654995d3</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-28 06:20:08</sys_updated_on>
+        <sys_updated_on>2026-12-12 09:15:47</sys_updated_on>
     </sys_ui_page>
 </record_update>

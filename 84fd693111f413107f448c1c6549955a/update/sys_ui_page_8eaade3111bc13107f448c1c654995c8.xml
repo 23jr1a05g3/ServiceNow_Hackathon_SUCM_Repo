@@ -1,832 +1,1414 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
     <sys_ui_page action="INSERT_OR_UPDATE">
         <category>general</category>
-        <client_script/>
+        <client_script><![CDATA[var currentCrewPage = 1;
+var crewPageSize = 3;
+var crewData = [];
+var complaintData = [];
+var filteredComplaints = [];
+var currentComplaintPage = 1;
+var complaintPageSize = 10;
+var departmentData = [];
+var zoneData = [];
+var workerData = [];
+var editingCrewId = "";
+
+
+// LOAD ALL PAGE DATA
+function loadPageData() {
+    loadCrew();
+    loadWorkers();
+    loadComplaints();
+    loadDepartments();
+    loadZones();
+}
+function loadWorkers() {
+
+    var select = document.getElementById("crewSelect");
+
+    if (!select) {
+        console.error("crewSelect dropdown not found in HTML.");
+        return;
+    }
+
+    select.innerHTML = '<option value="">Loading workers...</option>';
+
+    var ga = new GlideAjax(
+        'x_snc_smart_urba_0.SUCMFieldCrewAjax'
+    );
+
+    ga.addParam('sysparm_name', 'getWorkers');
+
+    ga.getXMLAnswer(function(answer) {
+
+        console.log("GET WORKERS RESPONSE:", answer);
+
+        try {
+
+            workerData = JSON.parse(answer || "[]");
+
+            console.log("WORKERS COUNT:", workerData.length);
+
+            populateCrewDropdown();
+
+            if (workerData.length === 0) {
+                showMessage("No active field workers found.", "error");
+            }
+
+        } catch(e) {
+
+            console.error("Worker loading error:", e);
+
+            select.innerHTML =
+                '<option value="">Unable to load workers</option>';
+
+            showMessage(
+                "Worker loading error: " + e.message,
+                "error"
+            );
+
+        }
+
+    });
+}
+
+
+function loadDepartments() {
+    var ga = new GlideAjax(
+        'x_snc_smart_urba_0.SUCMFieldCrewAjax'
+    );
+
+    ga.addParam('sysparm_name', 'getDepartments');
+
+    ga.getXMLAnswer(function(answer) {
+        console.log("DEPARTMENTS RAW RESPONSE:", answer);
+
+        try {
+            departmentData = JSON.parse(answer || "[]");
+
+            console.log("DEPARTMENT COUNT:", departmentData.length);
+            console.log("DEPARTMENT DATA:", departmentData);
+
+            renderCrew();
+
+        } catch(e) {
+            console.error("Department loading error:", e);
+            showMessage(
+                "Unable to load departments: " + e.message,
+                "error"
+            );
+        }
+    });
+}
+
+function loadZones() {
+    var ga = new GlideAjax(
+        'x_snc_smart_urba_0.SUCMFieldCrewAjax'
+    );
+
+    ga.addParam('sysparm_name', 'getZones');
+
+    ga.getXMLAnswer(function(answer) {
+        console.log("ZONES RAW RESPONSE:", answer);
+
+        try {
+            zoneData = JSON.parse(answer || "[]");
+
+            console.log("ZONE COUNT:", zoneData.length);
+            console.log("ZONE DATA:", zoneData);
+
+            renderCrew();
+
+        } catch(e) {
+            console.error("Zone loading error:", e);
+            showMessage(
+                "Unable to load zones: " + e.message,
+                "error"
+            );
+        }
+    });
+}
+// LOAD CREW DIRECTORY
+function loadCrew() {
+    var ga = new GlideAjax(
+        'x_snc_smart_urba_0.SUCMFieldCrewAjax'
+    );
+
+    ga.addParam('sysparm_name', 'getCrew');
+
+    ga.getXMLAnswer(function(answer) {
+        try {
+            crewData = JSON.parse(answer || "[]");
+			console.log("FIRST CREW RECORD:", crewData[0]);
+console.log("ALL CREW DATA:", crewData);
+
+            document.getElementById("totalCrew").innerText =
+                crewData.length;
+
+            document.getElementById("activeCrew").innerText =
+                crewData.length;
+
+            renderCrew();
+
+        } catch(e) {
+            showMessage(
+                "Unable to retrieve crew members: " + e.message,
+                "error"
+            );
+        }
+    });
+}
+
+function renderCrew() {
+    var container = document.getElementById("crewCards");
+
+    if (!container) {
+        console.error("crewCards element not found.");
+        return;
+    }
+
+    container.innerHTML = "";
+
+    var search = document.getElementById("crewSearch")
+        .value.toLowerCase().trim();
+
+    var visibleCrew = crewData.filter(function(item) {
+        var text = [
+            item.name,
+            item.department,
+            item.zone
+        ].join(" ").toLowerCase();
+
+        return text.indexOf(search) !== -1;
+    });
+
+    if (visibleCrew.length === 0) {
+        container.innerHTML =
+            '<div class="kanban-empty">No crew members found.</div>';
+        return;
+    }
+
+    // PAGINATION
+    var totalPages = Math.ceil(visibleCrew.length / crewPageSize);
+
+    if (currentCrewPage > totalPages) {
+        currentCrewPage = totalPages;
+    }
+
+    var startIndex = (currentCrewPage - 1) * crewPageSize;
+    var pageCrewData = visibleCrew.slice(
+        startIndex,
+        startIndex + crewPageSize
+    );
+
+    pageCrewData.forEach(function(item) {
+        var card = document.createElement("div");
+        card.className = "crew-card";
+
+        var top = document.createElement("div");
+        top.className = "crew-card-top";
+
+        var heading = document.createElement("h3");
+        heading.textContent = item.name || "Unnamed Crew";
+
+        var badge = document.createElement("span");
+        badge.className = "status";
+        badge.textContent = "Active";
+
+        top.appendChild(heading);
+        top.appendChild(badge);
+        card.appendChild(top);
+
+        var deptText = document.createElement("p");
+        deptText.className = "crew-detail";
+        deptText.textContent =
+            "Department: " + (item.department || "Not assigned");
+
+        var zoneText = document.createElement("p");
+        zoneText.className = "crew-detail";
+        zoneText.textContent =
+            "Zone: " + (item.zone || "Not assigned");
+
+        card.appendChild(deptText);
+        card.appendChild(zoneText);
+
+        if (editingCrewId === item.sys_id) {
+            var deptSelect = document.createElement("select");
+            deptSelect.id = "dept_" + item.sys_id;
+
+            var deptDefault = document.createElement("option");
+            deptDefault.value = "";
+            deptDefault.textContent = "Select Department";
+            deptSelect.appendChild(deptDefault);
+
+            departmentData.forEach(function(dept) {
+                var option = document.createElement("option");
+                option.value = dept.sys_id;
+                option.textContent = dept.name;
+                deptSelect.appendChild(option);
+            });
+
+            deptSelect.value = item.department_id || "";
+
+            var zoneSelect = document.createElement("select");
+            zoneSelect.id = "zone_" + item.sys_id;
+
+            var zoneDefault = document.createElement("option");
+            zoneDefault.value = "";
+            zoneDefault.textContent = "Select Zone";
+            zoneSelect.appendChild(zoneDefault);
+
+            zoneData.forEach(function(zone) {
+                var option = document.createElement("option");
+                option.value = zone.value;
+                option.textContent = zone.label;
+                zoneSelect.appendChild(option);
+            });
+
+            zoneSelect.value = item.zone_id || "";
+
+            card.appendChild(deptSelect);
+            card.appendChild(zoneSelect);
+
+            var actions = document.createElement("div");
+            actions.className = "crew-actions";
+
+            var saveBtn = document.createElement("button");
+            saveBtn.type = "button";
+            saveBtn.textContent = "Save";
+            saveBtn.onclick = function() {
+                updateCrewDetails(item.sys_id);
+            };
+
+            var cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.textContent = "Cancel";
+            cancelBtn.style.background = "#64758a";
+            cancelBtn.onclick = function() {
+                editingCrewId = "";
+                renderCrew();
+            };
+
+            actions.appendChild(saveBtn);
+            actions.appendChild(cancelBtn);
+            card.appendChild(actions);
+
+        } else {
+            var editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.textContent = "Edit Department / Zone";
+
+            editBtn.onclick = function() {
+                if (departmentData.length === 0 ||
+                    zoneData.length === 0) {
+
+                    showMessage(
+                        "Options unavailable. Departments: " +
+                        departmentData.length +
+                        " | Zones: " + zoneData.length,
+                        "error"
+                    );
+                    return;
+                }
+
+                editingCrewId = item.sys_id;
+                renderCrew();
+            };
+
+            card.appendChild(editBtn);
+        }
+
+        container.appendChild(card);
+    });
+
+   var pagination = document.createElement("div");
+   pagination.className = "crew-pagination";
+
+pagination.style.display = "flex";
+pagination.style.justifyContent = "center";
+pagination.style.alignItems = "center";
+pagination.style.gap = "15px";
+pagination.style.margin = "25px 0 10px 0";
+pagination.style.width = "100%";
+
+var prevBtn = document.createElement("button");
+prevBtn.textContent = "Previous";
+prevBtn.disabled = currentCrewPage === 1;
+
+prevBtn.onclick = function() {
+    currentCrewPage--;
+    editingCrewId = "";
+    renderCrew();
+};
+
+var pageInfo = document.createElement("span");
+pageInfo.textContent =
+    "Page " + currentCrewPage + " of " + totalPages;
+
+var nextBtn = document.createElement("button");
+nextBtn.textContent = "Next";
+nextBtn.disabled = currentCrewPage >= totalPages;
+
+nextBtn.onclick = function() {
+    currentCrewPage++;
+    editingCrewId = "";
+    renderCrew();
+};
+
+[prevBtn, nextBtn].forEach(function(btn) {
+    btn.style.padding = "9px 20px";
+    btn.style.border = "none";
+    btn.style.borderRadius = "6px";
+    btn.style.background = "#087E8B";
+    btn.style.color = "#fff";
+    btn.style.cursor = "pointer";
+
+    if (btn.disabled) {
+        btn.style.opacity = "0.4";
+        btn.style.cursor = "not-allowed";
+    }
+});
+
+pagination.appendChild(prevBtn);
+pagination.appendChild(pageInfo);
+pagination.appendChild(nextBtn);
+
+container.appendChild(pagination);
+}
+
+// LOAD COMPLAINTS
+function loadComplaints() {
+    var ga = new GlideAjax(
+        'x_snc_smart_urba_0.SUCMFieldCrewAjax'
+    );
+
+    ga.addParam('sysparm_name', 'getComplaints');
+
+    ga.getXMLAnswer(function(answer) {
+        try {
+            complaintData = JSON.parse(answer || "[]");
+
+            document.getElementById("totalComplaints").innerText =
+                complaintData.length;
+
+            var assigned = complaintData.filter(function(item) {
+                return !!item.assigned_worker_id;
+            });
+
+            document.getElementById("assignedComplaints").innerText =
+                assigned.length;
+
+            filterComplaints();
+            populateComplaintDropdown();
+
+        } catch(e) {
+            showMessage(
+                "Unable to retrieve complaints: " + e.message,
+                "error"
+            );
+        }
+    });
+}
+
+// POPULATE FIELD WORKER DROPDOWN
+function populateCrewDropdown() {
+    var select = document.getElementById("crewSelect");
+
+    select.innerHTML =
+        '<option value="">Select Field Worker</option>';
+
+    workerData.forEach(function(item) {
+        var option = document.createElement("option");
+
+        option.value = item.sys_id;
+
+        option.textContent =
+            item.name + " - " +
+            (item.department || "Department not set");
+
+        select.appendChild(option);
+    });
+}
+
+// RENDER COMPLAINTS - 10 PER PAGE
+function renderComplaints() {
+    var body = document.getElementById("complaintBody");
+
+    body.innerHTML = "";
+
+    var total = filteredComplaints.length;
+    var totalPages = Math.ceil(total / complaintPageSize);
+
+    if (currentComplaintPage > totalPages) {
+        currentComplaintPage = Math.max(1, totalPages);
+    }
+
+    var start = (currentComplaintPage - 1) * complaintPageSize;
+    var end = Math.min(start + complaintPageSize, total);
+    var pageItems = filteredComplaints.slice(start, end);
+
+    if (pageItems.length === 0) {
+        var row = document.createElement("tr");
+        var cell = document.createElement("td");
+
+        cell.colSpan = 8;
+        cell.style.textAlign = "center";
+        cell.textContent = "No complaints found.";
+
+        row.appendChild(cell);
+        body.appendChild(row);
+    }
+
+    pageItems.forEach(function(item) {
+        var row = document.createElement("tr");
+
+        var values = [
+            item.number,
+            item.issue,
+            item.department,
+            item.location,
+            item.ward,
+            item.priority,
+            item.status,
+            item.assigned_worker || "Not Assigned"
+        ];
+
+        values.forEach(function(value, index) {
+            var td = document.createElement("td");
+
+            if (index === 7) {
+                var span = document.createElement("span");
+
+                span.className = item.assigned_worker_id
+                    ? "status"
+                    : "status unassigned";
+
+                span.textContent = value || "Not Assigned";
+
+                td.appendChild(span);
+            } else {
+                td.textContent = value || "Not available";
+            }
+
+            row.appendChild(td);
+        });
+
+        body.appendChild(row);
+    });
+
+    document.getElementById("complaintPageInfo").innerText =
+        total === 0
+        ? "Showing 0 complaints"
+        : "Showing " + (start + 1) + "–" + end +
+          " of " + total +
+          " complaints | Page " +
+          currentComplaintPage + " of " + totalPages;
+
+    document.getElementById("prevPage").disabled =
+        currentComplaintPage <= 1;
+
+    document.getElementById("nextPage").disabled =
+        currentComplaintPage >= totalPages || total === 0;
+}
+
+// CHANGE COMPLAINT PAGE
+function changeComplaintPage(direction) {
+    var totalPages = Math.ceil(
+        filteredComplaints.length / complaintPageSize
+    );
+
+    currentComplaintPage += direction;
+
+    if (currentComplaintPage < 1) {
+        currentComplaintPage = 1;
+    }
+
+    if (currentComplaintPage > totalPages) {
+        currentComplaintPage = totalPages;
+    }
+
+    renderComplaints();
+}
+
+// FILTER AND SORT COMPLAINTS
+function filterComplaints() {
+    var search = document.getElementById("complaintSearch")
+        .value.toLowerCase();
+
+    filteredComplaints = complaintData.filter(function(item) {
+        var text = [
+            item.number,
+            item.issue,
+            item.department,
+            item.location,
+            item.ward,
+            item.priority,
+            item.status,
+            item.assigned_worker
+        ].join(" ").toLowerCase();
+
+        return text.indexOf(search) !== -1;
+    });
+
+    // Assigned complaints first; newest assignment first
+    filteredComplaints.sort(function(a, b) {
+        var aAssigned = !!a.assigned_worker_id;
+        var bAssigned = !!b.assigned_worker_id;
+
+        if (aAssigned && !bAssigned) return -1;
+        if (!aAssigned && bAssigned) return 1;
+
+        var dateA = a.crew_assigned_on || "";
+        var dateB = b.crew_assigned_on || "";
+
+        if (dateA > dateB) return -1;
+        if (dateA < dateB) return 1;
+
+        return 0;
+    });
+
+    currentComplaintPage = 1;
+    renderComplaints();
+}
+
+// POPULATE COMPLAINT DROPDOWN
+function populateComplaintDropdown() {
+    var select = document.getElementById("complaintSelect");
+
+    select.innerHTML =
+        '<option value="">Select Complaint</option>';
+
+    complaintData.forEach(function(item) {
+        var option = document.createElement("option");
+
+        option.value = item.sys_id;
+
+        option.textContent =
+            item.number + " - " +
+            item.issue + " - " +
+            item.location;
+
+        select.appendChild(option);
+    });
+}
+function showMessage(message, type) {
+    var box = document.getElementById("message");
+
+    if (!box) {
+        console.log(type + ": " + message);
+        return;
+    }
+
+    box.innerText = message;
+    box.className = type;
+    box.style.display = "block";
+}
+// ASSIGN OR REASSIGN FIELD WORKER
+function assignCrew() {
+console.log("ASSIGN BUTTON CLICKED");
+    var complaintSelect = document.getElementById("complaintSelect");
+    var workerSelect = document.getElementById("crewSelect");
+
+    var complaintId = complaintSelect.value;
+    var workerId = workerSelect.value;
+
+    if (!complaintId || !workerId) {
+        showMessage(
+            "Please select both a complaint and field worker.",
+            "error"
+        );
+        return;
+    }
+
+    var ga = new GlideAjax(
+        'x_snc_smart_urba_0.SUCMFieldCrewAjax'
+    );
+
+    ga.addParam('sysparm_name', 'assignCrew');
+    ga.addParam('sysparm_complaint', complaintId);
+    ga.addParam('sysparm_crew', workerId);
+
+    ga.getXMLAnswer(function(answer) {
+
+        console.log("ASSIGNMENT RAW RESPONSE:", answer);
+
+        try {
+
+            var result = JSON.parse(answer || "{}");
+
+            console.log("ASSIGNMENT RESULT:", result);
+
+            if (result.success === true) {
+
+                showMessage(result.message, "success");
+
+                complaintSelect.value = "";
+                workerSelect.value = "";
+
+                loadComplaints();
+
+            } else {
+
+                showMessage(
+                    result.message || "Assignment failed.",
+                    "error"
+                );
+
+            }
+
+        } catch(e) {
+
+            console.error("Assignment response error:", e);
+
+            showMessage(
+                "Assignment response error: " + e.message,
+                "error"
+            );
+
+        }
+
+    });
+}
+
+// SEARCH CREW CARDS
+function filterCrew() {
+    renderCrew();
+}
+
+
+// UPDATE CREW DEPARTMENT AND ZONE
+function updateCrewDetails(crewId) {
+    var departmentId =
+        document.getElementById("dept_" + crewId).value;
+
+    var zoneValue =
+        document.getElementById("zone_" + crewId).value;
+
+    if (!departmentId || !zoneValue) {
+        showMessage(
+            "Please select both Department and Zone.",
+            "error"
+        );
+        return;
+    }
+
+    var ga = new GlideAjax(
+        'x_snc_smart_urba_0.SUCMFieldCrewAjax'
+    );
+
+    ga.addParam('sysparm_name', 'updateCrew');
+    ga.addParam('sysparm_crew', crewId);
+    ga.addParam('sysparm_department', departmentId);
+    ga.addParam('sysparm_zone', zoneValue);
+
+    ga.getXMLAnswer(function(answer) {
+        try {
+            var result = JSON.parse(answer || "{}");
+
+            if (result.success) {
+                editingCrewId = "";
+
+                showMessage(result.message, "success");
+                loadCrew();
+
+            } else {
+                showMessage(
+                    result.message || "Unable to update crew details.",
+                    "error"
+                );
+            }
+
+        } catch(e) {
+            showMessage(
+                "Update error: " + e.message,
+                "error"
+            );
+        }
+    });
+}
+
+
+
+// INITIALIZE PAGE
+addLoadEvent(function() {
+    loadPageData();
+});]]></client_script>
         <description>Field Worker Management System</description>
         <direct>false</direct>
-        <endpoint>x_snc_smart_urba_0_Field Worker Management.do</endpoint>
-        <html><![CDATA[
-<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+        <endpoint>x_snc_smart_urba_0_Field Crew Management.do</endpoint>
+        <html><![CDATA[<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+
 <html>
+
 <head>
-<title>SUCM - Field Worker Management</title>
+
+<title>SUCM - Field Crew Management</title>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    background: #f3f6fa;
-    font-family: Arial, sans-serif;
-    color: #26364a;
+    padding: 30px;
+    background: #f5f8fa;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #25364a;
 }
 
-/* SIDEBAR */
-.app {
-    min-height: 100vh;
-}
-
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 300px;
-    height: 100vh;
-    background: linear-gradient(180deg, #071B35, #102F52);
-    padding: 30px 20px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    box-shadow: 5px 0 20px rgba(0,0,0,.25);
-    z-index: 10000;
-}
-
-.sidebar-title {
-    color: #42d6bd;
-    font-size: 21px;
-    font-weight: bold;
-    margin: 0 10px 30px;
-}
-
-.sidebar-title span {
-    color: white;
-}
-
-.sidebar-heading {
-    font-size: 11px;
-    color: #8faec5;
-    margin: 5px 12px 17px;
-    letter-spacing: 1.5px;
-}
-
-.sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    color: #d9e6ef;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 9px;
-    transition: all .2s ease;
-}
-
-.sidebar-link span {
-    width: 22px;
-    text-align: center;
-    font-size: 19px;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active {
-    background: #087E8B;
-    color: white;
-}
-
-/* MAIN CONTENT */
-.main-content {
-    margin-left: 300px;
-    width: calc(100% - 300px);
-    min-height: 100vh;
+.container {
+    max-width: 1450px;
+    margin: auto;
 }
 
 /* HEADER */
-.topbar {
-    background: #102b46;
-    color: white;
-    padding: 19px 28px;
+
+.header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 28px;
+    padding: 24px 28px;
+    background: linear-gradient(135deg, #1c4e9c 0%, #1b78a8 55%, #17a89a 100%);
+    border-radius: 12px;
+    box-shadow: 0 10px 26px rgba(28, 78, 156, .25);
 }
 
-.topbar h2 {
+h1 {
+    color: #ffffff;
     margin: 0;
-    font-size: 21px;
-}
-
-.topbar span {
-    font-size: 12px;
-    color: #c8d7e5;
-}
-
-/* CONTAINER */
-.container {
-    padding: 25px;
-}
-
-.heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.heading h2 {
-    margin: 0;
-    font-size: 23px;
-}
-
-.heading p {
-    color: #778598;
-    margin: 7px 0;
-}
-
-/* BUTTONS */
-.btn {
-    background: #087e8b;
-    color: white;
-    border: 0;
-    padding: 11px 17px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.secondary {
-    background: #e9eef4;
-    color: #334155;
-}
-
-/* SUMMARY CARDS */
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 22px;
-}
-
-.card,
-.panel {
-    background: white;
-    border: 1px solid #e5eaf0;
-    border-radius: 10px;
-    padding: 19px;
-}
-
-.card small {
-    color: #758397;
-}
-
-.card h2 {
-    margin: 12px 0 4px;
     font-size: 27px;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+.subtitle {
+    color: #8292a5;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.header .subtitle {
+    color: rgba(255, 255, 255, .9);
 }
 
 /* PANELS */
+
 .panel {
-    margin-bottom: 20px;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    border: 1px solid #e1e8f0;
+    box-shadow: 0 4px 14px rgba(24, 48, 75, .045);
+    transition: box-shadow .2s ease;
 }
 
-.panel h3 {
-    margin: 0 0 18px;
-    font-size: 17px;
+.panel:hover {
+    box-shadow: 0 7px 20px rgba(24, 48, 75, .075);
 }
 
-/* FORM */
-.formgrid {
+.panel h2 {
+    font-size: 18px;
+    color: #0f2a43;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-weight: 700;
+    padding-left: 12px;
+    border-left: 4px solid #17a89a;
+}
+
+/* KPI CARDS */
+
+.stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 24px;
 }
 
-label {
-    display: block;
-    font-size: 12px;
-    color: #64748b;
-    margin-bottom: 7px;
+.stat {
+    position: relative;
+    overflow: hidden;
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 11px;
+    border: 1px solid #e2e9f0;
+    border-top: 4px solid #17a89a;
+    box-shadow: 0 4px 13px rgba(24, 48, 75, .05);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.stat:nth-child(2) {
+    border-top-color: #27ae60;
+}
+
+.stat:nth-child(3) {
+    border-top-color: #2f80ed;
+}
+
+.stat:nth-child(4) {
+    border-top-color: #f2994a;
+}
+
+.stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(24, 48, 75, .10);
+}
+
+.stat h2 {
+    margin: 0 0 10px;
+    font-size: 31px;
+    font-weight: 750;
+    color: #0f2a43;
+    border-left: none;
+    padding-left: 0;
+}
+
+.stat p {
+    color: #78899c;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* TOOLBAR */
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin: 20px 0 18px;
+    align-items: center;
 }
 
 input,
 select {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid #dce3eb;
-    border-radius: 6px;
-    background: white;
+    padding: 13px 15px;
+    border: 1px solid #d5dde8;
+    border-radius: 7px;
+    background: #fbfdff;
+    min-width: 180px;
+    color: #263c52;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border .2s ease, box-shadow .2s ease;
 }
 
-.form-actions {
-    margin-top: 16px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
+input::placeholder {
+    color: #98a7b7;
 }
 
-/* FILTERS */
-.filters {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 16px;
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #17a89a;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(23, 168, 154, .2);
 }
 
-.filters input,
-.filters select {
-    max-width: 250px;
+.search {
+    flex: 1;
 }
 
-/* TABLE */
+/* BUTTONS */
+
+button {
+    background: #17a89a;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 21px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: .1px;
+    transition: background .2s ease, transform .2s ease;
+}
+
+button:hover {
+    background: #118a7e;
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.header button {
+    background: rgba(255, 255, 255, .2);
+    border: 1px solid rgba(255, 255, 255, .4);
+    padding: 13px 23px;
+}
+
+.header button:hover {
+    background: rgba(255, 255, 255, .34);
+}
+
+/* TABLES */
+
 .table-wrap {
     width: 100%;
     overflow-x: auto;
+    border: 1px solid #e6ecf2;
+    border-radius: 9px;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 750px;
+    min-width: 850px;
+    background: #ffffff;
 }
 
 th {
+    background: #0f2a43;
+    padding: 15px 14px;
     text-align: left;
-    background: #f7f9fc;
-    color: #64748b;
-    font-size: 12px;
-    padding: 13px;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .55px;
+    white-space: nowrap;
 }
 
 td {
-    padding: 14px 13px;
-    border-bottom: 1px solid #edf0f4;
+    padding: 15px 14px;
+    border-bottom: 1px solid #edf1f5;
+    font-size: 13px;
+    color: #42566c;
+    vertical-align: middle;
+}
+
+tbody tr {
+    transition: background .15s ease;
+}
+
+tbody tr:hover {
+    background: #e8f4f6;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* STATUS */
+
+.status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #dff5e7;
+    color: #1c8a4a;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.unassigned {
+    background: #fff0dc;
+    color: #b5651d;
+}
+
+/* MESSAGE */
+
+#message {
+    display: none;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.success {
+    background: #dff5e7;
+    color: #1c8a4a;
+    border-left: 4px solid #17a89a;
+}
+
+.error {
+    background: #fde2e2;
+    color: #c0262d;
+    border-left: 4px solid #d9534f;
+}
+
+/* PAGINATION */
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0;
+    color: #64758a;
     font-size: 13px;
 }
 
-.pill {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 11px;
-    background: #e8f5ef;
-    color: #168052;
+.page-buttons {
+    display: flex;
+    gap: 9px;
 }
 
-.warning {
-    background: #fff4df;
-    color: #a66a00;
+.page-buttons button {
+    padding: 9px 17px;
+    background: #1c4e9c;
 }
 
-.danger {
-    background: #fdeaea;
-    color: #c03939;
+.page-buttons button:hover {
+    background: #17a89a;
 }
 
-.muted {
-    color: #7b8796;
+.page-buttons button:disabled {
+    background: #cbd5df;
+    color: #718096;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* CREW DIRECTORY ACTIONS */
+
+#crewBody button {
+    padding: 8px 15px;
+    font-size: 12px;
+}
+
+#crewBody select {
+    min-width: 130px;
+    padding: 9px;
 }
 
 /* RESPONSIVE */
-@media(max-width:850px) {
+
+@media(max-width: 1000px) {
+    body {
+        padding: 20px;
+    }
+
     .stats {
         grid-template-columns: repeat(2, 1fr);
     }
-
-    .formgrid {
-        grid-template-columns: repeat(2, 1fr);
-    }
 }
 
-@media(max-width:800px) {
-    .sidebar {
-        width: 220px;
+@media(max-width: 600px) {
+    body {
+        padding: 12px;
     }
 
-    .main-content {
-        margin-left: 220px;
-        width: calc(100% - 220px);
-    }
-}
-
-@media(max-width:650px) {
-    .sidebar {
-        display: none;
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 20px;
     }
 
-    .main-content {
-        margin-left: 0;
+    h1 {
+        font-size: 22px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .toolbar input,
+    .toolbar select,
+    .toolbar button {
         width: 100%;
     }
+
+    .pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
 
-@media(max-width:550px) {
-    .container {
-        padding: 14px;
-    }
+/* COMPACT TABLE DESIGN */
 
-    .stats,
-    .formgrid {
+#crewTable,
+#complaintTable {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+}
+
+#crewTable th,
+#complaintTable th {
+    padding: 11px 9px;
+    font-size: 10px;
+    letter-spacing: .3px;
+}
+
+#crewTable td,
+#complaintTable td {
+    padding: 10px 9px;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.crew-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+@media(max-width: 1000px) {
+    .crew-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .crew-grid {
         grid-template-columns: 1fr;
     }
+}
 
-    .filters {
-        flex-direction: column;
-    }
+/* Crew table column widths */
+#crewTable th:nth-child(1) { width: 23%; }
+#crewTable th:nth-child(2) { width: 21%; }
+#crewTable th:nth-child(3) { width: 19%; }
+#crewTable th:nth-child(4) { width: 15%; }
+#crewTable th:nth-child(5) { width: 22%; }
 
-    .filters input,
-    .filters select {
-        max-width: 100%;
-    }
+/* Complaint table column widths */
+#complaintTable th:nth-child(1) { width: 13%; }
+#complaintTable th:nth-child(2) { width: 12%; }
+#complaintTable th:nth-child(3) { width: 12%; }
+#complaintTable th:nth-child(4) { width: 17%; }
+#complaintTable th:nth-child(5) { width: 7%; }
+#complaintTable th:nth-child(6) { width: 9%; }
+#complaintTable th:nth-child(7) { width: 12%; }
+#complaintTable th:nth-child(8) { width: 18%; }
 
-    .heading {
-        align-items: flex-start;
-        gap: 12px;
-        flex-direction: column;
+#crewTable td,
+#complaintTable td {
+    overflow-wrap: anywhere;
+}
+
+#crewBody button {
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+.status {
+    padding: 4px 8px;
+    font-size: 10px;
+}
+
+@media(min-width: 1100px) {
+    .table-wrap {
+        overflow-x: hidden;
     }
 }
+
+@media(max-width: 1099px) {
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    #crewTable,
+    #complaintTable {
+        min-width: 850px;
+    }
+}
+
 </style>
+
 </head>
 
 <body>
 
-<div class="app">
+<div class="container">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <div class="header">
 
-        <div class="sidebar-title">
-            SUCM <span>| ADMIN</span>
+        <div>
+            <h1>Field Crew Management</h1>
+
+            <p class="subtitle">
+                Manage municipal field workers and complaint assignments.
+            </p>
         </div>
 
-        <div class="sidebar-heading">MAIN MENU</div>
+        <button onclick="loadPageData()">
+            Refresh Data
+        </button>
 
-        <nav class="sidebar-menu">
+    </div>
 
-            <a href="/x_snc_smart_urba_0_City Command Centre.do" class="sidebar-link">
-                <span>⌂</span> City Command Centre
-            </a>
 
-            <a href="/x_snc_smart_urba_0_Complaints.do" class="sidebar-link">
-                <span>▤</span> Complaints
-            </a>
+    <!-- KPI SECTION -->
 
-            <a href="/x_snc_smart_urba_0_Work Orders.do" class="sidebar-link">
-                <span>⚙</span> Work Orders
-            </a>
+    <div class="stats">
 
-            <a href="/x_snc_smart_urba_0_City Asset Management.do" class="sidebar-link">
-                <span>▣</span> City Assets
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Field Worker Management.do" class="sidebar-link active">
-                <span>♙</span> Field Workers
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Sensor Monitoring.do" class="sidebar-link">
-                <span>◉</span> Sensor Monitoring
-            </a>
-
-        </nav>
-
-        <div class="sidebar-heading" style="margin-top:30px;">
-            MANAGEMENT
+        <div class="stat">
+            <h2 id="totalCrew">0</h2>
+            <p>Total Crew Members</p>
         </div>
 
-        <nav class="sidebar-menu">
-
-            <a href="/x_snc_smart_urba_0_Departments.do" class="sidebar-link">
-                <span>▥</span> Departments
-            </a>
-
-            <a href="/x_snc_smart_urba_0_City Analytics.do" class="sidebar-link">
-                <span>▦</span> Analytics
-            </a>
-
-            <a href="/x_snc_smart_urba_0_Reports.do" class="sidebar-link">
-                <span>▧</span> Reports
-            </a>
-
-        </nav>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div class="main-content">
-
-        <!-- TOP HEADER -->
-        <div class="topbar">
-            <div>
-                <h2>SUCM | Field Worker Management</h2>
-                <span>Smart Urban Corporation Management</span>
-            </div>
-
-            <span>Municipal Administration</span>
+        <div class="stat">
+            <h2 id="activeCrew">0</h2>
+            <p>Active Crew Members</p>
         </div>
 
-        <div class="container">
+        <div class="stat">
+            <h2 id="totalComplaints">0</h2>
+            <p>Total Complaints</p>
+        </div>
 
-            <!-- PAGE HEADING -->
-            <div class="heading">
+        <div class="stat">
+            <h2 id="assignedComplaints">0</h2>
+            <p>Assigned Complaints</p>
+        </div>
 
-                <div>
-                    <h2>Field Workforce</h2>
-                    <p>Register and monitor municipal field personnel</p>
-                </div>
+    </div>
 
-                <button class="btn"
-                    onclick="document.getElementById('workerFormPanel').scrollIntoView({behavior:'smooth'})">
-                    + Add Worker
-                </button>
 
-            </div>
+    <!-- MESSAGE -->
 
-            <!-- SUMMARY CARDS -->
-            <div class="stats">
+    <div id="message"></div>
 
-                <div class="card">
-                    <small>Total Workers</small>
-                    <h2 id="totalCount">6</h2>
-                    <small>Registered personnel</small>
-                </div>
 
-                <div class="card">
-                    <small>Available</small>
-                    <h2 id="availableCount">3</h2>
-                    <small>Ready for assignment</small>
-                </div>
+    <!-- ASSIGNMENT -->
 
-                <div class="card">
-                    <small>Assigned</small>
-                    <h2 id="assignedCount">2</h2>
-                    <small>Currently on tasks</small>
-                </div>
+    <div class="panel">
 
-                <div class="card">
-                    <small>On Leave</small>
-                    <h2 id="leaveCount">1</h2>
-                    <small>Currently unavailable</small>
-                </div>
+        <h2>Assign Crew to Complaint</h2>
 
-            </div>
+        <p class="subtitle">
+            Select a citizen complaint and assign the appropriate field worker.
+        </p>
 
-            <!-- REGISTRATION FORM -->
-            <div class="panel" id="workerFormPanel">
+        <div class="toolbar">
 
-                <h3>Register Field Worker</h3>
+            <select id="complaintSelect" style="flex:2">
+                <option value="">Select Complaint</option>
+            </select>
 
-                <form id="workerForm" onsubmit="return addWorker(event);">
+            <select id="crewSelect" style="flex:1">
+                <option value="">Select Crew Member</option>
+            </select>
 
-                    <div class="formgrid">
-
-                        <div>
-                            <label>Worker Name</label>
-                            <input id="workerName" required="required"
-                                   placeholder="Enter full name"/>
-                        </div>
-
-                        <div>
-                            <label>Employee ID</label>
-                            <input id="employeeId" required="required"
-                                   placeholder="e.g. EMP-101"/>
-                        </div>
-
-                        <div>
-                            <label>Phone Number</label>
-                            <input id="phone" required="required"
-                                   placeholder="Enter phone number"/>
-                        </div>
-
-                        <div>
-                            <label>Department</label>
-
-                            <select id="department" required="required">
-                                <option value="">Select department</option>
-                                <option>Water</option>
-                                <option>Power</option>
-                                <option>Roads</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label>Ward Number</label>
-                            <input id="ward" placeholder="e.g. Ward 04"/>
-                        </div>
-
-                        <div>
-                            <label>Availability</label>
-
-                            <select id="availability">
-                                <option>Available</option>
-                                <option>Assigned</option>
-                                <option>On Leave</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label>Skills / Specialization</label>
-                            <input id="skills"
-                                   placeholder="e.g. Electrical repair"/>
-                        </div>
-
-                    </div>
-
-                    <div class="form-actions">
-
-                        <button type="reset" class="btn secondary">
-                            Clear
-                        </button>
-
-                        <button type="submit" class="btn">
-                            Register Worker
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </div>
-
-            <!-- WORKER DIRECTORY -->
-            <div class="panel">
-
-                <h3>Worker Directory</h3>
-
-                <div class="filters">
-
-                    <input id="searchWorker"
-                           placeholder="Search name or employee ID..."
-                           oninput="filterWorkers()"/>
-
-                    <select id="filterDepartment" onchange="filterWorkers()">
-                        <option value="">All Departments</option>
-                        <option>Water</option>
-                        <option>Power</option>
-                        <option>Roads</option>
-                    </select>
-
-                    <select id="filterAvailability" onchange="filterWorkers()">
-                        <option value="">All Availability</option>
-                        <option>Available</option>
-                        <option>Assigned</option>
-                        <option>On Leave</option>
-                    </select>
-
-                </div>
-
-                <div class="table-wrap">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Employee ID</th>
-                                <th>Worker Name</th>
-                                <th>Phone</th>
-                                <th>Department</th>
-                                <th>Ward</th>
-                                <th>Skills</th>
-                                <th>Availability</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="workerTable">
-
-                            <tr>
-                                <td>EMP-101</td>
-                                <td>Ravi Kumar</td>
-                                <td>9876543210</td>
-                                <td>Water</td>
-                                <td>Ward 01</td>
-                                <td>Pipeline Repair</td>
-                                <td><span class="pill">Available</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>EMP-102</td>
-                                <td>Priya Sharma</td>
-                                <td>9876543211</td>
-                                <td>Power</td>
-                                <td>Ward 02</td>
-                                <td>Electrical Repair</td>
-                                <td><span class="pill warning">Assigned</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>EMP-103</td>
-                                <td>Arjun Rao</td>
-                                <td>9876543212</td>
-                                <td>Roads</td>
-                                <td>Ward 03</td>
-                                <td>Road Maintenance</td>
-                                <td><span class="pill">Available</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>EMP-104</td>
-                                <td>Sneha Reddy</td>
-                                <td>9876543213</td>
-                                <td>Water</td>
-                                <td>Ward 04</td>
-                                <td>Drainage Repair</td>
-                                <td><span class="pill danger">On Leave</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>EMP-105</td>
-                                <td>Kiran Das</td>
-                                <td>9876543214</td>
-                                <td>Power</td>
-                                <td>Ward 05</td>
-                                <td>Streetlight Repair</td>
-                                <td><span class="pill warning">Assigned</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>EMP-106</td>
-                                <td>Manoj Kumar</td>
-                                <td>9876543215</td>
-                                <td>Roads</td>
-                                <td>Ward 06</td>
-                                <td>Road Inspection</td>
-                                <td><span class="pill">Available</span></td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-                <p class="muted" id="resultCount">
-                    Showing 6 workers
-                </p>
-
-            </div>
+            <button onclick="assignCrew()">
+                Assign Worker
+            </button>
 
         </div>
+
+    </div>
+
+
+<div class="panel">
+    <h2>Crew Members Directory</h2>
+
+    <div class="toolbar">
+        <input
+            id="crewSearch"
+            class="search"
+            placeholder="Search crew members..."
+            onkeyup="filterCrew()"
+        />
+    </div>
+
+     <div id="crewCards" class="crew-grid"></div>
+</div>
+
+    <!-- COMPLAINT OVERVIEW -->
+
+    <div class="panel">
+
+        <h2>Complaint Assignment Overview</h2>
+
+        <div class="toolbar">
+
+            <input
+                id="complaintSearch"
+                class="search"
+                placeholder="Search complaints..."
+                onkeyup="filterComplaints()"
+            />
+
+        </div>
+
+        <div class="table-wrap">
+		<div class="pagination">
+    <span id="complaintPageInfo">
+        Showing 0 complaints
+    </span>
+
+    <div class="page-buttons">
+        <button type="button" id="prevPage"
+                onclick="changeComplaintPage(-1)">
+            Previous
+        </button>
+
+        <button type="button" id="nextPage"
+                onclick="changeComplaintPage(1)">
+            Next
+        </button>
+    </div>
+</div>
+
+
+            <table id="complaintTable">
+
+                <thead>
+                    <tr>
+                        <th>Complaint Number</th>
+                        <th>Issue</th>
+                        <th>Department</th>
+                        <th>Location</th>
+                        <th>Ward</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned Crew</th>
+                    </tr>
+                </thead>
+
+                <tbody id="complaintBody"></tbody>
+
+            </table>
+
+
+        </div>
+
     </div>
 
 </div>
 
-<!-- JAVASCRIPT -->
-<script>
-
-var workerCounter = 107;
-
-function addWorker(event) {
-
-    event.preventDefault();
-
-    var employeeId = document.getElementById('employeeId').value.trim();
-    var workerName = document.getElementById('workerName').value.trim();
-    var phone = document.getElementById('phone').value.trim();
-
-    if (!/^[0-9]{10}$/.test(phone)) {
-        alert('Please enter a valid 10-digit phone number.');
-        return false;
-    }
-
-    var rows = document.getElementById('workerTable').rows;
-
-    for (var j = 0; j &lt; rows.length; j++) {
-
-        if (rows[j].cells[0].textContent.trim() === employeeId) {
-            alert('This Employee ID already exists.');
-            return false;
-        }
-    }
-
-    var values = [
-        employeeId,
-        workerName,
-        phone,
-        document.getElementById('department').value,
-        document.getElementById('ward').value,
-        document.getElementById('skills').value
-    ];
-
-    var availability = document.getElementById('availability').value;
-
-    var row = document.getElementById('workerTable').insertRow(-1);
-
-    for (var i = 0; i &lt; values.length; i++) {
-        row.insertCell(-1).textContent = values[i];
-    }
-
-    var cell = row.insertCell(-1);
-
-    var badge = document.createElement('span');
-    badge.className = 'pill';
-
-    if (availability === 'Assigned') {
-        badge.className += ' warning';
-    }
-
-    if (availability === 'On Leave') {
-        badge.className += ' danger';
-    }
-
-    badge.textContent = availability;
-    cell.appendChild(badge);
-
-    workerCounter++;
-
-    updateCounts();
-
-    document.getElementById('workerForm').reset();
-
-    filterWorkers();
-
-    return false;
-}
-
-function updateCounts() {
-
-    var rows = document.getElementById('workerTable').rows;
-
-    var available = 0;
-    var assigned = 0;
-    var leave = 0;
-
-    for (var i = 0; i &lt; rows.length; i++) {
-
-        var status = rows[i].cells[6].textContent.trim();
-
-        if (status === 'Available') {
-            available++;
-        }
-
-        if (status === 'Assigned') {
-            assigned++;
-        }
-
-        if (status === 'On Leave') {
-            leave++;
-        }
-    }
-
-    document.getElementById('totalCount').textContent = rows.length;
-    document.getElementById('availableCount').textContent = available;
-    document.getElementById('assignedCount').textContent = assigned;
-    document.getElementById('leaveCount').textContent = leave;
-}
-
-function filterWorkers() {
-
-    var search = document.getElementById('searchWorker').value.toLowerCase();
-
-    var department = document.getElementById('filterDepartment').value;
-
-    var availability = document.getElementById('filterAvailability').value;
-
-    var rows = document.getElementById('workerTable').rows;
-
-    var visible = 0;
-
-    for (var i = 0; i &lt; rows.length; i++) {
-
-        var row = rows[i];
-
-        var matchesSearch =
-            row.textContent.toLowerCase().indexOf(search) !== -1;
-
-        var matchesDepartment =
-            !department || row.cells[3].textContent === department;
-
-        var matchesAvailability =
-            !availability ||
-            row.cells[6].textContent.trim() === availability;
-
-        var show =
-            matchesSearch &amp;&amp;
-            matchesDepartment &amp;&amp;
-            matchesAvailability;
-
-        row.style.display = show ? '' : 'none';
-
-        if (show) {
-            visible++;
-        }
-    }
-
-    document.getElementById('resultCount').textContent =
-        'Showing ' + visible + ' workers';
-}
-
-</script>
-
 </body>
+
 </html>
-</j:jelly>
-]]></html>
-        <name>Field Worker Management</name>
+
+</j:jelly>]]></html>
+        <name>Field Crew Management</name>
         <processing_script/>
         <sys_class_name>sys_ui_page</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-27 13:56:33</sys_created_on>
         <sys_id>8eaade3111bc13107f448c1c654995c8</sys_id>
-        <sys_mod_count>1</sys_mod_count>
-        <sys_name>Field Worker Management</sys_name>
+        <sys_mod_count>47</sys_mod_count>
+        <sys_name>Field Crew Management</sys_name>
         <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
         <sys_policy/>
         <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
         <sys_update_name>sys_ui_page_8eaade3111bc13107f448c1c654995c8</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-28 06:17:54</sys_updated_on>
+        <sys_updated_on>2026-12-12 16:56:18</sys_updated_on>
     </sys_ui_page>
 </record_update>

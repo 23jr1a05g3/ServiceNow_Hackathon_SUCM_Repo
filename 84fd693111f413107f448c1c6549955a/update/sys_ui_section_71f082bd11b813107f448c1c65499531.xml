@@ -1,240 +1,170 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update>
     <sys_ui_section caption="" section_id="71f082bd11b813107f448c1c65499531" sys_domain="global" table="x_snc_smart_urba_0_work_order" version="3" view="">
         <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>.begin_split</element>
+            <element>complaint</element>
             <position>0</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>ae4dfdca88f013107f4445ac88bf24ea</sys_id>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>26e82d6ef40513107f449dee4a4dfc4e</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
             <sys_user/>
-            <type>.begin_split</type>
+            <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>work_order_number</element>
             <position>1</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>a64dfdca88f013107f4445ac88bf24eb</sys_id>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>22e82d6ef40513107f449dee4a4dfc4f</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>complaint</element>
-            <position>2</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>ae4dfdca88f013107f4445ac88bf24eb</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>.split</element>
-            <position>3</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>264d310e88f013107f4445ac88bf2405</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type>.split</type>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>completion_date</element>
-            <position>4</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>2e4d310e88f013107f4445ac88bf2405</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>.end_split</element>
-            <position>5</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>264d310e88f013107f4445ac88bf2406</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type>.end_split</type>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>resolution_notes</element>
-            <position>6</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>2e4d310e88f013107f4445ac88bf2406</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>work_description</element>
-            <position>7</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>264d310e88f013107f4445ac88bf2407</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>.begin_split</element>
-            <position>8</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>2e4d310e88f013107f4445ac88bf2407</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type>.begin_split</type>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>status</element>
-            <position>9</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>264d310e88f013107f4445ac88bf2408</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>start_date</element>
-            <position>10</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>2e4d310e88f013107f4445ac88bf2408</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>asset</element>
-            <position>11</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>264d310e88f013107f4445ac88bf2409</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>.split</element>
-            <position>12</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>2e4d310e88f013107f4445ac88bf2409</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
-            <sys_user/>
-            <type>.split</type>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>department</element>
-            <position>13</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>264d310e88f013107f4445ac88bf240a</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>assigned_worker</element>
-            <position>14</position>
+            <position>2</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>2e4d310e88f013107f4445ac88bf240a</sys_id>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>2ae82d6ef40513107f449dee4a4dfc4f</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>.end_split</element>
-            <position>15</position>
+            <element>asset</element>
+            <position>3</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 06:25:47</sys_created_on>
-            <sys_id>264d310e88f013107f4445ac88bf240b</sys_id>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>22e82d6ef40513107f449dee4a4dfc50</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 06:25:47</sys_updated_on>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
             <sys_user/>
-            <type>.end_split</type>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>department</element>
+            <position>4</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>2ae82d6ef40513107f449dee4a4dfc50</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>status</element>
+            <position>5</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>22e82d6ef40513107f449dee4a4dfc51</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>asse0</element>
+            <position>6</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>2ae82d6ef40513107f449dee4a4dfc51</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
+            <sys_user/>
+            <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>priority</element>
-            <position>16</position>
+            <position>7</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-28 13:20:08</sys_created_on>
-            <sys_id>042c9b8e887453107f4445ac88bf2428</sys_id>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>22e82d6ef40513107f449dee4a4dfc52</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-28 13:20:08</sys_updated_on>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>start_date</element>
+            <position>8</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>2ae82d6ef40513107f449dee4a4dfc52</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>completion_date</element>
+            <position>9</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>22e82d6ef40513107f449dee4a4dfc53</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>work_description</element>
+            <position>10</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>2ae82d6ef40513107f449dee4a4dfc53</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>resolution_notes</element>
+            <position>11</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 04:29:26</sys_created_on>
+            <sys_id>22e82d6ef40513107f449dee4a4dfc54</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="x_snc_smart_urba_0_work_order" sys_domain="global" view="Default view">71f082bd11b813107f448c1c65499531</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 04:29:26</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>

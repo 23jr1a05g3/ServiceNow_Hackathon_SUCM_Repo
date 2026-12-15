@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description>Integrated SUCM Smart Sensor Command Center UI</description>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_SUCM_Smart_Sensor_Command_Center.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false"
+ xmlns:j="jelly:core"
+ xmlns:g="glide">
+
+<g:evaluate var="jvar_sensors" object="true">
+    var gr = new GlideRecord('x_snc_smart_urba_0_sensor');
+    gr.orderBy('sensor_id');
+    gr.query();
+    gr;
+</g:evaluate>
+
+<html>
+<head>
+<title>SUCM - Sensor Registry</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    padding: 20px;
+}
+
+h2 {
+    color: #17365d;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #e8eef5;
+}
+</style>
+</head>
+
+<body>
+
+<h2>SUCM - Sensor Registry</h2>
+
+<p>Registered sensors retrieved from the existing database.</p>
+
+<table>
+
+<thead>
+<tr>
+<th>Sensor ID</th>
+<th>Sensor Type</th>
+<th>Location</th>
+<th>Asset</th>
+<th>Department</th>
+<th>Threshold</th>
+<th>Status</th>
+<th>Operational Status</th>
+</tr>
+</thead>
+
+<tbody>
+
+<j:while test="${jvar_sensors.next()}">
+
+<!-- Asset Name -->
+
+<g:evaluate var="jvar_asset_name" jelly="true">
+    var name = '';
+    var assetId = jelly.jvar_sensors.getValue('asset');
+
+    if (assetId) {
+        var assetGR = new GlideRecord('x_snc_smart_urba_0_city_asset');
+
+        if (assetGR.get(assetId)) {
+            name = assetGR.getValue('asset_name');
+        }
+    }
+
+    name;
+</g:evaluate>
+
+<!-- Department Name -->
+
+<g:evaluate var="jvar_department_name" jelly="true">
+    var name = '';
+    var departmentId = jelly.jvar_sensors.getValue('department');
+
+    if (departmentId) {
+        var departmentGR = new GlideRecord('x_snc_smart_urba_0_department');
+
+        if (departmentGR.get(departmentId)) {
+            name = departmentGR.getDisplayValue('department_name');
+        }
+    }
+
+    name;
+</g:evaluate>
+
+<tr>
+
+<td>${jvar_sensors.getValue('sensor_id')}</td>
+
+<td>${jvar_sensors.getValue('sensor_type')}</td>
+
+<td>${jvar_sensors.getValue('location')}</td>
+
+<td>${jvar_asset_name}</td>
+
+<td>${jvar_department_name}</td>
+
+<td>${jvar_sensors.getValue('threshold')}</td>
+
+<td>${jvar_sensors.getValue('status')}</td>
+
+<td>${jvar_sensors.getValue('operational_status')}</td>
+
+</tr>
+
+</j:while>
+
+</tbody>
+</table>
+
+</body>
+</html>
+
+</j:jelly>
+]]></html>
+        <name>SUCM_Smart_Sensor_Command_Center</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-12 15:58:45</sys_created_on>
+        <sys_id>f0d50c3ef4cd53107f449dee4a4dfc8d</sys_id>
+        <sys_mod_count>22</sys_mod_count>
+        <sys_name>SUCM_Smart_Sensor_Command_Center</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_f0d50c3ef4cd53107f449dee4a4dfc8d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 05:25:13</sys_updated_on>
+    </sys_ui_page>
+</record_update>

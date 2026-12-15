@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role">
+    <sys_security_acl_role action="DELETE">
+        <sys_class_name>sys_security_acl_role</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 14:09:15</sys_created_on>
+        <sys_id>b5cd9eb511bc13107f448c1c6549956e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_snc_smart_urba_0_Departments.admin</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_security_acl display_value="x_snc_smart_urba_0_Departments">b5cd9eb511bc13107f448c1c65499564</sys_security_acl>
+        <sys_update_name>sys_security_acl_role_b5cd9eb511bc13107f448c1c6549956e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 14:09:15</sys_updated_on>
+        <sys_user_role display_value="admin" name="admin">2831a114c611228501d4ea6c309d626d</sys_user_role>
+    </sys_security_acl_role>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_security_acl_role_b5cd9eb511bc13107f448c1c6549956e</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_class_name>sys_security_acl_role</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-11-27 14:09:15</sys_created_on><sys_id>b5cd9eb511bc13107f448c1c6549956e</sys_id><sys_mod_count>0</sys_mod_count><sys_name>x_snc_smart_urba_0_Departments.admin</sys_name><sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package><sys_policy/><sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope><sys_security_acl display_value="x_snc_smart_urba_0_Departments">b5cd9eb511bc13107f448c1c65499564</sys_security_acl><sys_update_name>sys_security_acl_role_b5cd9eb511bc13107f448c1c6549956e</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-11-27 14:09:15</sys_updated_on><sys_user_role display_value="admin" name="admin">2831a114c611228501d4ea6c309d626d</sys_user_role></sys_security_acl_role></record_update>]]></payload>
+        <payload_hash>1186232510</payload_hash>
+        <record_name>x_snc_smart_urba_0_Departments.admin</record_name>
+        <reverted_from/>
+        <source>dcfd693111f413107f448c1c6549955e</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 14:09:15</sys_created_on>
+        <sys_id>f5cd9eb511bc13107f448c1c65499577</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a21d56c41c0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 14:09:15</sys_updated_on>
+        <type>Access Roles</type>
+        <update_guid>f9cd9eb514bc1310dcbf44007d113f76</update_guid>
+        <update_guid_history>f9cd9eb514bc1310dcbf44007d113f76:1186232510</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="x_snc_smart_urba_0_Departments.admin">79f06f69ddcd13107f4473de071a1e8e</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 10:40:01</sys_created_on>
+        <sys_db_object display_value="" name="sys_security_acl_role">sys_security_acl_role</sys_db_object>
+        <sys_id>c8acb85d5faf45bf9b3ddb69c9489d19</sys_id>
+        <sys_metadata>b5cd9eb511bc13107f448c1c6549956e</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_snc_smart_urba_0_Departments.admin</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent display_value="x_snc_smart_urba_0_Departments">b5cd9eb511bc13107f448c1c65499564</sys_parent>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_security_acl_role_b5cd9eb511bc13107f448c1c6549956e</sys_update_name>
+        <sys_update_version display_value="sys_security_acl_role_b5cd9eb511bc13107f448c1c6549956e">f5cd9eb511bc13107f448c1c65499577</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:40:01</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

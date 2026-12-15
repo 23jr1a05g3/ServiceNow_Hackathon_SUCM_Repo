@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget">
+    <par_dashboard_widget action="INSERT_OR_UPDATE">
+        <canvas display_value="">f180332b647413107f44ffe30ec0e86c</canvas>
+        <component display_value="Rich text">2d56f06d55f46bbd4e79b5e624beb940</component>
+        <component_props>{"html":"&lt;html&gt;\n &lt;head&gt;&lt;/head&gt;\n &lt;body&gt;\n  &lt;p&gt;&lt;/p&gt;\n  &lt;h3&gt;SUCM - Next Month Demand Forecast&lt;/h3&gt;&lt;br&gt;\n  &lt;ul&gt;&lt;br&gt;\n   &lt;li&gt;&lt;b&gt;Water Demand (High Priority):&lt;/b&gt; Peak ~7 complaints/day (Water Leakage &amp; Shortage) → &lt;b&gt;Estimated Next Month: 12+ complaints&lt;/b&gt; (Increasing trend; prioritize leak repairs &amp; water supply).&lt;/li&gt;&lt;br&gt;\n   &lt;li&gt;&lt;b&gt;Electricity Demand (Rising Trend):&lt;/b&gt; Nov: 1 → Dec: 6 (+5 growth) → &lt;b&gt;Estimated Next Month: 11 complaints&lt;/b&gt; (Schedule power grid &amp; streetlight maintenance).&lt;/li&gt;&lt;br&gt;\n   &lt;li&gt;&lt;b&gt;Infrastructure Demand (Stable):&lt;/b&gt; Nov: 1 → Dec: 1 (Steady) → &lt;b&gt;Estimated Next Month: 1–2 complaints&lt;/b&gt; (Continue routine road &amp; drainage checks).&lt;/li&gt;&lt;br&gt;\n  &lt;/ul&gt;\n  &lt;p&gt;&lt;/p&gt;\n &lt;/body&gt;\n&lt;/html&gt;"}</component_props>
+        <h>11</h>
+        <name/>
+        <required_translations>[{"comment":"","code":"PAR_DASHBOARD.f180332b647413107f44ffe30ec0e86c.ac7a0088ed8113107f440fd56a4c9889","message":"SUCM - Next Month Demand Forecast"},{"comment":"","code":"PAR_DASHBOARD.f180332b647413107f44ffe30ec0e86c.ac7a0088ed8113107f440fd56a4c9889","message":"Water Demand (High Priority): Peak ~7 complaints/day (Water Leakage &amp; Shortage) → Estimated Next Month: 12+ complaints (Increasing trend; prioritize leak repairs &amp; water supply)."},{"comment":"","code":"PAR_DASHBOARD.f180332b647413107f44ffe30ec0e86c.ac7a0088ed8113107f440fd56a4c9889","message":"Electricity Demand (Rising Trend): Nov: 1 → Dec: 6 (+5 growth) → Estimated Next Month: 11 complaints (Schedule power grid &amp; streetlight maintenance)."},{"comment":"","code":"PAR_DASHBOARD.f180332b647413107f44ffe30ec0e86c.ac7a0088ed8113107f440fd56a4c9889","message":"Infrastructure Demand (Stable): Nov: 1 → Dec: 1 (Steady) → Estimated Next Month: 1–2 complaints (Continue routine road &amp; drainage checks)."}]</required_translations>
+        <stored_component/>
+        <sys_class_name>par_dashboard_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 03:11:53</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>ac7a0088ed8113107f440fd56a4c9889</sys_id>
+        <sys_mod_count>15</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>par_dashboard_widget_ac7a0088ed8113107f440fd56a4c9889</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 07:01:28</sys_updated_on>
+        <visualization/>
+        <w>11</w>
+        <widget_props/>
+        <x>21</x>
+        <y>59</y>
+    </par_dashboard_widget>
+</record_update>

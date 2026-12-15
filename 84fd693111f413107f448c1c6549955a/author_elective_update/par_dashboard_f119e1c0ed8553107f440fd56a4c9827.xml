@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard">
+    <par_dashboard action="DELETE">
+        <active>true</active>
+        <base_dashboard/>
+        <certified>false</certified>
+        <description>Centralized dashboard to monitor SUCM IoT sensor readings, sensor health, historical data, trends, and abnormal alerts across Water, Power, and Roads departments.</description>
+        <experience/>
+        <grid>48</grid>
+        <name>Smart Urban City Command Center</name>
+        <ready_to_migrate>Not Applicable</ready_to_migrate>
+        <sys_class_name>par_dashboard</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 10:05:23</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>f119e1c0ed8553107f440fd56a4c9827</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Smart Urban City Command Center</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>par_dashboard_f119e1c0ed8553107f440fd56a4c9827</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 10:05:23</sys_updated_on>
+        <sys_ux_app_config/>
+        <sys_ux_app_route/>
+        <sys_ux_macroponent/>
+        <sys_ux_screen/>
+        <sys_ux_screen_type/>
+    </par_dashboard>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>par_dashboard_f119e1c0ed8553107f440fd56a4c9827</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard"><par_dashboard action="INSERT_OR_UPDATE"><active>true</active><base_dashboard/><certified>false</certified><description>Centralized dashboard to monitor SUCM IoT sensor readings, sensor health, historical data, trends, and abnormal alerts across Water, Power, and Roads departments.</description><experience/><grid>48</grid><name>Smart Urban City Command Center</name><ready_to_migrate>Not Applicable</ready_to_migrate><sys_class_name>par_dashboard</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-04 10:05:23</sys_created_on><sys_domain>global</sys_domain><sys_domain_path>/</sys_domain_path><sys_id>f119e1c0ed8553107f440fd56a4c9827</sys_id><sys_mod_count>1</sys_mod_count><sys_name>Smart Urban City Command Center</sys_name><sys_overrides/><sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package><sys_policy/><sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope><sys_update_name>par_dashboard_f119e1c0ed8553107f440fd56a4c9827</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-04 10:05:23</sys_updated_on><sys_ux_app_config/><sys_ux_app_route/><sys_ux_macroponent/><sys_ux_screen/><sys_ux_screen_type/></par_dashboard></record_update>]]></payload>
+        <payload_hash>1731194564</payload_hash>
+        <record_name>Smart Urban City Command Center</record_name>
+        <reverted_from/>
+        <source/>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 10:07:04</sys_created_on>
+        <sys_id>2679e984ed8553107f440fd56a4c985f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2408590120000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 10:07:04</sys_updated_on>
+        <type>PAR Dashboard</type>
+        <update_guid>e279e9848b8553106402f4821bd0e55f</update_guid>
+        <update_guid_history>e279e9848b8553106402f4821bd0e55f:1731194564</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Smart Urban City Command Center">6279e984ed8553107f440fd56a4c9860</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-04 10:07:08</sys_created_on>
+        <sys_db_object display_value="" name="par_dashboard">par_dashboard</sys_db_object>
+        <sys_id>5ca4cef66a7f466b83d6ac2000bd1a11</sys_id>
+        <sys_metadata>f119e1c0ed8553107f440fd56a4c9827</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Smart Urban City Command Center</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>par_dashboard_f119e1c0ed8553107f440fd56a4c9827</sys_update_name>
+        <sys_update_version display_value="par_dashboard_f119e1c0ed8553107f440fd56a4c9827">2679e984ed8553107f440fd56a4c985f</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-04 10:07:08</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>
